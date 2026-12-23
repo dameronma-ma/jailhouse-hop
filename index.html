@@ -14,7 +14,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+/* Every part of the page: may scroll, never zooms. Sideways, #panel is display:contents, so its own touch-action covers nothing. */
+*{box-sizing:border-box;min-width:0;touch-action:pan-x pan-y}
 html,body{height:100%}
 body{margin:0;color:#f6e6c4;font:500 17px/1.35 Rokkitt,Rockwell,Georgia,serif;overflow-x:clip;background:#32131f;background-image:repeating-linear-gradient(90deg,#3a1724 0 46px,#2a0f1a 46px 48px)}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -22,7 +23,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #cab{--w:320px;--st:clamp(74px,13vh,108px);--bt:clamp(62px,10.5vh,86px);--deck:max(var(--w) + 24px,var(--st) + 2*var(--bt) + 188px,396px);display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #marquee{width:var(--deck);max-width:100vw;height:auto;image-rendering:pixelated;border-radius:6px 6px 0 0;display:block}
 #bezel{position:relative;background:#120b14;padding:12px;line-height:0;width:var(--deck);max-width:100vw;display:grid;justify-content:center}
-#screen{image-rendering:pixelated;display:block;outline:0;touch-action:manipulation;border-radius:5px}
+#screen{image-rendering:pixelated;display:block;outline:0;border-radius:5px}
 #screen:focus-visible{box-shadow:0 0 0 2px #fcd840}
 #bezel::after{content:"";position:absolute;inset:12px;pointer-events:none;border-radius:5px;background:repeating-linear-gradient(0deg,#0000 0 2px,#0000002e 2px 3px),radial-gradient(ellipse at center,#0000 62%,#00000070 100%)}
 #panel{width:var(--deck);max-width:100vw;background:#b01c3c;border-top:5px solid #fcd840;border-radius:0 0 10px 10px;padding:10px 14px 8px;display:grid;grid-template-columns:auto auto auto;justify-content:space-between;align-items:center;gap:8px;touch-action:none}
