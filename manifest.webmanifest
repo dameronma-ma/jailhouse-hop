@@ -1,0 +1,22 @@
+{
+ "name": "Jailhouse Hop",
+ "short_name": "Jailhouse Hop",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#32131f",
+ "theme_color": "#8c1230",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

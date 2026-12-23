@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jailhouse Hop</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A frog in a Santa hat breaks out of jail on Christmas Eve.">
+<meta name="theme-color" content="#8c1230">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jailhouse Hop">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:#f6e6c4;font:500 17px/1.35 Rokkitt,Rockwell,Georgia,serif;overflow-x:clip;background:#32131f;background-image:repeating-linear-gradient(90deg,#3a1724 0 46px,#2a0f1a 46px 48px)}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#room{min-height:100%;display:grid;justify-content:center;align-items:center;grid-template-columns:minmax(0,auto)}
+#cab{--w:320px;--st:clamp(74px,13vh,108px);--bt:clamp(62px,10.5vh,86px);--deck:max(var(--w) + 24px,var(--st) + 2*var(--bt) + 188px,396px);display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#marquee{width:var(--deck);max-width:100vw;height:auto;image-rendering:pixelated;border-radius:6px 6px 0 0;display:block}
+#bezel{position:relative;background:#120b14;padding:12px;line-height:0;width:var(--deck);max-width:100vw;display:grid;justify-content:center}
+#screen{image-rendering:pixelated;display:block;outline:0;touch-action:manipulation;border-radius:5px}
+#screen:focus-visible{box-shadow:0 0 0 2px #fcd840}
+#bezel::after{content:"";position:absolute;inset:12px;pointer-events:none;border-radius:5px;background:repeating-linear-gradient(0deg,#0000 0 2px,#0000002e 2px 3px),radial-gradient(ellipse at center,#0000 62%,#00000070 100%)}
+#panel{width:var(--deck);max-width:100vw;background:#b01c3c;border-top:5px solid #fcd840;border-radius:0 0 10px 10px;padding:10px 14px 8px;display:grid;grid-template-columns:auto auto auto;justify-content:space-between;align-items:center;gap:8px;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#stick{width:var(--st);aspect-ratio:1;border-radius:50%;background:#5c0c22;display:grid;place-items:center;touch-action:none;cursor:grab;box-shadow:inset 0 4px 0 #3e0616}
+#knob{width:58%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 12%,#fcd840 13% 60%,#d89420 100%);box-shadow:0 5px 0 #3e0616;pointer-events:none}
+#mid{display:grid;gap:7px;justify-items:center}
+#start,#exit,#sound{min-width:86px;min-height:34px;border-radius:17px;background:#f6e6c4;color:#5c0c22;font-weight:700;font-size:15px;box-shadow:0 3px 0 #5c0c22;padding:0 10px}
+#sound,#exit{background:#7c1230;color:#f6e6c4}
+#exit:disabled{opacity:.45;cursor:default}
+#start.on{transform:translateY(3px);box-shadow:none}
+#btns{display:flex;justify-content:flex-end;gap:10px}
+#btns button{flex:none;width:var(--bt);aspect-ratio:1;border-radius:50%;font-weight:900;font-size:16px;color:#0b1c10;background:#54e868;box-shadow:0 6px 0 #17662a,0 0 0 5px #7c1230}
+#btns #tongue{background:#ff88b4;color:#3c0820;box-shadow:0 6px 0 #a02858,0 0 0 5px #7c1230}
+#btns button.on{transform:translateY(5px);box-shadow:0 1px 0 #17662a,0 0 0 5px #7c1230}
+#keys{grid-column:1/-1;margin:0;text-align:center;font-size:15px;color:#ffe3cf}
+aside{display:none}
+@media (hover:none){#keys{display:none}}
+@media (min-width:1080px) and (min-height:560px) and (hover:hover){
+#room{grid-template-columns:minmax(0,300px) auto minmax(0,320px);gap:36px;padding-inline:24px}
+aside{display:block;background:#f6e6c4;color:#2a0f1a;padding:18px 20px;max-height:94vh;overflow:auto;box-shadow:8px 8px 0 #1c0810}
+aside h2{margin:0 0 8px;font-weight:900;font-size:32px;line-height:1.05;color:#a01030}
+aside p{margin:0 0 10px}aside h3{margin:14px 0 4px;font-size:20px;font-weight:900}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #d4bd90}
+li b{display:block;line-height:1.1}li span{font-size:15px;line-height:1.2;display:block}li i{font-style:normal;font-weight:900;color:#17662a}
+li canvas{width:46px;image-rendering:pixelated;background:#3c3f78;border-radius:4px}
+}
+@media (max-width:500px),(hover:none) and (orientation:portrait){
+#room{align-items:stretch}#cab{min-height:100%}#bezel{padding:6px 8px;width:100vw}#bezel::after{inset:6px 8px}
+#marquee,#panel{width:100vw;border-radius:0}
+#panel{flex:1;grid-template-columns:auto minmax(0,1fr);justify-content:stretch;align-content:space-evenly;padding:8px 18px 14px}
+#mid{order:-1;grid-column:1/-1;display:flex;justify-content:center;gap:14px}
+#stick{width:clamp(100px,min(18vh,34vw),150px)}#btns{gap:18px;padding-right:4px}#btns button{width:clamp(64px,min(11vh,22vw),88px);font-size:18px}#tongue{margin-top:26px}#jump{margin-bottom:26px}
+}
+@media (max-width:500px) and (max-height:700px){#marquee{display:none}}
+@media (max-width:500px) and (max-height:960px){#keys{display:none}}
+@media (max-height:520px) and (orientation:landscape),(hover:none) and (orientation:landscape){
+#marquee,#keys{display:none}#cab{display:grid;grid-template-columns:150px auto 150px;gap:0 14px;background:#b01c3c;width:100vw;height:100vh;height:100dvh;justify-content:center}
+#panel{display:contents}#bezel{grid-area:1/2;padding:6px;width:auto}#bezel::after{inset:6px}#stick{grid-area:1/1;width:130px;justify-self:center}#btns{grid-area:1/3;flex-direction:column-reverse;align-items:center;gap:20px}#btns button{width:82px}
+#mid{position:fixed;left:14px;top:10px;display:flex}#start,#exit,#sound{min-width:0}
+}
+@media (max-width:760px) and (max-height:520px) and (orientation:landscape){#mid{display:grid;gap:6px}#stick{align-self:end;margin-bottom:34px}}
+/* Tablets: controls at the two edges, where the thumbs are. */
+@media (hover:none) and (min-width:501px) and (min-height:521px){
+#start,#exit,#sound{min-width:112px;min-height:44px;border-radius:22px;font-size:18px}#btns button{font-size:22px}}
+@media (hover:none) and (min-width:501px) and (min-height:521px) and (orientation:portrait){
+#panel{padding:10px 44px 22px}#stick{width:150px}#btns{gap:26px}#btns button{width:108px}}
+@media (hover:none) and (min-width:501px) and (min-height:521px) and (orientation:landscape){
+#cab{grid-template-columns:minmax(150px,1fr) auto minmax(150px,1fr)}#stick{width:clamp(140px,15vw,180px)}#btns button{width:clamp(96px,10vw,120px)}
+#stick,#btns{align-self:end;margin-bottom:17vh}#btns{gap:30px}#mid{left:24px;top:22px;display:grid;gap:12px}}
+@media (hover:none){html,body{overscroll-behavior:none;touch-action:none}}
+</style>
+</head>
+<body>
+<div id="room">
+<aside><h2>How to break out</h2><p>Six levels stand between you and home. You can start on any of them from the map. <b>Keys open every door</b>, and the ducks have them.</p>
+<p><b>Cell Block:</b> eat the ducks carrying keys.<br><b>Mess Hall:</b> key ducks wear pots. Lick once to knock the pot off, and again to eat the duck.<br><b>The Big Hill:</b> roll home inside an ornament. Bounce, aim the cannons, swing on hooks.<br><b>The Yard:</b> the guards carry the keys. Lick a guard to steal his.<br><b>The Roof:</b> throw Warden Honk's ornaments back until he drops the sleigh key.<br><b>Silent Flight:</b> fly the sleigh home, and pop the warden's balloons.</p>
+<p><b>It gets harder</b> as you go. Every key, hit and flag makes things faster.</p>
+<p><b>On the Naughty list</b> the jobs are swapped, and you are the trouble. Chase the ducks, start a food fight, be the snowball, steal in the dark, guard the sleigh, deliver the coal.</p>
+<p><b>Small ducks</b> only bump you. <b>Big ducks and guards</b> cost you a life, unless they are pale and seeing stars.</p>
+<p><b>Presents:</b> every five make an extra life.</p>
+<p><b>Fruitcakes and ornaments:</b> lick to grab one, lick again to throw it. It flies straight and knocks over everyone in its way. A fruitcake also smashes open a locked cupboard.</p>
+<p><b>Bells:</b> jump up into the rope to ride. The sign says how many floors.</p>
+<p><b>Lights out:</b> pull a plug and nobody can see you for 8 seconds.</p>
+<p><b>Endless climb:</b> the floors shuffle every time and the eggnog keeps rising. Eating ducks pushes it back down.</p>
+<h3>The floating bottles</h3><p>Jump or lick up to drink one. Each lasts 10 seconds.</p><ul id="vials"></ul></aside>
+<main id="cab">
+<h1>Jailhouse Hop</h1>
+<canvas id="marquee" width="288" height="38" aria-hidden="true"></canvas>
+<div id="bezel"><canvas id="screen" width="224" height="288" tabindex="0" role="img" aria-label="Game screen. Arrow keys move and climb, Space jumps, X sticks out your tongue, Enter starts or pauses."></canvas></div>
+<div id="panel">
+<div id="stick" aria-hidden="true"><div id="knob"></div></div>
+<div id="mid"><button id="start">Start</button><button id="exit" disabled>Exit</button><button id="sound" aria-pressed="true">Sound on</button></div>
+<div id="btns"><button id="tongue">Lick</button><button id="jump">Jump</button></div>
+<p id="keys">Arrows move and climb, Space jumps, X licks, Enter pauses</p>
+</div>
+</main>
+<aside><h2>Most wanted</h2><ul id="gang"></ul></aside>
+</div>
+<script src="font.js"></script>
+<script src="sprites.js"></script>
+<script src="audio.js"></script>
+<script src="stages.js"></script>
+<script src="game.js"></script>
+<script src="climb.js"></script>
+<script src="ride.js"></script>
+<script src="naughty.js"></script>
+<script src="draw.js"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
