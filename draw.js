@@ -261,6 +261,8 @@ screen.addEventListener('pointerdown', e => { screen.focus({ preventScroll: true
   if (G.state === 'initials') { const i = clamp(Math.round((x - 62) / 50), 0, 2); if (y > 200) tap('jump'); else if (i !== G.slot) { G.slot = i; Snd.sfx('tick'); } else tap(y < 148 ? 'up' : 'down'); return; }
   if (G.state === 'select') { if (G.t < 25) return; if (y > 62 && y < 254) { G.pick = clamp(Math.floor((y - 62) / 64), 0, 2); chosen(); } return; }
   if (G.state === 'map') { const i = STOPS.findIndex(([a, b]) => Math.hypot(a - x, b - 10 - y) < 24); if (i >= 0 && i !== G.node) { G.node = i; Snd.sfx('tick'); } else if (i >= 0 || y > 238) tap('jump'); return; } if (G.state !== 'play') tap('jump'); });
+// touch-action alone is not enough: a busy iPad can zoom on a double tap before the page has answered, and then nothing zooms it back.
+document.addEventListener('touchstart', e => { if (matchMedia('(hover:none)').matches && !e.target.closest('button')) e.preventDefault(); }, { passive: false });
 document.addEventListener('contextmenu', e => { if (e.target.closest('#cab')) e.preventDefault(); });
 function mute() { const m = Snd.toggle(); $('sound').textContent = m ? 'Sound off' : 'Sound on'; $('sound').setAttribute('aria-pressed', String(!m)); }
 $('exit').addEventListener('click', () => { leave(); screen.focus({ preventScroll: true }); });
@@ -269,7 +271,9 @@ $('sound').addEventListener('click', () => { mute(); screen.focus({ preventScrol
 // ---------- page ----------
 function marquee() { const c = $('marquee'), x = c.getContext('2d'); x.imageSmoothingEnabled = false; const w = c.width, h = c.height; x.fillStyle = '#8c1230'; x.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++) { x.fillStyle = '#a81a3a'; for (let j = 0; j < h; j++) x.fillRect(Math.round(w / 2 + (i - 13) * 5 + (i - 13) * j * .55), j, 3 + (j >> 4), 1); } x.fillStyle = '#fcd840'; x.fillRect(0, 0, w, 2); x.fillRect(0, h - 2, w, 2); candy(x, 'JAILHOUSE HOP', (w - 208) / 2, 12, 2, '#fcfcfc', '#54e868', '#30061a'); put('frog', 14, h - 3, false, x); put('nog1', w - 15, h - 3, true, x); }
 let fitFor = '', fitAt = 0;
+// Opened from an iPad's Home Screen, the height first includes the bar with the clock and settles a moment after loading, so labels() keeps checking it.
 function fit() { const cab = $('cab'), wide = innerWidth, tall = innerHeight, touch = matchMedia('(hover:none)').matches, land = wide > tall && (touch || tall <= 520), phone = !land && (touch || wide <= 500), dpr = devicePixelRatio || 1;
+  cab.style.minHeight = touch ? tall + 'px' : ''; // Safari keeps the old height if this is left to the stylesheet's 100%.
   const other = land ? 14 : phone ? $('marquee').offsetHeight + 12 + (tall < 700 ? 190 : wide > 500 ? 252 : 236) : $('marquee').offsetHeight + $('panel').offsetHeight + 34, room = land ? wide - 330 : phone ? wide - 16 : Math.min(wide, 620) - 44;
   let s = Math.min(room / W, (tall - other) / H); const snap = Math.floor(s * dpr) / dpr; if (snap / s > (phone || land ? .96 : .86)) s = snap; s = Math.max(.9, s);
   // The marquee grows with the screen, so at one window size only ever shrink, or the two can chase each other forever.
@@ -281,7 +285,7 @@ marquee(); posters(); fit(); screen.focus({ preventScroll: true }); addEventList
 
 let last = 0, acc = 0;
 function frame(now) { requestAnimationFrame(frame); const dt = Math.min(100, now - last); last = now; acc += dt; while (acc >= 1000 / 60) { acc -= 1000 / 60; paused ? stepPause() : step(); } draw(); labels(); }
-function labels() { const s = f && f.full && G.state === 'play' ? 'Throw' : 'Lick', b = $('tongue'), out = G.state === 'attract'; if (b.textContent !== s) b.textContent = s; if ($('exit').disabled !== out) $('exit').disabled = out; }
+function labels() { if (innerWidth + 'x' + innerHeight !== fitFor) fit(); const s = f && f.full && G.state === 'play' ? 'Throw' : 'Lick', b = $('tongue'), out = G.state === 'attract'; if (b.textContent !== s) b.textContent = s; if ($('exit').disabled !== out) $('exit').disabled = out; }
 // Keep a run going if the page is republished while someone is playing.
 function boot(d) { if (d && d.run) { Object.assign(G, { presents: 0, spat: 0 }, d.run); G.node = G.stage = clamp(G.stage, 0, STAGES.length - 1); startStage(); } requestAnimationFrame(t => { last = t; frame(t); }); }
 const hot = window.claude && window.claude.hot;
