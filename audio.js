@@ -29,7 +29,18 @@ const Snd = (() => {
   const N = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
   const hz = (n, o) => 440 * 2 ** ((n + (o - 4) * 12 - 9) / 12);
   const parse = s => s.trim().split(/\s+/).map(t => { const [p, l] = t.split(':'), m = p.match(/^([A-G]#?)(\d)$/); return { f: m ? hz(N[m[1]], +m[2]) : 0, l: +l }; });
+  // iPads and iPhones in Silent Mode mute game sound unless the page asks to be treated like a music or video player. Older ones only listen if something is playing, so they get a silent loop.
+  const nav = window.navigator || {}; let loop = null;
+  function speaker() {
+    if (nav.audioSession) { try { nav.audioSession.type = muted ? 'ambient' : 'playback'; } catch { } return; }
+    if (!(nav.maxTouchPoints > 1 && /Apple/.test(nav.vendor))) return;
+    if (!loop) { const n = 4000, b = new Uint8Array(44 + n).fill(128), v = new DataView(b.buffer), put = (at, s) => { for (let i = 0; i < 4; i++) b[at + i] = s.charCodeAt(i); };
+      put(0, 'RIFF'); v.setUint32(4, 36 + n, true); put(8, 'WAVE'); put(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); put(36, 'data'); v.setUint32(40, n, true);
+      loop = new Audio('data:audio/wav;base64,' + btoa(String.fromCharCode(...b))); loop.loop = true; loop.setAttribute('playsinline', ''); }
+    if (muted || held) loop.pause(); else if (loop.paused) loop.play().catch(() => { });
+  }
   function init() {
+    if (window.AudioContext || window.webkitAudioContext) speaker();
     if (ac) { if (ac.state !== 'running' && !held) ac.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ac = new AC(); ac.onstatechange = () => { if (ac.state !== 'running') return; if (late) fx[late](); late = null; }; master = ac.createGain(); master.gain.value = muted ? 0 : .5; master.connect(ac.destination);
@@ -98,7 +109,7 @@ const Snd = (() => {
     smash: () => { hiss(T(), .3, .35, 600); tone(150, 50, T(), .25, 'square', .25); }
   };
   return {
-    init, play, sfx(n) { if (!ac) return; if (ac.state === 'running') fx[n](); else late = n; }, hold(p) { held = p; if (ac) p ? ac.suspend() : ac.resume(); }, get muted() { return muted; }, get song() { return song && song.name; },
-    toggle() { muted = !muted; if (master) master.gain.value = muted ? 0 : .5; try { localStorage.setItem('croak-muted', muted ? '1' : '0'); } catch { } return muted; }
+    init, play, sfx(n) { if (!ac) return; if (ac.state === 'running') fx[n](); else late = n; }, hold(p) { held = p; if (loop && p) loop.pause(); if (ac) p ? ac.suspend() : ac.resume(); }, get muted() { return muted; }, get song() { return song && song.name; },
+    toggle() { muted = !muted; if (master) { master.gain.value = muted ? 0 : .5; speaker(); } try { localStorage.setItem('croak-muted', muted ? '1' : '0'); } catch { } return muted; }
   };
 })();
