@@ -30,14 +30,15 @@ function lights() {
   STRING.forEach(([x, y], i) => { const lit = dark ? i < on : calm || (i + (G.t >> 4)) % 3; if (lit) { cx.globalAlpha = .28; cx.fillStyle = BULB[i % 5]; cx.fillRect(x - 3, y - 1, 7, 7); cx.fillRect(x - 2, y - 2, 5, 9); cx.globalAlpha = 1; } cx.fillStyle = '#1c6a40'; cx.fillRect(x - 1, y - 1, 3, 2); cx.fillStyle = lit ? BULB[i % 5] : BULBOFF[i % 5]; cx.fillRect(x - 1, y + 1, 3, 3); cx.fillRect(x, y + 4, 1, 1); if (lit) { cx.fillStyle = '#fff'; cx.fillRect(x - 1, y + 1, 1, 1); } });
 }
 function hud() {
-  cx.fillStyle = '#07060f'; cx.fillRect(0, 0, W, 24); T8(String(G.score).padStart(6, '0'), 4, 3); T8(G.climb && G.state !== 'attract' && G.state !== 'select' ? 'BEST ' + Math.max(climbBoard[0] ? climbBoard[0][1] : 0, G.height) : 'HI ' + String(high()).padStart(6, '0'), 220, 3, '#fc8c9c', 1);
+  cx.fillStyle = '#07060f'; cx.fillRect(0, 0, W, 24); T8(String(G.score).padStart(6, '0'), 4, 3); T8(G.climb && G.state !== 'attract' && G.state !== 'select' ? 'BEST ' + Math.max(climbBoard[0] ? climbBoard[0][1] : 0, G.height) : G.game ? 'BEST ' + String(Math.max((bestOf(G.game) || { s: 0 }).s, G.score)).padStart(6, '0') : 'HI ' + String(high()).padStart(6, '0'), 220, 3, G.game && newBest() ? '#ff88e4' : '#fc8c9c', 1);
   if (['play', 'dying', 'clear', 'card'].includes(G.state)) {
-    if (st.ride) trail(); else {
+    if (G.game && !st.scene) T8('R' + G.round, 118, 3, '#5cf0d0', .5);
+    if (st.scene) { const S = SCENES[st.scene]; T8(G.game ? 'ROUND ' + G.round : G.state !== 'card' && bw && S.part ? S.part() : '', 68, 14, '#5cf0d0'); if (G.state !== 'card' && bw && S.hud) S.hud(); } else if (st.ride) trail(); else {
     const gone = Math.min(60, Math.floor((1 - G.time / G.total) * 60)), late = gone >= 50; if (!G.climb) T8(gone >= 60 ? '12:00' : '11:' + String(gone).padStart(2, '0'), 80, 3, late && (G.t >> 4) % 2 ? '#e8283c' : late ? '#fc8c28' : '#fcd840', .5);
     if (G.climb) T8('FLOOR ' + G.height, 68, 14, '#fcd840'); else if (G.hasKey) { if ((G.t >> 4) % 2 || calm) T8('EXIT OPEN', 68, 14, '#54e868'); } else if (swap('hunt')) T8('CAUGHT ' + G.keys + '/' + G.need, 68, 14, '#fcd840'); else if (swap('boss')) T8('GUARD IT!', 68, 14, '#fcd840'); else { T8('KEYS', 68, 14, '#c6cbdc'); for (let i = 0; i < G.need; i++) cx.drawImage(i < G.keys - flykeys.length ? SPR.key : keyOff, 106 + i * 14, 15); } }
     for (let i = 0; i < Math.min(5, G.lives); i++) cx.drawImage(SPR.tiny, 4 + i * 9, 13); if (G.lives > 5) T8('+', 50, 14);
-    cx.drawImage(SPR.present, 182, 13); T8(G.presents + '/5', 195, 14, '#5cf0d0');
-  } else T8(G.naughty === undefined || G.state === 'attract' || G.state === 'select' ? '1 COIN 1 FROG' : G.climb ? 'ENDLESS CLIMB' : G.naughty ? 'NAUGHTY LIST' : 'NICE LIST', 112, 14, '#7c829c', .5);
+    if (!st.scene) { cx.drawImage(SPR.present, 182, 13); T8(G.presents + '/5', 195, 14, '#5cf0d0'); }
+  } else T8(G.state === 'attract' || G.state === 'select' ? '1 COIN 1 FROG' : G.game || G.state === 'rec' ? G.game === 'riot' ? 'NAUGHTY LIST' : 'THE REC ROOM' : G.naughty === undefined ? '1 COIN 1 FROG' : G.climb ? 'ENDLESS CLIMB' : 'NICE LIST', 112, 14, '#7c829c', .5);
 }
 // How far along a ride is: the flags are the checkpoints.
 function trail() { if (swap('coal')) { T8('COAL ' + ride.fed + '/' + st.hits[1], 68, 14, '#fcd840'); return; } cx.fillStyle = '#44447a'; cx.fillRect(66, 19, 104, 2); for (const q of ride.flags) { cx.fillStyle = q.up ? '#54e868' : '#7c829c'; cx.fillRect(Math.round(66 + 104 * (q.x - ride.start) / (ride.len - ride.start)), 14, 2, 7); } cx.drawImage(SPR.tiny, Math.round(63 + 104 * rideDone()), 11); }
@@ -99,10 +100,10 @@ function drawNog(cam) {
 }
 // The naughty list is the same jail on a worse night.
 function redden() { if (!hard()) return; cx.fillStyle = 'rgba(150,0,24,.3)'; cx.fillRect(0, 0, W, H); }
-function drawPlay() { st.ride ? drawRide() : drawTower(); drawWords(); }
+function drawPlay() { st.scene ? SCENES[st.scene].draw() : st.ride ? drawRide() : drawTower(); drawWords(); }
 function drawTower() {
   const i = st.art || 0, s = SKINS[i], sx = !calm && G.shake ? Math.round(R(-1.5, 1.5)) : 0, cam = G.climb ? Math.round(G.cam) : 0; cx.save(); cx.translate(sx, 0); if (G.climb) { drawWalls(cam); cx.translate(0, cam); } else { cx.drawImage(back[i], 0, 0); redden(); }
-  if (G.climb) G.rows.forEach((r, k) => cx.drawImage(rowArt(r), 0, FY[k] - 40)); else cx.drawImage(plat[G.stage], 0, 0);
+  if (G.climb) G.rows.forEach((r, k) => cx.drawImage(rowArt(r), 0, FY[k] - 40)); else cx.drawImage(st.plat || plat[G.stage], 0, 0);
   if (st.conv) for (const fl in st.conv) { const y = FY[fl], o = Math.floor(G.t * st.conv[fl]); cx.fillStyle = '#34343c'; cx.fillRect(8, y, 208, 4); cx.fillStyle = '#9ca4b8'; for (let k = 8; k < 216; k++) if (((k - o) % 8 + 8) % 8 < 2) cx.fillRect(k, y, 1, 3); const a = st.conv[fl] > 0 ? 1 : -1; cx.fillStyle = '#fcd840'; for (let k = 28; k < 210; k += 45) for (let j = 0; j < 3; j++) { cx.fillRect(k + j * a, y + 5 - 2 + j, 1, 1); cx.fillRect(k + j * a, y + 9 - 2 - j, 1, 1); } }
   for (const m of movers) { beam(cx, Math.round(m.x), m.y, m.w, G.climb ? SKINS[m.z] : s, G.climb ? m.z : i); cx.fillStyle = '#fcd840'; cx.fillRect(Math.round(m.x) + 2, m.y + 3, 3, 3); cx.fillRect(Math.round(m.x) + m.w - 5, m.y + 3, 3, 3); }
   for (const [fl, x] of st.bells) { const y = FY[fl + 1] + 7, up = bellUp(fl, x), s = 'UP ' + up, w = s.length * 8 + 3, sx = x > 150 ? x - 10 - w : x + 9, near = f && f.ground && f.y === FY[fl] && Math.abs(x - f.x) < 14; for (let k = 11; k < 17; k += 1) { cx.fillStyle = (k >> 1) % 2 ? '#b87444' : '#f6e6c4'; cx.fillRect(x - 1, y + k, 2, 1); } oval(cx, x, y + 18, 3, 2, '#e8283c'); cx.drawImage(SPR.bell, x - 5, y + 1 + (near && !calm ? (G.t >> 3) % 2 : 0)); cx.fillStyle = '#0b0a14'; cx.fillRect(sx, y + 3, w, 10); T8(s, sx + 2, y + 4, '#fcd840'); }
@@ -133,7 +134,7 @@ function drawWords() {
   if (G.banner && ['play', 'clear'].includes(G.state)) { const b = G.banner, y = f.y + cam > 150 || G.state === 'clear' ? 78 : 206, w = Math.max(b.a.length, b.b.length) * 8 + 12; cx.fillStyle = '#07060f'; cx.fillRect(112 - w / 2, y - 6, w, 32); cx.fillStyle = b.c; cx.fillRect(112 - w / 2, y - 6, w, 1); cx.fillRect(112 - w / 2, y + 25, w, 1); T8(b.a, 112, y, b.c, .5); T8(b.b, 112, y + 13, '#fcfcfc', .5); }
   if (G.state === 'play' && G.ready > 0) { const y = clamp(f.y + cam - 44, 40, 240); cx.fillStyle = '#07060f'; cx.fillRect(G.gave ? 22 : 82, y - 4, G.gave ? 180 : 60, G.gave ? 27 : 15); T8('READY?', 112, y, '#54e868', .5); if (G.gave) T8('THE CLOCK WENT BACK', 112, y + 12, '#fcd840', .5); }
   if (G.lesson && G.state === 'play') drawLesson(f.y + cam > 160 ? 48 : 158);
-  if (G.state === 'clear') { cx.fillStyle = 'rgba(7,6,15,.85)'; cx.fillRect(22, 116, 180, 58); T8(st.win, 112, 124, '#54e868', .5); T8('TIME BONUS', 112, 142, '#fcfcfc', .5); T8(G.paid, 112, 156, '#fcd840', .5); }
+  if (G.state === 'clear') { cx.fillStyle = 'rgba(7,6,15,.85)'; cx.fillRect(22, 116, 180, G.game ? 74 : 58); T8(st.win, 112, 124, '#54e868', .5); T8(st.scene ? 'BONUS' : 'TIME BONUS', 112, 142, '#fcfcfc', .5); T8(G.paid, 112, 156, '#fcd840', .5); if (G.game) { const b = bestOf(G.game), last = !gameNow().parts || G.part === gameNow().parts.length - 1; T8(!last ? 'ROUND ' + G.round + ': ' + (G.part + 1) + ' OF ' + gameNow().parts.length + ' DONE' : b && G.round + 1 > b.r ? 'YOUR BEST ROUND YET!' : 'ROUND ' + G.round + ' DONE', 112, 174, '#ff88e4', .5); } }
 }
 function box(x, y, w, h, c) { cx.fillStyle = c; cx.fillRect(x, y, w, h); cx.fillStyle = '#0e0c24'; cx.fillRect(x + 2, y + 2, w - 4, h - 4); }
 function drawLesson(y) {
@@ -171,10 +172,10 @@ function drawHeights() { drawBoard(climbBoard, 'HIGHEST CLIMBERS', n => 'FLOOR '
 function drawBoard(rows = board, name = 'REPEAT OFFENDERS', say = n => String(n).padStart(6, '0')) { wall(); T8(name, 112, 50, '#fcd840', .5); rows.forEach((r, i) => { const y = 82 + i * 22; T8(i + 1, 34, y, '#7c829c'); T8(r[0], 62, y, BULB[i % 5]); T8(say(r[1]), 190, y, '#fcfcfc', 1); }); if ((G.t >> 5) % 2 || calm) T8('INSERT COIN', 112, 236, '#fcd840', .5); put('goose1', 60, 274); put('frog', 112, 274); put('goose1', 164, 274, true); }
 function drawSelect() {
   wall(); T8('PICK YOUR ESCAPE', 112, 46, '#fcfcfc', .5);
-  [['NICE LIST', '5 LIVES', 'BREAK OUT OF JAIL.', '#54e868', ['pip1', 'snow1', 'cook1']], ['NAUGHTY LIST', '3 LIVES', 'NOW YOU MAKE TROUBLE.', '#ff4458', ['jacked', 'cake', 'coal']], ['ENDLESS CLIMB', '3 LIVES', 'OUTRUN THE EGGNOG.', '#fcd840', ['frogRun1', 'goose1', 'nog1']]].forEach((o, i) => {
-    const y = 62 + i * 64, on = G.pick === i; cx.fillStyle = on ? o[3] : '#34376e'; cx.fillRect(20, y, 184, 60); cx.fillStyle = on ? '#181438' : '#0e0c20'; cx.fillRect(22, y + 2, 180, 56);
-    T8(o[0], 112, y + 7, on ? o[3] : '#7c829c', .5); T8(o[2], 112, y + 19, on ? '#fcfcfc' : '#7c829c', .5); T8(o[1], 32, y + 40, on ? '#fcd840' : '#7c829c');
-    cx.globalAlpha = on ? 1 : .45; o[4].forEach((k, j) => put(on && (G.t >> 3) % 2 && SPR[k.replace('1', '2')] ? k.replace('1', '2') : k, 116 + j * 32, y + 55, false)); cx.globalAlpha = 1; });
+  [['NICE LIST', '5 LIVES', 'BREAK OUT OF JAIL.', '#54e868', ['pip1', 'snow1', 'cook1']], ['NAUGHTY LIST', '3 LIVES', 'START A PILLOW RIOT.', '#ff4458', ['pip1', 'goose1', 'bill1']], ['ENDLESS CLIMB', '3 LIVES', 'OUTRUN THE EGGNOG.', '#fcd840', ['frogRun1', 'goose1', 'nog1']], ['THE REC ROOM', allStars() + ' STARS', REC.length + ' LITTLE GAMES.', '#5cf0d0', ['frogJump', 'snowy', 'sleigh']]].forEach((o, i) => {
+    const y = 60 + i * 50, on = G.pick === i; cx.fillStyle = on ? o[3] : '#34376e'; cx.fillRect(16, y, 192, 47); cx.fillStyle = on ? '#181438' : '#0e0c20'; cx.fillRect(18, y + 2, 188, 43);
+    T8(o[0], 24, y + 6, on ? o[3] : '#7c829c'); T8(o[2], 24, y + 17, on ? '#fcfcfc' : '#7c829c'); T8(o[1], 24, y + 32, on ? '#fcd840' : '#7c829c');
+    cx.globalAlpha = on ? 1 : .45; cx.save(); cx.beginPath(); cx.rect(100, y + 25, 106, 20); cx.clip(); o[4].forEach((k, j) => { const q = on && (G.t >> 3) % 2 && SPR[k.replace('1', '2')] ? k.replace('1', '2') : k; put(q, 128 + j * 30, y + 45 + Math.max(0, SPR[k].height - 19), false); }); cx.restore(); cx.globalAlpha = 1; });
   T8('PICK ONE, THEN JUMP', 112, 264, '#c6cbdc', .5);
 }
 // A level's opening card. It waits for you. The picture shows the job, the orange line says what makes it harder as you go, and the bars say how this level compares with the others.
@@ -187,17 +188,18 @@ function drawCast() {
   else if (swap('boss')) { put('frog', 60, y); bauble(70, y - 7, '#e8283c'); bauble(104 + G.t % 30, y - 5, '#44c23c', 5, G.t * .1); put('warden', 160, y, true); }
   else if (swap('coal')) { put('sleigh', 78, y - 24); put('frog', 77, y - 28); drawLump(112, y - 16 + bob, 0); cx.fillStyle = '#a84050'; cx.fillRect(138, y - 20, 18, 20); cx.fillStyle = '#fcfcfc'; cx.fillRect(136, y - 23, 22, 4); }
   else if (st.potters) { put('frog', 46, y); num('LICK 1', 94); put('pip' + run, 94, y, true); cx.drawImage(SPR.pot1, 81, y - 34 + Math.min(16, 0 + (G.t % 90 < 45 ? 16 : 6))); num('LICK 2', 164); put('pip' + run, 164, y, true); cx.drawImage(keyRim, 178, y - 18 + bob); }
+  else if (st.scene === 'sky') castOf('sky', y, bob);
   else if (st.ride === 'sleigh') { put('sleigh', 62, y - 6); put('frog', 61, y - 10); bauble(100, y - 16, '#e8283c', 6, G.t * .1); balloon(178, y - 48, '#58a8ff'); balloon(190, y - 52, '#fcd840'); put('warden', 184, y, true); }
+  else if (st.ride === 'roll') return castOf('ball', y);
   else { const x = Math.min(112, G.t * 2); put(G.t % 16 < 8 && x < 112 ? 'frogRun1' : 'frog', x, y); if (!st.ride && !G.climb) cx.drawImage(SPR.key, 146, y - 14 + bob); }
   cx.fillStyle = '#5a6398'; cx.fillRect(30, y, 164, 2);
 }
 function drawCard() {
-  wall(); if (G.loop) T8('NIGHT ' + (G.loop + 1), 112, 44, '#ff88e4', .5); T8(G.climb ? 'ENDLESS' : 'LEVEL ' + (G.stage + 1) + ' OF ' + STAGES.length, 112, 58, '#c6cbdc', .5); candy(cx, st.name, 112 - st.name.length * 8, 74, 2);
+  wall(); if (G.game) return drawRoundCard(); if (G.loop) T8('NIGHT ' + (G.loop + 1), 112, 44, '#ff88e4', .5); T8(G.climb ? 'ENDLESS' : 'LEVEL ' + (G.stage + 1) + ' OF ' + STAGES.length, 112, 58, '#c6cbdc', .5); candy(cx, st.name, 112 - st.name.length * 8, 74, 2);
   if (st.flip) { cx.fillStyle = '#981030'; cx.fillRect(8, 95, 208, 13); } T8(st.sec, 112, 98, st.flip ? '#fcfcfc' : '#fc8c28', .5); drawCast();
   st.tip.forEach((s, i) => T8(s.replace('#', st.hits ? st.hits[hard() ? 1 : 0] : G.num), 112, 170 + i * 12, '#fcfcfc', .5)); if (st.grow) T8(st.grow, 112, 210, '#fc8c28', .5);
-  if (!G.climb) { T8('HOW HARD', 52, 230, '#7c829c'); for (let i = 0; i < 6; i++) { const h = 4 + i * 2; cx.fillStyle = i <= G.stage ? ['#54e868', '#54e868', '#fcd840', '#fcd840', '#fc8c28', '#ff4458'][i] : '#34376e'; cx.fillRect(124 + i * 9, 238 - h, 7, h); } }
-  T8(G.climb ? '3 LIVES' : G.loop && !G.naughty ? 'NOW ON THE NAUGHTY LIST' : G.naughty ? 'NAUGHTY LIST' : 'NICE LIST', 112, 246, G.climb ? '#fcd840' : hard() ? '#ff4458' : '#54e868', .5);
-  if (G.t > CARD && ((G.t >> 4) % 3 || calm)) T8(keysUsed ? 'PRESS ENTER TO START' : 'TAP TO START', 112, 264, '#fcd840', .5);
+  cardRows().forEach((r, i) => { const on = (G.crow || 0) === i, y = 222 + i * 20; r === 'tough' ? chooser(y, 'HOW HARD', TOUGH[G.tough][0], on, TCOL[G.tough]) : picker(y, G.hill, on); });
+  if (G.t > CARD && ((G.t >> 4) % 3 || calm)) T8(cardRows()[G.crow || 0] === 'hill' ? 'PRESS JUMP TO PICK A PLACE' : keysUsed ? 'PRESS ENTER TO START' : 'TAP TO START', 112, 264, '#fcd840', .5);
 }
 const openSky = backdrop(4);
 // The map: the way out, one stop per level. Used to pick where to start, and for the walk between levels.
@@ -221,12 +223,15 @@ function drawEscape() {
   if (t > 90) candy(cx, 'CROAK IS FREE', 8, 40, 2); if (t > 180 && t < 470) T8('MERRY CHRISTMAS, CROOK.', 112, 62, '#fcfcfc', .5); if (t > 180 && t < 470) T8('+5000', 112, 200, '#fcd840', .5);
   if (t > 470) { cx.fillStyle = 'rgba(7,6,15,.85)'; cx.fillRect(8, 178, 208, 52); T8('SO HE TRIED', 112, 186, '#fcfcfc', .5); T8('ONE MORE CHIMNEY...', 112, 199, '#fcfcfc', .5); if (t > 600) T8('RECAPTURED.', 112, 215, '#ff4458', .5); }
 }
-function drawOver() { wall(); candy(cx, 'BACK TO', 28, 58, 3); candy(cx, 'JAIL', 48, 88, 4); cx.fillStyle = '#101638'; cx.fillRect(52, 134, 120, 70); cx.save(); cx.beginPath(); cx.rect(52, 134, 120, 70); cx.clip(); bigFrog(cx, 112, 184, true); bars(cx, 62, 134, 100, 70, 25); cx.restore(); T8(G.climb ? 'YOU GOT TO FLOOR ' + G.height : 'SCORE ' + G.score, 112, 218, '#fcd840', .5); T8('DUCKS EATEN ' + G.eaten, 112, 233, '#fcfcfc', .5); T8(ranks() ? G.climb ? 'A NEW HIGH CLIMBER!' : 'A NEW REPEAT OFFENDER!' : 'BETTER LUCK NEXT EVE', 112, 252, '#54e868', .5); }
+function drawOver() { if (G.game) return drawRunOver(); wall(); candy(cx, 'BACK TO', 28, 58, 3); candy(cx, 'JAIL', 48, 88, 4); cx.fillStyle = '#101638'; cx.fillRect(52, 134, 120, 70); cx.save(); cx.beginPath(); cx.rect(52, 134, 120, 70); cx.clip(); bigFrog(cx, 112, 184, true); bars(cx, 62, 134, 100, 70, 25); cx.restore(); T8(G.climb ? 'YOU GOT TO FLOOR ' + G.height : 'SCORE ' + G.score, 112, 218, '#fcd840', .5); T8('DUCKS EATEN ' + G.eaten, 112, 233, '#fcfcfc', .5); T8(ranks() ? G.climb ? 'A NEW HIGH CLIMBER!' : 'A NEW REPEAT OFFENDER!' : 'BETTER LUCK NEXT EVE', 112, 252, '#54e868', .5); }
 function drawInitials() { wall(); T8('SIGN YOUR RAP SHEET', 112, 56, '#fcd840', .5); T8(G.climb ? 'FLOOR ' + G.height : G.score, 112, 76, '#fcfcfc', .5, 2); G.name.forEach((n, i) => { const x = 62 + i * 50, on = i === G.slot; T8(String.fromCharCode(65 + n), x, 132, on ? '#fcd840' : '#fcfcfc', .5, 4); cx.fillStyle = on ? '#fcd840' : '#44447a'; cx.fillRect(x - 16, 168, 30, 3); if (on) for (let j = 0; j < 5; j++) { cx.fillRect(x - 1 - j, 116 + j, j * 2 + 1, 1); cx.fillRect(x - 1 - j, 184 - j, j * 2 + 1, 1); } }); T8('UP AND DOWN TO CHANGE', 112, 212, '#c6cbdc', .5); T8('JUMP FOR THE NEXT ONE', 112, 226, '#c6cbdc', .5); }
 
+// The flying game is drawn smooth, so while it is on, or on the page before it, the screen has FINE times as many dots each way.
+let fine = 1; const smooth = () => G.state === 'setup' ? G.at === 'sky' : ['card', 'play', 'dying', 'clear'].includes(G.state) && st.scene === 'sky';
+function sharp(n) { if (n === fine) return; fine = n; screen.width = W * n; screen.height = H * n; screen.style.imageRendering = n > 1 ? 'auto' : ''; cx.imageSmoothingEnabled = false; }
 function draw() {
-  cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#07060f'; cx.fillRect(0, 0, W, H);
-  ({ attract: [drawTitle, drawWanted, drawWorks, drawTides, drawBoard, drawHeights][G.page], select: drawSelect, map: drawMap, walk: drawMap, card: drawCard, play: drawPlay, dying: drawPlay, clear: drawPlay, escape: drawEscape, over: drawOver, initials: drawInitials })[G.state]();
+  sharp(smooth() ? FINE : 1); cx.setTransform(fine, 0, 0, fine, 0, 0); cx.fillStyle = '#07060f'; cx.fillRect(0, 0, W, H);
+  ({ attract: [drawTitle, drawWanted, drawWorks, drawTides, drawBoard, drawHeights][G.page], select: drawSelect, map: drawMap, rec: drawRec, setup: drawSetup, spots: drawSpots, walk: drawMap, card: drawCard, play: drawPlay, dying: drawPlay, clear: drawPlay, escape: drawEscape, over: drawOver, initials: drawInitials })[G.state]();
   if (['play', 'dying', 'clear'].includes(G.state)) ticker(); hud(); lights();
   if (paused) drawPause();
 }
@@ -268,7 +273,9 @@ const tap = k => { press(k); setTimeout(() => release(k), 60); };
 screen.addEventListener('pointerdown', e => { screen.focus({ preventScroll: true }); const r = screen.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
   if (paused) { if (G.help) return tap('jump'); const i = Math.floor((y - 108) / 38); if (i >= 0 && i < 3) { G.menu = i; choose(i); } return; } if (G.lesson && G.state === 'play') return tap('jump');
   if (G.state === 'initials') { const i = clamp(Math.round((x - 62) / 50), 0, 2); if (y > 200) tap('jump'); else if (i !== G.slot) { G.slot = i; Snd.sfx('tick'); } else tap(y < 148 ? 'up' : 'down'); return; }
-  if (G.state === 'select') { if (G.t < 25) return; if (y > 62 && y < 254) { G.pick = clamp(Math.floor((y - 62) / 64), 0, 2); chosen(); } return; }
+  if (G.state === 'select') { if (G.t < 25) return; if (y > 60 && y < 258) { G.pick = clamp(Math.floor((y - 60) / 50), 0, 3); chosen(); } return; }
+  if (G.state === 'setup') { if (G.t > 12) tapSetup(x, y); return; } if (G.state === 'rec') { if (G.t > 12) tapRec(x, y); return; } if (G.state === 'spots') { if (G.t > 12) tapSpots(x, y); return; }
+  if (G.state === 'card') { const i = cardRows().findIndex((r, k) => y > 222 + k * 20 - 3 && y < 222 + k * 20 + 19); if (i >= 0) { G.crow = i; cardChange(cardRows()[i], x < 150 ? -1 : 1); return; } G.crow = 0; }
   if (G.state === 'map') { const i = STOPS.findIndex(([a, b]) => Math.hypot(a - x, b - 10 - y) < 24); if (i >= 0 && i !== G.node) { G.node = i; Snd.sfx('tick'); } else if (i >= 0 || y > 238) tap('jump'); return; } if (G.state !== 'play') tap('jump'); });
 // touch-action alone is not enough: a busy iPad can zoom on a double tap before the page has answered, and then nothing zooms it back.
 document.addEventListener('touchstart', e => { if (matchMedia('(hover:none)').matches && !e.target.closest('button')) e.preventDefault(); }, { passive: false });
@@ -294,14 +301,14 @@ marquee(); posters(); fit(); screen.focus({ preventScroll: true }); addEventList
 
 let last = 0, acc = 0;
 function frame(now) { requestAnimationFrame(frame); const dt = Math.min(100, now - last); last = now; acc += dt; while (acc >= 1000 / 60) { acc -= 1000 / 60; paused ? stepPause() : step(); } draw(); labels(); }
-// The picture on the button shows what it does right now: his tongue, or the thing he is about to throw.
+// The picture on the button shows what it does right now: his tongue, his pillow, the big shot, or the thing he is about to throw.
 let pic = null;
-function pictures(held) { const L = $('lickpic').getContext('2d'), J = $('jumppic').getContext('2d'); for (const x of [L, J]) { x.imageSmoothingEnabled = false; x.clearRect(0, 0, 28, 22); }
-  put('frogJump', 14, 17, false, J); J.fillStyle = '#17662a'; J.fillRect(8, 20, 12, 2);
-  put('frog', held ? 8 : 9, 21, false, L); if (!held) { L.fillStyle = '#c02850'; L.fillRect(15, 14, 10, 3); L.fillStyle = '#fc7c9c'; L.fillRect(15, 14, 10, 1); L.fillStyle = '#c02850'; L.fillRect(24, 12, 4, 6); } else if (held.c) { oval(L, 21, 14, 6, 6, '#0b0a14'); oval(L, 21, 14, 5, 5, held.c); } else L.drawImage(SPR.cake, 14, 8); }
-function labels() { if (innerWidth + 'x' + innerHeight !== fitFor) fit(); const held = G.state === 'play' && f && f.full, s = held ? 'Throw' : 'Lick', now = held ? held.c || 'cake' : 'lick', b = $('lickword'), out = G.state === 'attract'; if (pic !== now) { pic = now; pictures(held); } if (b.textContent !== s) b.textContent = s; if ($('exit').disabled !== out) $('exit').disabled = out; }
+function pictures(now, held) { const L = $('lickpic').getContext('2d'), J = $('jumppic').getContext('2d'); for (const x of [L, J]) { x.imageSmoothingEnabled = false; x.clearRect(0, 0, 28, 22); }
+  put('frogJump', 14, 17, false, J); J.fillStyle = '#17662a'; J.fillRect(8, 20, 12, 2); if (now === 'big shot') { for (let k = 0; k < 8; k++) { L.fillStyle = k % 2 ? '#fcd840' : '#ff88e4'; for (let q = 4; q < 11; q++) L.fillRect(Math.round(13 + Math.cos(k * .785) * q * 1.2), Math.round(10 + Math.sin(k * .785) * q * .95), 2, 2); } oval(L, 14, 11, 4, 4, '#fcfcfc'); return; }
+  put('frog', now === 'lick' ? 9 : 8, 21, false, L); if (now === 'swing') L.drawImage(PILLOWS.me, 14, 6); else if (now === 'lick') { L.fillStyle = '#c02850'; L.fillRect(15, 14, 10, 3); L.fillStyle = '#fc7c9c'; L.fillRect(15, 14, 10, 1); L.fillStyle = '#c02850'; L.fillRect(24, 12, 4, 6); } else if (held.c) { oval(L, 21, 14, 6, 6, '#0b0a14'); oval(L, 21, 14, 5, 5, held.c); } else if (held.duck) L.drawImage(SPR[held.duck + '1'], 13, 21 - SPR[held.duck + '1'].height); else L.drawImage(SPR.cake, 14, 8); }
+function labels() { if (innerWidth + 'x' + innerHeight !== fitFor) fit(); const on = G.state === 'play' && f, held = on && f.full, s = G.state === 'card' && st.scene ? st.verb || 'Lick' : on && st.scene ? SCENES[st.scene].verb() : held ? 'Throw' : 'Lick', now = s === 'Throw' ? held.c || held.duck || 'cake' : s.toLowerCase(), b = $('lickword'), out = G.state === 'attract'; if (pic !== now) { pic = now; pictures(now, held); } if (b.textContent !== s) b.textContent = s; if ($('exit').disabled !== out) $('exit').disabled = out; }
 // Keep a run going if the page is republished while someone is playing.
 function boot(d) { if (d && d.run) { Object.assign(G, { presents: 0, spat: 0, woke: 1 }, d.run); G.node = G.stage = clamp(G.stage, 0, STAGES.length - 1); startStage(); } requestAnimationFrame(t => { last = t; frame(t); }); }
 const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => running() ? { run: { naughty: G.naughty, loop: G.loop, stage: G.stage, score: G.score, lives: Math.max(1, G.lives), next: G.next, eaten: G.eaten, spat: G.spat, presents: G.presents, climb: G.climb, height: G.height } } : {});
+if (hot && hot.snapshot) hot.snapshot(() => running() ? { run: { naughty: G.naughty, loop: G.loop, stage: G.stage, score: G.score, lives: Math.max(1, G.lives), next: G.next, eaten: G.eaten, spat: G.spat, presents: G.presents, climb: G.climb, height: G.height, game: G.game, round: G.round, part: G.part, tough: G.tough, land: G.land, seed: G.seed } } : {});
 hot && hot.ready ? hot.ready(boot) : boot(hot && hot.data);

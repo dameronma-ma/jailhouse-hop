@@ -65,11 +65,11 @@ function slide() {
 }
 
 // ---------- every step ----------
-const nogSpeed = () => .065 + .235 * (1 - Math.exp(-G.height / 50));
+const nogSpeed = () => pushy() * (.065 + .235 * (1 - Math.exp(-G.height / 50)));
 function stepClimb() {
   const want = 164 - f.y; if (want > G.cam) G.cam += Math.min(6, (want - G.cam) * .09); while (G.cam >= 40) slide();
   const r = f.ground && G.rows[G.floor];
-  if (r) { st.song = ZONES[r.z][1]; G.mult = 1 + Math.min(.6, r.n * .006);
+  if (r) { st.song = ZONES[r.z][1]; G.mult = pushy() * (1 + Math.min(.6, r.n * .006));
     if (r.n > G.height) { add((r.n - G.height) * 100); if (Math.floor(r.n / ZONE) > Math.floor(G.height / ZONE)) { add(500); say((r.n >= 4 * ZONE ? 'ANOTHER ' + ZONES[r.z][0].replace('THE ', '') : ZONES[r.z][0]), 'FLOOR ' + Math.floor(r.n / ZONE) * ZONE, '#54e868'); Snd.sfx('gift'); } G.height = r.n; } }
   // ornaments roll down everywhere once you are past the first zone, and most of all on the roof
   if (r && G.height >= ZONE && !(G.dark > 0) && f.pow !== 'mistle' && --G.ballT <= 0) { G.ballT = (r.z === 3 ? R(170, 230) : R(380, 540)) / G.mult; const i = FY.findIndex(y => y + G.cam < 60), s = pick([-1, 1]); if (i > 0) roll(s > 0 ? 14 : 210, FY[i], s * 1.05 * G.mult); }

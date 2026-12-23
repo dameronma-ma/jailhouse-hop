@@ -10,6 +10,7 @@ const BALL = 12, SNOW = 40, SHOT = 5.6, SHOTG = .12, FAST = 2.6;
 // d duck, g guard, m mints (count), p present, b gumdrop, top a ledge (width), i crumbling ice (pieces), w ice wall, c cannon (where it points until you aim it),
 // h hook, l letter, snow starts the snowball, stop ends it, f checkpoint, end the way out.
 // The shape "thin" is solid ground until the third flag, and after that it is ice that breaks behind him.
+// What the other landscapes add is in course.js.
 // Every flag he passes makes the whole ride faster, so the end is always harder than the start.
 const COURSE = [
   // rolling, jumping, and the first gumdrop: hold jump on it for the high ledge
@@ -25,23 +26,24 @@ const COURSE = [
   ['flat', 90, 0, ['m', 20, 14, 4]], ['gap', 190, 0, ['h', 80, 88]], ['flat', 240, 0, ['d', 100, 0]], ['gap', 340, 0, ['h', 84, 88], ['h', 236, 96], ['p', 160, 66]], ['flat', 150, 0, ['b', 120, 0]], ['gap', 90, -10, ['m', 14, 62, 4]], ['flat', 130, 0, ['g', 80, 0]], ['flat', 60, 0, ['f', 30, 0]],
   // the snowball
   ['flat', 60, 0, ['snow', 20, 0]], ['hill', 220, 96, ['d', 60, 0], ['g', 120, 0], ['d', 180, 0]], ['hill', 70, -38], ['gap', 84, 0, ['m', 8, 50, 5]], ['flat', 210, 0, ['w', 170, 0]], ['hill', 110, 26, ['d', 30, 0], ['d', 70, 0]], ['gap', 70, 0, ['m', 6, 46, 4]], ['thin', 112, 0, ['d', 80, 0]],
-  ['hill', 200, 84, ['d', 50, 0], ['d', 100, 0], ['g', 150, 0]], ['hill', 90, -44], ['gap', 84, 0, ['m', 8, 50, 5]], ['hill', 90, 50, ['d', 45, 0]], ['hill', 90, -50, ['m', 14, 14, 4]], ['gap', 90, 0, ['m', 8, 50, 5]], ['flat', 120, 0, ['d', 70, 0]], ['flat', 20, 0, ['stop', 10, 0]], ['gap', 90, 0, ['m', 8, 50, 5]], ['flat', 100, 0, ['p', 60, 0]], ['flat', 60, 0, ['f', 30, 0]],
+  ['hill', 200, 84, ['d', 50, 0], ['d', 100, 0], ['g', 150, 0]], ['hill', 90, -44], ['gap', 84, 0, ['m', 8, 50, 5]], ['hill', 90, 50, ['d', 45, 0]], ['hill', 90, -50, ['m', 14, 14, 4]], ['flat', 130, 0], ['gap', 90, 0, ['m', 8, 50, 5]], ['flat', 120, 0, ['d', 70, 0]], ['flat', 20, 0, ['stop', 10, 0]], ['gap', 90, 0, ['m', 8, 50, 5]], ['flat', 100, 0, ['p', 60, 0]], ['flat', 60, 0, ['f', 30, 0]],
   // everything at once
   ['flat', 120, 0, ['d', 40, 0], ['b', 96, 0]], ['gap', 366, 0, ['top', 84, 0, 66], ['b', 122, 0], ['top', 226, 0, 84], ['b', 264, 0], ['m', 40, 62, 3], ['m', 176, 62, 3]], ['flat', 190, 0, ['d', 80, 0]], ['gap', 190, 0, ['h', 80, 88]], ['flat', 140, 0, ['d', 60, 0], ['c', 124, 11, .785]],
   ['gap', 560, 0, ['c', 154, 70, .785], ['c', 324, 129, .785], ['c', 494, 188, .3], ['l', 572, 298, 'P'], ['m', 40, 60, 3], ['m', 200, 116, 3], ['m', 366, 172, 3]], ['flat', 420, 0, ['d', 200, 0], ['d', 300, 0], ['p', 380, 0]], ['flat', 60, 0, ['f', 30, 0]],
   ['hill', 260, 120, ['d', 60, 0], ['d', 110, 0], ['g', 160, 0], ['d', 210, 0]], ['flat', 100, 0, ['w', 60, 0]], ['flat', 300, 0, ['end', 110, 0]]
 ];
 function layCourse() {
-  const r = { segs: [], tops: [], holes: [], ducks: [], mints: [], gifts: [], gums: [], cans: [], flags: [], walls: [], hooks: [], letters: [], snows: [], got: {}, end: 0 }; let x = 0, y = 150;
-  for (const [kind, w, drop, ...things] of COURSE) {
-    const thin = kind === 'thin' && r.flags.length > 2, shape = kind !== 'thin' ? kind : thin ? 'gap' : 'flat'; if (thin) for (let i = 0; i < w / 28; i++) r.tops.push({ a: x + i * 28, b: x + i * 28 + 28, y, ice: 1, t: 0 });
-    if (shape === 'flat' || shape === 'hill') r.segs.push({ a: x, b: x + w, ya: y, yb: y + drop }); if (shape === 'gap') r.holes.push({ a: x, b: x + w, y: Math.max(y, y + drop) });
+  const r = { segs: [], tops: [], holes: [], ducks: [], mints: [], gifts: [], gums: [], cans: [], flags: [], walls: [], hooks: [], letters: [], snows: [], goos: [], ici: [], presses: [], got: {}, end: 0 }; let x = 0, y = 150;
+  for (const [kind, w, drop, ...things] of st.course || COURSE) {
+    const thin = kind === 'ice' || (kind === 'thin' && r.flags.length > 2), shape = thin ? 'gap' : kind === 'thin' ? 'flat' : kind, own = n => (things.find(t => t[0] === n) || [])[1]; if (thin) for (let i = 0; i < w / 28; i++) r.tops.push({ a: x + i * 28, b: x + i * 28 + 28, y, ice: 1, t: 0, always: kind === 'ice' });
+    if (shape === 'flat' || shape === 'hill') r.segs.push({ a: x, b: x + w, ya: y, yb: y + drop, jelly: things.some(t => t[0] === 'jelly'), belt: own('belt') || 0 }); if (shape === 'gap') r.holes.push({ a: x, b: x + w, y: Math.max(y, y + drop) });
     for (const [what, along, up, more] of things) {
       const px = x + along, py = y + drop * clamp(along / (w || 1), 0, 1) - up;
       if (what === 'm') for (let i = 0; i < more; i++) { const mx = px + i * 16; r.mints.push({ x: mx, y: shape === 'hill' ? y + drop * clamp((mx - x) / w, 0, 1) - up : py - (shape === 'gap' ? Math.sin((i + .5) / more * Math.PI) * 8 : 0) }); }
       if (what === 'd' || what === 'g') r.ducks.push({ k: what === 'g' ? 'goose' : ['pip', 'snow', 'cook'][r.ducks.length % 3], x: px, y: py, dir: -1, t: r.ducks.length * 7 });
       if (what === 'p') r.gifts.push({ x: px, y: py }); if (what === 'b') r.gums.push({ x: px, y: py, sq: 0 }); if (what === 'top') r.tops.push({ a: px, b: px + more, y: py }); if (what === 'w') r.walls.push({ x: px, y: py, hp: 2 });
       if (what === 'i') for (let i = 0; i < more; i++) r.tops.push({ a: px + i * 28, b: px + i * 28 + 28, y: py, ice: 1, t: 0 });
+      if (what === 'goo') r.goos.push({ a: px, b: px + more, y: py }); if (what === 'ici') r.ici.push({ x: px, y: py, top: more, h: more, v: 0, t: 0 }); if (what === 'press') r.presses.push({ x: px, y: py, off: more, t: more }); if (what === 'lift') r.tops.push({ a: px, b: px + more, y: py, y0: py, amp: things.find(t => t[1] === along && t[0] === 'lift')[4], per: things.find(t => t[1] === along && t[0] === 'lift')[5], lift: 1, t: 0 });
       if (what === 'c') r.cans.push({ x: px, y: py, aim: more, first: more }); if (what === 'h') r.hooks.push({ x: px, y: py }); if (what === 'l') r.letters.push({ x: px, y: py, s: more });
       if (what === 'snow' && !swap('snow')) r.snows.push({ from: px, to: 1e9 }); if (what === 'stop' && r.snows.length) r.snows[r.snows.length - 1].to = px; if (what === 'f') r.flags.push({ x: px, y: py }); if (what === 'end') r.end = px;
     }
@@ -61,7 +63,7 @@ function startRide() {
 }
 function rideSpot() {
   const r = ride, x = r.back; spawnFrog(0); f.inv = 0; bits = []; flung = []; pops = []; r.chain = r.chainT = 0; r.tongue = null; r.safe = 110;
-  if (r.kind === 'roll') { Object.assign(r, { b: { x, y: land(x), vx: 0, vy: 0, on: true, buf: 0, lick: 0, air: 0, roll: 0, up: 0 }, ball: null, ballY: undefined, wait: 0, can: null, swing: null, lastHook: null, last: land(x) }); r.cans.forEach(c => { c.used = 0; c.aim = c.first; }); r.tops.forEach(p => { p.gone = 0; p.t = 0; }); r.snows.forEach(s => { if (s.to > x) s.done = 0; }); if (swap('snow')) { r.big = .7; r.ducks = r.all.filter(d => d.x > x).map(d => ({ ...d, dead: 0 })); } }
+  if (r.kind === 'roll') { Object.assign(r, { b: { x, y: land(x), vx: 0, vy: 0, on: true, buf: 0, lick: 0, air: 0, roll: 0, up: 0 }, ball: null, ballY: undefined, wait: 0, can: null, swing: null, lastHook: null, last: land(x) }); r.cans.forEach(c => { c.used = 0; c.aim = c.first; }); r.tops.forEach(p => { p.gone = 0; p.t = 0; }); r.ici.forEach(o => { Object.assign(o, { h: o.top, v: 0, t: 0, dead: 0 }); }); r.snows.forEach(s => { if (s.to > x) s.done = 0; }); if (swap('snow')) { r.big = .7; r.ducks = r.all.filter(d => d.x > x).map(d => ({ ...d, dead: 0 })); } }
   else { Object.assign(r, { x, s: { x: 52, y: 130, vx: 0, vy: 0 }, thrown: [], orns: r.plan.filter(o => o.x > x + W).map(o => ({ ...o })) }); r.v = speed(); if (r.boss) Object.assign(r.boss, { wind: 0, t: 0 }); r.lumps = []; }
   view(true); stand();
 }
@@ -103,6 +105,7 @@ function stepRide() {
 }
 
 // ---------- the ornament ----------
+const swift = () => Math.min(st.course ? 1.18 : 1.3, Math.max(1, .5 + .5 * pushy()) * (1 + G.heat * .05 + extra() * .15)); // how hard he can push the ball. Easy slows down everything around him, not him, or the long jumps would come up short.
 const hookNear = () => { const b = ride.b, y = b.y - BALL; return ride.hooks.find(h => h !== ride.lastHook && h.x > b.x - 14 && h.x - b.x < 86 && y - h.y > 6 && y - h.y < 112); };
 // The dots in front of a cannon come from the same sums as the shot, so they never lie.
 function flight(c, n = 110) { const p = []; let x = c.x, y = c.y, vx = Math.cos(c.aim) * SHOT, vy = -Math.sin(c.aim) * SHOT; for (let i = 0; i < n; i++) { x += vx; vy += SHOTG; y += vy; const g = vy > 0 ? footing(x, y + BALL - vy) : null; p.push([x, y]); if (g !== null && y + BALL >= g) break; if (i > 8 && ride.cans.some(o => o !== c && !o.used && Math.abs(o.x - x) < 18 && Math.abs(o.y - y) < 20)) break; } return p; }
@@ -110,6 +113,7 @@ function stepRoll() {
   const r = ride, b = r.b, lr = (key.right ? 1 : 0) - (key.left ? 1 : 0); if (hit.jump) b.buf = 8; else if (b.buf > 0) b.buf--; if (hit.tongue) b.lick = 16; else if (b.lick > 0) b.lick--;
   for (const g of r.gums) if (g.sq > 0) g.sq--; for (const d of r.ducks) d.t++;
   for (const p of r.tops) if (p.t > 0 && !p.gone && ++p.t > 34) { p.gone = 1; Snd.sfx('pop'); burst(...onScreen((p.a + p.b) / 2, p.y + 4), ['#fcfcfc', '#8cc4f0'], 7, 1.2); }
+  stepGround(r, b);
   // in a cannon: up and down aim it, jump fires it, and the snowball waits
   if (r.can) { const c = r.can; b.x = c.x; b.y = c.y + BALL; c.t++; const turn = (key.up ? 1 : 0) - (key.down ? 1 : 0); if (turn) { c.aim = clamp(c.aim + turn * .02, .15, 1.4); if (c.t % 8 === 0) Snd.sfx('tick'); }
     if (c.t > 10 && (b.buf > 0 || b.lick > 0)) { Object.assign(b, { vx: Math.cos(c.aim) * SHOT, vy: -Math.sin(c.aim) * SHOT, on: false, buf: 0, lick: 0, air: 99, shot: 1, up: 0 }); c.used = 1; r.can = null; Snd.sfx('smash'); Snd.sfx('power'); G.shake = 8; burst(...onScreen(b.x + 12, b.y - 24), ['#fcd840', '#fc8c28', '#fcfcfc'], 16, 2.4); } return; }
@@ -118,7 +122,7 @@ function stepRoll() {
     const s = r.swing; s.t++; s.len += (62 - s.len) * .12; const k = s.t / 46, a = s.a + (1.15 - s.a) * (.5 - .5 * Math.cos(Math.PI * Math.min(1, k))); b.x = s.h.x + Math.sin(a) * s.len; b.y = s.h.y + Math.cos(a) * s.len + BALL; b.roll += .04;
     if (k >= .8 || (s.t > 8 && b.buf > 0)) { Object.assign(b, { vx: 3.4, vy: -2.7, on: false, buf: 0, air: 99, up: 0 }); r.lastHook = s.h; r.swing = null; Snd.sfx('jump'); }
   } else if (b.on) {
-    const main = land(b.x), sl = main !== null && Math.abs(main - b.y) < 6 ? slope(b.x) : 0; b.vx = clamp((b.vx + sl * .15 * (sl * lr < 0 ? .25 : 1) + lr * .058 * (1 + G.heat * .05)) * .981, -2, 4.4 + G.heat * .1); /* holding the stick always gets him up a hill */ const nx = b.x + b.vx, g = footing(nx, b.y);
+    const main = land(b.x), sl = main !== null && Math.abs(main - b.y) < 6 ? slope(b.x) : 0; b.vx = clamp((b.vx + sl * .15 * (sl * lr < 0 ? .25 : 1) + lr * .058 * swift()) * .981, -2, 4.4 + G.heat * .1); /* holding the stick always gets him up a hill */ const under1 = main !== null && Math.abs(main - b.y) < 6 && segAt(b.x), nx = b.x + b.vx + (under1 ? under1.belt : 0), g = footing(nx, b.y);
     if (g !== null && g < b.y - 7) { b.vx = Math.min(0, b.vx); b.vy = 0; } // a wall
     else if (g === null || g > b.y + Math.abs(b.vx) * .7 + 1.5) { b.on = false; b.x = nx; b.y += b.vy; b.air = 0; } // off an edge. Over the top of a hill he stays on the snow, so he can always jump.
     else { b.vy = g - b.y; b.x = nx; b.y = g; r.last = g; }
@@ -126,6 +130,7 @@ function stepRoll() {
     b.air++; if (b.up > 0) b.up = key.jump ? b.up - 1 : 0; b.vy = Math.min(5.4, b.vy + (b.shot ? SHOTG : b.up > 0 ? .09 : .19)); if (!b.shot && lr * b.vx < 3) b.vx = clamp(b.vx + lr * .06, -2, 4.6); const nx = b.x + b.vx, ny = b.y + b.vy, g = footing(nx, b.y);
     if (g !== null && ny >= g && (b.vy >= 0 || b.y > g + 7)) { if (b.y > g + 7) { b.vx = 0; b.shot = 0; b.y = ny; } else { b.x = nx; b.y = g; b.on = true; b.shot = 0; r.lastHook = null; b.vx = clamp(b.vx + slope(nx) * b.vy * .3, -2, 4.6); if (b.vy > 3) { burst(...onScreen(nx, g), ['#fcfcfc', '#a9dcff'], 7, 1.3); Snd.sfx('bonk'); } b.vy = 0; r.last = g; } } else { b.x = nx; b.y = ny; }
   }
+  if (underfoot(r, b)) return;
   if (b.on) for (const p of r.tops) if (p.ice && !p.t && b.x > p.a && b.x < p.b && Math.abs(p.y - b.y) < 3) { p.t = 1; Snd.sfx('tick'); }
   const soon = b.on && b.vx > .8 && r.gums.some(g => g.x > b.x && g.x - b.x < 40 && Math.abs(g.y - b.y) < 8); if (soon && b.buf > 0) b.buf = 9; // jump pressed just before a gumdrop is meant for the gumdrop
   if (b.buf > 0 && !soon && !r.swing && !b.shot && (b.on || b.air < 7)) { b.vy = Math.max(-4.8, Math.min(b.vy, 0) - 3.5); /* a fast ramp helps a jump, but never enough to fly over the next landing */ b.on = false; b.air = 99; b.up = 17; b.buf = 0; Snd.sfx('jump'); }
@@ -136,19 +141,20 @@ function stepRoll() {
   if (r.tongue) { const T = r.tongue, y = b.y - BALL; T.len += T.out ? 8 : -8; if (T.len > 52) T.out = false; for (const d of r.ducks) if (T.out && !d.dead && d.x > b.x && d.x < b.x + T.len + 8 && Math.abs(d.y - 8 - y) < 18) { flatten(d, 1); T.out = false; } for (const p of r.gifts) if (!p.dead && p.x > b.x && p.x < b.x + T.len + 6 && Math.abs(p.y - 4 - y) < 18) { p.dead = 1; ridePresent(p); } if (T.len <= 0) r.tongue = null; }
   // a gumdrop always bounces him. Jump, held or pressed right around the bounce, makes it a big one.
   if (b.gum > 0) { b.gum--; if (b.buf > 0 && b.vy < 0) { b.vy = Math.min(b.vy, -6.2); b.gum = b.buf = 0; pop(...onScreen(b.x, b.y - 30), 'BIG BOUNCE', '#fcd840'); Snd.sfx('jump'); } }
-  for (const g of r.gums) { if (!b.shot && b.on && g.x > b.x && g.x - b.x < 70 && Math.abs(g.y - b.y) < 8) teach('gum'); if (Math.abs(g.x - b.x) < 18 && b.y > g.y - 11 && from < g.y + 8 && b.vy >= 0) { const big = key.jump || b.buf > 0; b.gum = big ? 0 : 12; b.vy = big ? -6.5 : -4.6; b.on = false; b.shot = 0; b.air = 99; b.up = 0; b.buf = 0; b.vx = Math.max(b.vx, 1.8); r.lastHook = null; g.sq = 14; Snd.sfx('bell'); if (big) { const [x, y] = onScreen(g.x, g.y); pop(x, y - 30, 'BIG BOUNCE', '#fcd840'); burst(x, y - 8, ['#ff4458', '#fcfcfc'], 10, 1.8); } } }
+  for (const g of r.gums) { if (!b.shot && b.on && g.x > b.x && g.x - b.x < 70 && Math.abs(g.y - b.y) < 8) teach('gum'); if (Math.abs(g.x - b.x) < 18 && b.y > g.y - 11 && from < g.y + 8 && b.vy >= 0) { const big = key.jump || b.buf > 0; b.gum = big ? 0 : 12; b.vy = big ? -6.5 : -4.6; b.on = false; b.shot = 0; b.air = 99; b.up = 0; b.buf = 0; b.vx = clamp(b.vx, 1.8, 3.2); /* a gumdrop always sends him the same way, however fast he came */ r.lastHook = null; g.sq = 14; Snd.sfx('bell'); if (big) { const [x, y] = onScreen(g.x, g.y); pop(x, y - 30, 'BIG BOUNCE', '#fcd840'); burst(x, y - 8, ['#ff4458', '#fcfcfc'], 10, 1.8); } } }
   for (const c of r.cans) if (!c.used && Math.abs(c.x - b.x) < 18 && Math.abs(c.y - (b.y - BALL)) < 20) { r.can = c; c.t = 0; b.vx = b.vy = b.buf = b.lick = b.shot = 0; r.swing = null; Snd.sfx('gulp'); teach('aim'); }
   // an ice wall: fast smashes it, slow cracks it
   for (const w of r.walls) { if (!w.broke && w.x > b.x && w.x - b.x < 80 && Math.abs(w.y - b.y) < 30) teach('wall'); if (!w.broke && b.vx > 0 && b.x < w.x && b.x + BALL + 5 > w.x && b.y > w.y - 44 && b.y < w.y + 20) { const quick = b.vx > FAST || b.shot || (swap('snow') && r.big > .5), [x, y] = onScreen(w.x, w.y); if (quick || --w.hp <= 0) { w.broke = 1; b.vx *= .85; add(quick ? 200 : 50); pop(x, y - 50, quick ? 'SMASH! 200' : '50', '#5cf0d0'); burst(x, y - 20, ['#fcfcfc', '#a9dcff', '#8cc4f0'], 22, 2.6); Snd.sfx('smash'); G.shake = 8; } else { b.vx = -1.7; b.shot = 0; pop(x, y - 50, 'CRACK! AGAIN', '#fcfcfc'); burst(x, y - 20, ['#fcfcfc', '#a9dcff'], 6, 1.4); Snd.sfx('bonk'); } } }
   const wide = swap('snow') ? r.big * 9 : 0; for (const d of r.ducks) if (!d.dead && Math.abs(d.x - b.x) < 17 + wide && Math.abs(d.y - 8 - (b.y - BALL)) < 18 + wide) flatten(d, Math.sign(b.vx) || 1);
   grab(r.mints, b.x, b.y - BALL, 17, mint); grab(r.gifts, b.x, b.y - 8, 16, ridePresent); grab(r.letters, b.x, b.y - BALL, 20, letter);
-  for (const q of r.flags) if (!q.up && b.x > q.x) { q.up = 1; r.back = q.x; const [x, y] = onScreen(q.x, q.y); pop(x, y - 40, 'CHECKPOINT', '#54e868'); Snd.sfx('key'); hotter('EVERY FLAG SPEEDS YOU UP'); }
-  if (b.x > r.end) { finishRide(); return; } if (swap('snow') && melt()) return; const pit = r.holes.find(o => b.x >= o.a - 14 && b.x <= o.b + 14); if (pit && b.y > pit.y + 110) { ouch('A LONG WAY DOWN', 'OUCH! THAT WAS'); return; } chase();
+  for (const q of r.flags) if (!q.up && b.x > q.x) { q.up = 1; r.back = q.x; const [x, y] = onScreen(q.x, q.y); pop(x, y - 62, 'CHECKPOINT', '#54e868'); Snd.sfx('key'); hotter('EVERY FLAG SPEEDS YOU UP'); }
+  if (b.x > r.end) { finishRide(); return; } if (swap('snow') && melt()) return; const pit = r.holes.find(o => b.x >= o.a - 14 && b.x <= o.b + 14); if ((pit && b.y > pit.y + 110) || b.y > r.last + 700) { // the second one is only a safety net: nobody falls forever
+     ouch('A LONG WAY DOWN', 'OUCH! THAT WAS'); return; } chase();
 }
 // The snowball has one stretch of hill to itself. It never gives up, but it never starts from too far back either.
 function chase() {
   const r = ride, b = r.b; for (const s of r.snows) if (!s.done && b.x > s.from && b.x < s.to) { s.done = 1; r.ball = b.x - 200; r.to = s.to; r.ballY = undefined; r.wait = 30; Snd.sfx('alarm'); say('SNOWBALL!', 'KEEP AHEAD OF IT', '#fcfcfc'); }
-  if (r.ball === null) return; if (r.wait > 0) { r.wait--; return; } r.ball = Math.max(r.ball + 1.4 * (1 + G.loop * .08 + G.heat * .05), Math.min(b.x, r.to) - 205);
+  if (r.ball === null) return; if (r.wait > 0) { r.wait--; return; } r.ball = Math.max(r.ball + 1.4 * (.4 + .6 * pushy()) * (1 + extra() + G.heat * .05), Math.min(b.x, r.to) - 205);
   const y = land(r.ball + 20); if (y !== null) r.ballY = r.ballY === undefined ? y : r.ballY + clamp(y - r.ballY, -4, 4); if (r.ball > r.to) { r.ballY += 6; r.ball += .5; if (r.ballY > r.cy + 420) r.ball = null; return; } if (r.ball + SNOW + BALL - 8 > b.x) crash('A GIANT SNOWBALL', 'FLATTENED BY');
 }
 
@@ -175,7 +181,7 @@ function stretch(r, letters) {
   }
   r.len = x; r.n = n;
 }
-const speed = () => Math.min(3, (1.35 + G.heat * .38 + ride.fed * .08) * (1 + G.loop * .08)), SCROLL = () => ride.v, coming = far => ride.orns.find(o => !o.dead && o.x - ride.x > ride.s.x && o.x - ride.x - ride.s.x < far && Math.abs(o.y - ride.s.y + 6) < 44);
+const speed = () => Math.min(3, (1.35 + G.heat * .38 + ride.fed * .08) * (1 + extra()) * pushy()), SCROLL = () => ride.v, coming = far => ride.orns.find(o => !o.dead && o.x - ride.x > ride.s.x && o.x - ride.x - ride.s.x < far && Math.abs(o.y - ride.s.y + 6) < 44);
 function stepSleigh() {
   const r = ride, s = r.s; r.v += (speed() - r.v) * .02; const go1 = SCROLL(), lx = (key.right ? 1 : 0) - (key.left ? 1 : 0), ly = (key.down ? 1 : 0) - (key.up ? 1 : 0), slow = lx && ly ? .76 : 1; r.x += go1;
   // It goes where the stick points and stops when he lets go. Nothing ever pulls it down.
@@ -223,14 +229,14 @@ function drawCannon(x, y, c, full) { if (!c.used && c.y < (land(c.x) ?? 1e9) - 1
 function drawFlag(x, y, up) { bars(cx, x, y - 30, 0, 30, 9); cx.fillStyle = up ? '#54e868' : '#7c829c'; for (let j = 0; j < 10; j++) cx.fillRect(x + 3, y - 30 + j, 13 - Math.abs(j - 5), 1); }
 function drawLump(x, y, a) { cx.save(); cx.translate(Math.round(x), Math.round(y)); cx.rotate(Math.PI / 2 * Math.round(a)); cx.drawImage(SPR.coal, -6, -5); cx.restore(); }
 function drawRoll(cam, cy) {
-  const r = ride, b = r.b; cx.drawImage(night[0], 0, 0);
+  const r = ride, b = r.b, L = st.land || 0; if (L) landBack(L, cam); else { cx.drawImage(night[0], 0, 0);
   for (let x = 0; x < W; x += 2) { const w = x + cam * .25, y = 190 + Math.sin(w * .021) * 22 + Math.sin(w * .008) * 14; cx.fillStyle = '#1d2a62'; cx.fillRect(x, Math.round(y), 2, H); }
-  for (let k = -1; k < 6; k++) { const x = Math.round(k * 62 - (cam * .5) % 62), n = Math.floor(cam * .5 / 62) + k, h = 46 + (n * 37 % 5 + 5) % 5 * 9; for (let t = 0; t < 4; t++) for (let j = 0; j < h * .4; j += 2) { const w = Math.round(h * (.12 + t * .07) * j / (h * .4)); cx.fillStyle = '#122650'; cx.fillRect(x + 30 - w, Math.round(250 - h + t * h * .2 + j), w * 2 + 1, 2); } } redden();
+  for (let k = -1; k < 6; k++) { const x = Math.round(k * 62 - (cam * .5) % 62), n = Math.floor(cam * .5 / 62) + k, h = 46 + (n * 37 % 5 + 5) % 5 * 9; for (let t = 0; t < 4; t++) for (let j = 0; j < h * .4; j += 2) { const w = Math.round(h * (.12 + t * .07) * j / (h * .4)); cx.fillStyle = '#122650'; cx.fillRect(x + 30 - w, Math.round(250 - h + t * h * .2 + j), w * 2 + 1, 2); } } redden(); }
   const at = o => [Math.round(o.x - cam), Math.round(o.y - cy)], seen = o => o.x > cam - 40 && o.x < cam + W + 40;
-  for (let x = 0; x < W; x++) { const g = land(x + cam); if (g === null) continue; const y = Math.round(g - cy); cx.fillStyle = '#4c78b8'; cx.fillRect(x, y, 1, H - y); cx.fillStyle = (x + cam) % 9 < 5 ? '#8cc4f0' : '#7cb4e6'; cx.fillRect(x, y, 1, 12); cx.fillStyle = '#fcfcfc'; cx.fillRect(x, y, 1, 4 + ((x + cam) % 7 < 3 ? 1 : 0)); if ((x + cam) % 23 < 2) { cx.fillStyle = '#6494cc'; cx.fillRect(x, y + 18 + (x + cam) % 31, 2, 2); } }
-  for (const p of r.tops) if (!p.gone && p.b > cam - 10 && p.a < cam + W + 10) { const x = Math.round(p.a - cam), w = p.b - p.a, y = Math.round(p.y - cy) + (p.t && !calm ? (p.t >> 1) % 2 : 0); cx.fillStyle = p.ice ? '#4c78b8' : '#2c4a8c'; cx.fillRect(x, y, w - (p.ice ? 1 : 0), 10); cx.fillStyle = p.ice ? '#a9dcff' : '#8cc4f0'; cx.fillRect(x + 1, y + 1, w - (p.ice ? 3 : 2), p.ice ? 8 : 5); cx.fillStyle = '#fcfcfc'; cx.fillRect(x, y, w - (p.ice ? 1 : 0), p.ice ? 2 : 4); if (p.ice) { cx.fillStyle = '#4c78b8'; for (const [i, j] of [[8, 2], [9, 3], [10, 4], [9, 5], [10, 6], [11, 7], [18, 2], [17, 3], [18, 4]]) cx.fillRect(x + i, y + j, 1, 1); if (p.t > 12) for (const [i, j] of [[13, 3], [14, 4], [15, 5], [14, 6], [22, 4], [21, 5], [5, 5], [4, 6]]) cx.fillRect(x + i, y + j, 2, 1); } }
-  for (const q of r.flags) if (seen(q)) drawFlag(...at(q), q.up);
-  { const [x, y] = at({ x: r.end, y: land(r.end) }); if (x < W + 30) { bars(cx, x - 14, y - 44, 36, 44, 36); cx.fillStyle = '#1b7a34'; cx.fillRect(x - 18, y - 52, 46, 11); T8('YARD', x + 5, y - 50, '#fcfcfc', .5); } }
+  for (let x = 0; x < W; x++) { const g = land(x + cam); if (g === null) continue; const y = Math.round(g - cy); if (L) { groundCol(L, x, x + cam, y, segAt(x + cam)); continue; } cx.fillStyle = '#4c78b8'; cx.fillRect(x, y, 1, H - y); cx.fillStyle = (x + cam) % 9 < 5 ? '#8cc4f0' : '#7cb4e6'; cx.fillRect(x, y, 1, 12); cx.fillStyle = '#fcfcfc'; cx.fillRect(x, y, 1, 4 + ((x + cam) % 7 < 3 ? 1 : 0)); if ((x + cam) % 23 < 2) { cx.fillStyle = '#6494cc'; cx.fillRect(x, y + 18 + (x + cam) % 31, 2, 2); } }
+  for (const p of r.tops) if (!p.gone && p.b > cam - 10 && p.a < cam + W + 10) { const x = Math.round(p.a - cam), w = p.b - p.a, y = Math.round(p.y - cy) + (p.t && !calm ? (p.t >> 1) % 2 : 0); const K = L && !p.ice ? LOOK[L].ledge : ['#2c4a8c', '#8cc4f0']; cx.fillStyle = p.ice ? '#4c78b8' : K[0]; cx.fillRect(x, y, w - (p.ice ? 1 : 0), 10); cx.fillStyle = p.ice ? '#a9dcff' : K[1]; cx.fillRect(x + 1, y + 1, w - (p.ice ? 3 : 2), p.ice ? 8 : 5); cx.fillStyle = '#fcfcfc'; cx.fillRect(x, y, w - (p.ice ? 1 : 0), p.ice ? 2 : 4); if (p.ice) { cx.fillStyle = '#4c78b8'; for (const [i, j] of [[8, 2], [9, 3], [10, 4], [9, 5], [10, 6], [11, 7], [18, 2], [17, 3], [18, 4]]) cx.fillRect(x + i, y + j, 1, 1); if (p.t > 12) for (const [i, j] of [[13, 3], [14, 4], [15, 5], [14, 6], [22, 4], [21, 5], [5, 5], [4, 6]]) cx.fillRect(x + i, y + j, 2, 1); } }
+  drawFeel(cam, cy); for (const q of r.flags) if (seen(q)) drawFlag(...at(q), q.up);
+  { const [x, y] = at({ x: r.end, y: land(r.end) }); if (x < W + 30) { bars(cx, x - 14, y - 44, 36, 44, 36); cx.fillStyle = '#1b7a34'; cx.fillRect(x - 18, y - 52, 46, 11); T8(G.game ? 'DONE' : 'YARD', x + 5, y - 50, '#fcfcfc', .5); } }
   for (const w of r.walls) if (!w.broke && seen(w)) { const [x, y] = at(w); cx.fillStyle = '#4c78b8'; cx.fillRect(x - 7, y - 45, 15, 45); cx.fillStyle = '#a9dcff'; cx.fillRect(x - 6, y - 44, 13, 44); cx.fillStyle = '#fcfcfc'; cx.fillRect(x - 8, y - 48, 17, 5); cx.fillRect(x - 4, y - 38, 2, 14); cx.fillRect(x, y - 30, 2, 8); cx.fillStyle = '#6494cc'; cx.fillRect(x - 6, y - 23, 13, 1); if (w.hp < 2) { cx.fillStyle = '#20388c'; for (const [i, j] of [[-6, -34], [-4, -32], [-2, -30], [0, -28], [2, -30], [4, -33], [0, -26], [-1, -24], [1, -22], [3, -18], [-3, -20], [-5, -16]]) cx.fillRect(x + i, y + j, 2, 2); } }
   for (const g of r.gums) if (seen(g)) { const [x, y] = at(g), s = g.sq > 7 ? 5 : 0; oval(cx, x, y - 5 + s / 2, 13, 9 - s, '#981030'); oval(cx, x, y - 6 + s / 2, 12, 8 - s, '#ff4458'); cx.fillStyle = '#fcfcfc'; for (const [i, j] of [[-6, -8], [0, -11], [6, -7], [-2, -5], [4, -3]]) cx.fillRect(x + i, y + j + s, 1, 1); cx.fillStyle = '#4c78b8'; cx.fillRect(x - 13, y + 3, 27, 4); cx.fillStyle = '#fcfcfc'; cx.fillRect(x - 13, y, 27, 4); }
   { const hot = !r.swing && !r.can && hookNear(); for (const h of r.hooks) if (seen(h)) { const [x, y] = at(h); cx.fillStyle = '#c6cbdc'; cx.fillRect(x, 0, 1, Math.max(0, y - 14)); for (let j = -14; j < 6; j++) { cx.fillStyle = ((j + 20) >> 2) % 2 ? '#e8283c' : '#fcfcfc'; cx.fillRect(x - 1, y + j, 4, 1); } for (let k = 0; k < 9; k++) { const a = k / 8 * Math.PI; cx.fillStyle = (k >> 1) % 2 ? '#e8283c' : '#fcfcfc'; cx.fillRect(Math.round(x - 5 + Math.cos(a) * 6), Math.round(y + 5 + Math.sin(a) * 6), 4, 4); } if (h === hot && ((G.t >> 3) % 2 || calm)) T8('LICK!', x, y + 18, '#fcd840', .5); } }

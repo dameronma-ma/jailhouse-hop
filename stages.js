@@ -24,6 +24,19 @@ const TIDES = {
 };
 // Shown once each, the first time it happens. Up to 25 letters a line.
 const LESSONS = {
+  dizzy: ['HE IS DIZZY', ['ONE MORE HIT AND HE IS', 'OUT. OR LICK HIM UP AND', 'THROW HIM AT THE OTHERS.']],
+  shield: ['HE BLOCKED IT', ['GUARDS HIDE BEHIND THEIR', 'PILLOWS. JUMP AND SWING,', 'OR HIT HIM FROM BEHIND.']],
+  jelly: ['JELLY', ['JELLY BOUNCES YOU ALL BY', 'ITSELF. HOLD JUMP TO', 'BOUNCE MUCH HIGHER.']],
+  goo: ['CHOCOLATE', ['IT IS STICKY AND SLOWS', 'YOU RIGHT DOWN. JUMP', 'OVER IT.']],
+  ice: ['THIN ICE', ['IT CRACKS AS SOON AS YOU', 'ROLL ON IT. KEEP ROLLING', 'AND YOU WILL BE FINE.']],
+  ici: ['ICICLES', ['THEY SHAKE, THEN DROP.', 'ROLL PAST FAST, OR HOLD', 'BACK AND LET THEM FALL.']],
+  belt: ['A MOVING FLOOR', ['THE ARROWS SHOW WHICH', 'WAY IT PULLS YOU.']],
+  press: ['A STAMPER', ['GREEN LIGHT: ROLL UNDER.', 'RED LIGHT: IT IS ABOUT', 'TO DROP. HOLD BACK.']],
+  leaf: ['A FLOATING LEAF', ['IT GOES UP AND DOWN AND', 'TAKES YOU WITH IT. JUMP', 'OFF WHEN IT IS HIGH.']],
+  red: ['RED CORNERS', ['SOMETHING IS ABOUT TO HIT', 'RIGHT THERE. FLY OUT OF', 'THE RED CORNERS.']],
+  big: ['YOUR BIG SHOT IS READY', ['EVERY TOY YOU SHOOT FILLS', 'THE PINK BAR. PRESS THE', 'PINK BUTTON TO HIT', 'EVERYTHING YOU CAN SEE.']],
+  chief: ['A BIG ONE', ['PUT THE SIGHT ON THE', 'LIGHTS. SHOOT THEM ALL', 'OUT TO BRING IT DOWN.']],
+  cocoa: ['HOT COCOA', ['IT GIVES YOU TWO HEARTS.', 'THE COOKIE CROOK ALWAYS', 'HAS SOME. GO GET HIM.']],
   gift: ['A PRESENT!', ['LICK IT OR WALK INTO IT.', 'EVERY 5 PRESENTS GIVE', 'YOU AN EXTRA LIFE.']],
   door: ['THE DOOR IS LOCKED', ['EVERY DOOR NEEDS KEYS.', 'THE TOP OF THE SCREEN', 'SHOWS HOW MANY. LOOK FOR', 'WHO IS CARRYING THEM.']],
   bars: ['A LOCKED CUPBOARD', ['PRESENTS ARE INSIDE. GRAB', 'THE FRUITCAKE ON THIS', 'FLOOR AND THROW IT AT THE', 'BARS.']],
@@ -74,8 +87,8 @@ const STAGES = [
     bells: [[1, 100]], gates: [], gifts: [[2, 14], [3, 210], [1, 208], [4, 186], [5, 130]], exit: [5, 192],
     nice: ['snow', 'nog', 'nog'], geese: [1, 1],
     bad: { flip: 'boss', sec: 'NOW YOU ARE THE BOSS', tip: ['THE WARDEN WANTS HIS', 'SLEIGH BACK. ROLL YOUR', 'ORNAMENTS AT HIM. # HITS.'], warden: [[0, 20, 1]], bells: [], hits: [5, 5], naughty: [], geese: [0, 0], vials: [], time: 120 } },
-  { name: 'SILENT FLIGHT', ride: 'sleigh', sec: 'THE WAY HOME', win: 'HOME FREE!', tip: ['LICK TO CATCH ORNAMENTS.', 'LICK AGAIN TO THROW. HIT', 'THE WARDEN # TIMES TO WIN'], grow: 'EACH FLAG SPEEDS YOU UP', song: 'bells', par: 100, need: [0, 0], hits: [3, 3],
-    bad: { flip: 'coal', sec: 'NOW YOU BRING THE COAL', win: 'ALL DELIVERED!', tip: ['DROP COAL DOWN CHIMNEYS.', 'THE DOTS SHOW WHERE IT', 'LANDS. FILL # OF THEM.'], grow: 'EACH ONE SPEEDS YOU UP', hits: [15, 15] } }
+  { name: 'SILENT FLIGHT', ride: 'sleigh', scene: 'sky', sec: 'THE TOYS GOT LOOSE', win: 'HOME FREE!', tip: ['PUT THE SIGHT ON A TOY.', 'THE SLEIGH SHOOTS FOR YOU.', 'FLY OUT OF RED CORNERS.'], grow: 'EVERY PLACE IS FASTER', song: 'bells', par: 100, need: [0, 0], hits: [3, 3],
+    bad: { flip: 'coal', scene: undefined, grow: 'EACH ONE SPEEDS YOU UP', sec: 'NOW YOU BRING THE COAL', win: 'ALL DELIVERED!', tip: ['DROP COAL DOWN CHIMNEYS.', 'THE DOTS SHOW WHERE IT', 'LANDS. FILL # OF THEM.'], hits: [15, 15] } }
 ];
 
 // Painted backdrops, one per stage, drawn once.

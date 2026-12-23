@@ -11,7 +11,7 @@ function runaway(d, dx, ad, same, m) {
 }
 
 // ---------- food: hold a fruitcake and the small ones follow it ----------
-const enough = () => Math.min(4, 2 + G.keys);
+const enough = () => Math.min(5, 2 + G.keys + (G.game && G.round > 2 ? 1 : 0));
 // Knock enough of them down with one throw and you get a key.
 function mess(d, c) { if (c.paid || G.hasKey || c.hits < enough()) return; c.paid = 1; progress(d.x, d.y - 56); }
 function follow(d, m) {
@@ -26,7 +26,7 @@ const lineUp = () => ducks.filter(d => !d.dead && !d.caught && !d.born && Math.a
 
 // ---------- dark: the lights are off, so nobody sees him. Every key he steals turns them on ----------
 function nightWatch() { if (G.lit > 0 && --G.lit === 0) { Snd.sfx('dark'); pop(f.x, f.y - 26, 'DARK AGAIN. SAFE', '#58a8ff'); } G.dark = G.lit > 0 ? 0 : DARKT; }
-function wake() { G.lit = G.hasKey ? 1e9 : LAMPS[G.keys - 1] || 660; G.lamp = G.lit; plugs.forEach(p => { p.out = G.hasKey ? 1 : 0; }); f.inv = Math.max(f.inv, 45); Snd.sfx('alarm'); say(G.hasKey ? 'THE LIGHTS STAY ON' : 'THE LIGHTS CAME ON', G.hasKey ? 'RUN FOR THE DOOR' : 'PULL A PLUG TO HIDE', '#fcd840'); }
+function wake() { G.lit = G.hasKey ? 1e9 : (LAMPS[G.keys - 1] || 660) * (1 + Math.min(.5, extra())); G.lamp = G.lit; plugs.forEach(p => { p.out = G.hasKey ? 1 : 0; }); f.inv = Math.max(f.inv, 45); Snd.sfx('alarm'); say(G.hasKey ? 'THE LIGHTS STAY ON' : 'THE LIGHTS CAME ON', G.hasKey ? 'RUN FOR THE DOOR' : 'PULL A PLUG TO HIDE', '#fcd840'); }
 function hush(p) { if (!(G.lit > 0)) { pop(p.x, p.y - 30, 'ALREADY DARK', '#58a8ff'); return; } p.out = 1; G.lit = 0; G.dark = DARKT; add(100); burst(p.x, p.y - 8, ['#fcd840', '#fcfcfc'], 14, 1.8); Snd.sfx('dark'); pop(f.x, f.y - 26, 'DARK AGAIN. SAFE', '#58a8ff'); }
 
 // ---------- boss: he has the high ground and the ornaments, and the warden has to climb ----------
@@ -52,7 +52,7 @@ function raider() {
 
 // ---------- snow: he is the snowball. Ducks make it bigger, and it is always melting ----------
 const MELT = 60 * 12;
-function melt() { const r = ride; r.big -= (1 + G.heat * .05) / MELT; if (r.big <= 0) { r.big = 0; ouch('YOU MELTED AWAY', 'NOT ENOUGH DUCKS.'); return true; } return false; }
+function melt() { const r = ride; r.big -= (1 + G.heat * .05 + extra() * .7) * (.4 + .6 * pushy()) / MELT; if (r.big <= 0) { r.big = 0; ouch('YOU MELTED AWAY', 'NOT ENOUGH DUCKS.'); return true; } return false; }
 const grow = d => { ride.big = Math.min(1, ride.big + (d.k === 'goose' ? .4 : .26)); };
 
 // ---------- coal: he makes the deliveries tonight ----------

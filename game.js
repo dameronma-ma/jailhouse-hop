@@ -3,7 +3,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const key = {}, hit = {}; // held buttons, and buttons pressed since the last step
 const press = k => { if (!key[k]) hit[k] = 1; key[k] = 1; }, release = k => { key[k] = 0; };
 // Which arrow a thumb means, from how far it is from the middle of the pad. Only ever one: it keeps going that way until the thumb is clearly on another arrow, so a wobbly thumb never turns him. Flying is the one time a corner counts as two.
-const flying = () => G.state === 'play' && st.ride === 'sleigh';
+const flying = () => G.state === 'play' && (st.ride === 'sleigh' || st.scene === 'sky');
 function wayTo(dx, dy, size, was = []) {
   const x = Math.abs(dx), y = Math.abs(dy), h = dx > 0 ? 'right' : 'left', v = dy > 0 ? 'down' : 'up'; if (Math.max(x, y) < size * (was.length ? .07 : .12)) return [];
   if (flying()) return x > y * 2.4 ? [h] : y > x * 2.4 ? [v] : [h, v];
@@ -13,7 +13,7 @@ const R = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.r
 const BULB = ['#ff4458', '#54e868', '#ffdc48', '#58a8ff', '#ff88e4'], BULBOFF = ['#5a1c34', '#1c5034', '#5c4c24', '#24406c', '#5c2c5c'];
 const back = [0, 1, 2, 3].map(backdrop), plat = STAGES.map(s => s.segs && platforms(s, s.art));
 
-let flykeys = [], G = { state: 'attract', t: 0, page: 0, pick: 0, node: 0, score: 0 }, ducks = [], shots = [], vials = [], bits = [], pops = [], gifts = [], cakes = [], flung = [], balls = [], movers = [], flakes = [], gates = [], plugs = [];
+let flykeys = [], G = { state: 'attract', t: 0, page: 0, pick: 0, node: 0, score: 0, game: null, round: 1, part: 0, shelf: 0, row: 0 }, ducks = [], shots = [], vials = [], bits = [], pops = [], gifts = [], cakes = [], flung = [], balls = [], movers = [], flakes = [], gates = [], plugs = [];
 let f = null, warden = null, st = STAGES[0], paused = false, keysUsed = !matchMedia('(hover:none)').matches;
 // The bulb string around the screen. Just for looks, until somebody pulls a plug.
 const STRING = [...Array.from({ length: 7 }, (_, i) => [4, 262 - i * 35]), ...Array.from({ length: 10 }, (_, i) => [Math.round(14 + i * 21.8), 29 + (i % 2 ? 3 : 0)]), ...Array.from({ length: 7 }, (_, i) => [220, 52 + i * 35])];
@@ -35,17 +35,17 @@ for (let i = 0; i < 46; i++) flakes.push({ x: R(0, W), y: R(24, H), s: R(.2, .7)
 // ---------- setup ----------
 function go(state) { G.sorry = 0; G.state = state; G.t = 0; }
 function newGame(naughty, climb = false, stage = 0) {
-  Object.assign(G, { naughty, climb, loop: 0, stage, node: stage, score: 0, lives: naughty || climb ? 3 : 5, next: 10000, eaten: 0, spat: 0, presents: 0 }); Snd.sfx('coin'); startStage();
+  Object.assign(G, { game: null, round: 1, naughty, climb, loop: 0, stage, node: stage, score: 0, lives: naughty || climb ? 3 : 5, next: 10000, eaten: 0, spat: 0, presents: 0 }); Snd.sfx('coin'); startStage();
 }
 // How fast everybody is. Each level starts quicker than the one before it, and every key, hit or flag on the way adds a little more.
-const pace = () => { G.mult = G.climb ? 1 : Math.min(2, .94 + (G.stage + G.loop * 6) * .07 + (G.naughty ? .12 : 0) + G.heat * .1); };
-const keen = () => G.climb ? .75 : Math.min(.85, .2 + (G.stage + G.loop * 6) * .14); // how often a guard takes a ladder to come after him: rarely on level 2, nearly always by the end
+const pace = () => { G.mult = pushy() * (G.climb ? 1 : Math.min(2, (G.game ? .98 + (G.round - 1) * .07 : .94 + (G.stage + G.loop * 6) * .07 + (G.naughty ? .12 : 0)) + G.heat * .1)); };
+const keen = () => G.climb ? .75 : Math.min(.85, G.game ? .3 + G.round * .12 : .2 + (G.stage + G.loop * 6) * .14); // how often a guard takes a ladder to come after him: rarely on level 2, nearly always by the end
 function hotter(why) { G.heat++; pace(); if (G.heat === 1 && why) say('FASTER!', why, '#fc8c28'); else pop(f.x, f.y - 38, 'FASTER!', '#fc8c28'); }
-function startStage() {
-  const h = hard() ? 1 : 0; st = G.climb ? climbStage() : h ? { ...STAGES[G.stage], ...STAGES[G.stage].bad } : STAGES[G.stage];
+function startStage(again) {
+  bw = null; if (!again) G.crow = 0; if (G.game) st = roundStage(); const h = hard() ? 1 : 0; if (!G.game) { st = G.climb ? climbStage() : h ? { ...STAGES[G.stage], ...STAGES[G.stage].bad } : STAGES[G.stage]; const l = st.ride === 'roll' && !st.flip ? hillNow(again) : 0; if (l) st = { ...st, name: LANDS[l][0], sec: LANDS[l][1], tip: LANDS[l][3], land: l, course: course(l, 0), song: LANDSONG[l] }; }
   G.heat = 0; pace(); G.total = G.time = (st.time || (G.naughty ? 80 : 100)) * 60; G.hasKey = false; G.keys = 0; G.need = st.need[h]; G.num = st.hits ? st.hits[h] : G.need; G.dark = swap('dark') ? DARKT : 0; G.lit = G.pile = 0; G.hop = ''; G.combo = 0; G.comboT = 0; G.freeze = 0; G.doneT = 0; G.vialT = 120; G.spawnT = 300; G.cakeT = 60; G.lane = 3; G.shake = 0; G.banner = null; G.ticker = null; G.lastVial = ''; G.ready = 0; G.lesson = null; G.knock = 0; flykeys = [];
   ducks = []; shots = []; vials = []; bits = []; pops = []; cakes = []; flung = []; balls = []; gifts = []; gates = []; movers = []; plugs = []; warden = null; ride = null; f = null;
-  if (st.ride) { startRide(); return showCard(); }
+  if (st.scene) SCENES[st.scene].start(); else if (st.ride) startRide(); if (st.scene || st.ride) return showCard(again);
   G.roster = h ? st.naughty : st.nice; G.geese = st.geese[h];
   gifts = st.gifts.map(([fl, x]) => ({ x, y: FY[fl] })); gates = st.gates.map(([fl, x, side]) => ({ x, y: FY[fl], side }));
   movers = (st.movers || []).map(([fl, a, b, w, v]) => ({ a, b, w, v, x: a, y: FY[fl], dx: 0 }));
@@ -56,13 +56,13 @@ function startStage() {
   const carry = (d, i) => { placeDuck(d, st.keyFloors[i]); d.key = true; return d; };
   for (let i = 0; i < G.geese; i++) { const d = addDuck('goose', 3 + i % 2); if (st.pockets) carry(d, i); }
   if (st.potters) st.potters.forEach((k, i) => { Object.assign(carry(addDuck(k, 1), i), { pot: 1, extra: 1 }); }); else if (st.keyFloors && !st.pockets) ducks.filter(d => !['cook', 'book', 'goose'].includes(d.k)).slice(0, G.need).forEach(carry);
-  if (G.climb) fillClimb(G.height || 0); G.floor = 0; spawnFrog(0); showCard();
+  if (G.climb) fillClimb(G.height || 0); G.floor = 0; spawnFrog(0); showCard(again);
 }
-function showCard() { go('card'); Snd.play(null); setTimeout(() => G.state === 'card' && Snd.sfx('key'), 60); }
+function showCard(again) { go('card'); if (again) return; Snd.play(null); setTimeout(() => G.state === 'card' && Snd.sfx('key'), 60); }
 function spawnFrog(fl) {
   let x = 20; if (fl) { const l = st.lad.find(l => l[0] === fl - 1); x = l ? l[1] : 20; }
   f = { x, y: FY[fl], vx: 0, vy: 0, dir: 1, ground: true, lad: null, tongue: null, inv: 130, stun: 0, pow: null, powT: 0, anim: 0, coyote: 0, buf: 0, zip: null, full: false, side: 0, off: 0, went: -1, held: 0, fresh: true };
-  if (swap('boss')) Object.assign(f, { x: 160, y: FY[5], dir: -1 }); if (swap('hunt')) f.pow = 'hgh';
+  if (swap('boss')) Object.assign(f, st.back ? { x: 64, y: FY[5], dir: 1 } : { x: 160, y: FY[5], dir: -1 }); if (swap('hunt')) f.pow = 'hgh';
 }
 const segsOn = fl => st.segs.filter(s => s[0] === fl);
 // Nobody dangerous starts on a tiny ledge, and Big Bill, who charges and takes two licks, needs a whole floor.
@@ -89,13 +89,13 @@ const safe = () => f.inv > 0 || !!f.zip || G.dark > 0 || ['hgh', 'mistle', 'reta
 function roof(x, y) { let top = -999; for (const [fl, a, b] of st.segs) { const q = FY[fl]; if (q < y && q > top && x > a - 3 && x < b + 3 && !st.lad.some(l => l[0] === fl - 1 && Math.abs(l[1] - x) < 8)) top = q; } for (const m of movers) if (m.y < y && m.y > top && x > m.x - 3 && x < m.x + m.w + 3) top = m.y; return top; }
 // The floor under a point, looking down. Like roof, a ladder hole is open.
 function under(x, y) { let low = 999; for (const [fl, a, b] of st.segs) { const q = FY[fl]; if (q >= y && q < low && x > a - 3 && x < b + 3 && !st.lad.some(l => l[0] === fl - 1 && Math.abs(l[1] - x) < 8)) low = q; } return low; }
-function pop(x, y, s, c = '#fcfcfc') { pops.push({ x: clamp(x, 20, W - 20), y, s, c, t: 50 }); }
+function pop(x, y, s, c = '#fcfcfc') { x = clamp(x, 20, W - 20); s = String(s); for (let n = 0; n < 4 && pops.some(p => p.t > 12 && Math.abs(p.y - y) < 9 && Math.abs(p.x - x) < (p.s.length + s.length) * 4); n++) y -= 10; pops.push({ x, y, s, c, t: 50 }); } // two labels at once stack up, so both can be read
 function burst(x, y, cols, n = 8, v = 1.4) { for (let i = 0; i < n; i++) bits.push({ x, y, vx: R(-v, v), vy: R(-v * 1.4, .2), c: pick(cols), t: R(18, 40) }); }
 function add(n) { G.score += n; if (G.score >= G.next) { G.next += 20000; G.lives++; Snd.sfx('life'); say('EXTRA LIFE', G.next - 20000 + ' POINTS'); } }
 // One banner at a time. A second one waits for the first.
 function say(a, b, c = '#fcd840') { const n = { a, b, c, t: 95 }; let q = G.banner; if (!q) { G.banner = n; return; } q.t = Math.min(q.t, 55); while (q.then) q = q.then; q.then = n; }
 function tick(s) { G.ticker = { s, t: 0 }; }
-function songNow() { const beat = 1 + Math.min(.24, G.heat * .05); return st.ride ? [st.song, rideTense() ? 1.35 : beat] : f.pow === 'hgh' && !swap('hunt') ? ['jingle', 1.45] : G.dark > 0 ? [st.song, .8] : [st.song, (G.climb ? G.nog - f.y < 34 : G.time < G.total / 6) ? 1.35 : beat]; }
+function songNow() { const beat = 1 + Math.min(.24, G.heat * .05); return st.scene ? [st.song, SCENES[st.scene].tense() ? 1.35 : beat] : st.ride ? [st.song, rideTense() ? 1.35 : beat] : f.pow === 'hgh' && !swap('hunt') ? ['jingle', 1.45] : G.dark > 0 ? [st.song, .8] : [st.song, (G.climb ? G.nog - f.y < 34 : G.time < G.total / 6) ? 1.35 : beat]; }
 
 // ---------- frog ----------
 // On the ground you lick ahead, or straight up if up is all you hold. On a ladder you lick the way you are climbing. With no direction held, he looks at whoever is on the ladder with him.
@@ -258,7 +258,7 @@ function moveDuck(d) {
   const D = DUCKS[d.k]; d.t++; if (d.licked > 0) d.licked--; if (d.born > 0) { d.born--; return; } if (d.caught) return;
   if (d.life && --d.life <= 0) { d.dead = true; pop(d.x, d.y - 24, 'SHIFT OVER', '#8cb4ff'); burst(d.x, d.y - 8, ['#fcfcfc', '#c6cbdc'], 10); return; }
   const m = G.mult, dx = f.x - d.x, ad = Math.abs(dx), blind = G.dark > 0, same = !blind && f.y <= d.y + 4 && f.y > d.y - 30, love = f.pow === 'mistle', panic = f.pow === 'hgh'; // in the dark nobody notices him
-  if (d.fall) { d.vy = Math.min(3.4, d.vy + .16); const g = floorAt(d.x, d.y, d.y + d.vy, 2); if (g && !g.m) { d.y = g.y; d.vy = 0; d.fall = false; } else d.y += d.vy; if (d.y > 280) { if (G.climb) { d.dead = true; return; } d.y = FY[0]; d.fall = false; } touch(d); return; }
+  if (d.fall) { d.vy = Math.min(3.4, d.vy + .16); const g = floorAt(d.x, d.y, d.y + d.vy, 2); if (g && !g.m) { d.y = g.y; d.vy = 0; d.fall = false; d.x = clamp(d.x, g.a, g.b); /* landing a hair past the end made him fall, land and shake there */ } else d.y += d.vy; if (d.y > 280) { if (G.climb) { d.dead = true; return; } d.y = FY[0]; d.fall = false; } touch(d); return; }
   if (st.conv && !d.climb) { const c = st.conv[FY.indexOf(d.y)]; if (c) d.x = clamp(d.x + c * .5, 14, 210); }
   if (d.daze > 0) { d.daze--; touch(d); return; }
   if (love) { if (d.climb) { d.climb = null; d.fall = true; } touch(d); return; }
@@ -350,7 +350,7 @@ function stepBits() {
 // ---------- flow ----------
 // A new life: your floor is emptied, everything holds still for a second, then people keep their distance until the blinking stops.
 function respawn() {
-  G.gave = false; if (st.ride) { rideSpot(); G.ready = 60; return; }
+  G.gave = false; if (st.scene) { SCENES[st.scene].spot(); G.ready = 60; return; } if (st.ride) { rideSpot(); G.ready = 60; return; }
   if (G.climb) climbSpot(); else { const t = Math.max(G.time, Math.round(G.total * (G.time > 0 ? .4 : .6))); G.gave = t > G.time; G.time = t; spawnFrog(G.naughty ? 0 : Math.max(0, G.floor)); }
   shots = []; balls = []; vials = []; cakes = cakes.filter(c => !c.spat); G.dark = G.combo = 0; G.ready = 60; if (swap('dark')) { G.lit = G.hasKey ? 1e9 : 0; G.dark = G.lit ? 0 : DARKT; } if (swap('boss')) Object.assign(warden, { x: st.warden[0][1], y: FY[0], up: 0, goal: null, hurt: 0, hop: 0 });
   const fl = FY.indexOf(f.y), close = d => Math.abs(d.y - f.y) < 26 || (d.climb && Math.abs(d.y - f.y) < 50 && Math.abs(d.x - f.x) < 60), far = [1, 2, 3, 4, 5].filter(n => Math.abs(n - fl) > 1);
@@ -359,7 +359,7 @@ function respawn() {
 }
 // What the bottom line of the screen says about what is happening right now, and how long is left of it. If two things are going on, it takes turns.
 function status() {
-  if (st.ride) return rideStatus(); if (st.flip) { const s = swapStatus(); if (s) return s; } const now = [];
+  if (st.scene) return SCENES[st.scene].status(); if (st.ride) return rideStatus(); if (st.flip) { const s = swapStatus(); if (s) return s; } const now = [];
   if (f.pow) now.push({ s: TIDES[f.pow].on, c: TIDES[f.pow].bar, left: f.powT / POWT });
   if (G.dark > 0) now.push({ s: 'LIGHTS OUT! YOU ARE SAFE', c: '#24508c', left: G.dark / DARKT });
   if (f.full) now.push({ s: keysUsed ? 'PRESS X TO THROW IT' : 'TAP THROW', c: '#8c5028', left: 1 });
@@ -372,7 +372,7 @@ function status() {
   if (G.climb) { const d = G.nog - f.y, n = Math.floor(d / 40); return { s: n < 1 ? 'EGGNOG! CLIMB!' : 'EGGNOG ' + n + (n > 1 ? ' FLOORS' : ' FLOOR') + ' DOWN', c: n < 1 ? '#a83018' : '#6c5a34', left: clamp(1 - d / 200, .03, 1) }; }
   return null;
 }
-function chosen() { if (G.pick === 2) { G.height = 0; newGame(false, true); } else { Snd.sfx('coin'); go('map'); } }
+function chosen() { if (G.pick === 2) { G.height = 0; newGame(false, true); return; } Snd.sfx('coin'); if (G.pick === 1) openSetup('riot'); else go(G.pick ? 'rec' : 'map'); }
 function anyKey() { return hit.jump || hit.tongue || hit.start; }
 function step() {
   G.t++; for (const s of flakes) { s.y += s.s; s.x += Math.sin(s.y * .04 + s.w) * .25; if (s.y > H) { s.y = 22; s.x = R(0, W); } }
@@ -380,15 +380,19 @@ function step() {
     case 'attract':
       if (!G.woke) { if (Object.keys(hit).length) { G.woke = 1; G.t = G.page = 0; Snd.sfx('coin'); } break; } // no iPad lets a page make a sound before it is touched, so the first touch wakes him and starts the music, and the next one plays
       Snd.play('jingle'); if (G.t > 30 && anyKey()) { Snd.sfx('coin'); Snd.play('jingle'); go('select'); break; } if (G.t > [420, 1280, 540, 540, 360, 360][G.page]) { G.page = (G.page + 1) % 6; G.t = 0; } if (hit.right) { G.page = (G.page + 1) % 6; G.t = 0; } if (hit.left) { G.page = (G.page + 5) % 6; G.t = 0; } break;
-    case 'select': if (G.wob > 0) G.wob--; if (hit.up || hit.down) { const d = hit.down ? 1 : -1, p = clamp(G.pick + (G.wob > 0 && d === G.way ? 0 : d), 0, 2); G.wob = 4; G.way = d; if (p !== G.pick) Snd.sfx('tick'); G.pick = p; } if (G.t > 12 && anyKey()) chosen(); break;
-    case 'map': if (hit.right || hit.up) G.node = Math.min(STAGES.length - 1, G.node + 1); if (hit.left || hit.down) G.node = Math.max(0, G.node - 1); if (hit.right || hit.up || hit.left || hit.down) Snd.sfx('tick'); if (G.t > 12 && anyKey()) newGame(G.pick === 1, false, G.node); break;
+    case 'select': if (G.wob > 0) G.wob--; if (hit.up || hit.down) { const d = hit.down ? 1 : -1, p = clamp(G.pick + (G.wob > 0 && d === G.way ? 0 : d), 0, 3); G.wob = 4; G.way = d; if (p !== G.pick) Snd.sfx('tick'); G.pick = p; } if (G.t > 12 && anyKey()) chosen(); break;
+    case 'map': if (hit.right || hit.up) G.node = Math.min(STAGES.length - 1, G.node + 1); if (hit.left || hit.down) G.node = Math.max(0, G.node - 1); if (hit.right || hit.up || hit.left || hit.down) Snd.sfx('tick'); if (G.t > 12 && anyKey()) newGame(false, false, G.node); break;
+    case 'rec': stepRec(); break;
+    case 'setup': stepSetup(); break;
+    case 'spots': stepSpots(); break;
     case 'walk': if (G.t > 110 || (G.t > 25 && anyKey())) startStage(); break;
-    case 'card': if (G.t > CARD && anyKey()) { go('play'); Snd.play(st.song, 1); } break;
+    case 'card': stepCard(); if (G.t > CARD && anyKey()) { go('play'); Snd.play(st.song, 1); } break;
     case 'play': {
       if (G.lesson) { if (++G.lesson.t > READ && anyKey()) { know(G.lesson.k); G.lesson = null; } break; }
       if (hit.start) { pause(true); break; }
       if (G.ready > 0) { if (--G.ready === 0) pop(f.x, f.y - 26, 'GO!', '#54e868'); stepBits(); break; }
-      if (G.freeze > 0) { G.freeze--; return; }
+      if (G.freeze > 0) { G.freeze--; return; } chase2();
+      if (st.scene) { const S = SCENES[st.scene]; S.step(); if (G.state === 'play' && !(S.hush && S.hush())) Snd.play(...songNow()); break; }
       if (st.ride) { stepRide(); if (G.state === 'play') Snd.play(...songNow()); break; }
       stepFrog(); stepWorld(); if (G.climb && G.state === 'play') stepClimb(); stepBits(); if (G.state !== 'play') break;
       if (G.comboT > 0) G.comboT--; if (swap('dark')) nightWatch(); else if (G.dark > 0 && --G.dark === 0) { f.inv = Math.max(f.inv, 50); Snd.sfx('bell'); pop(f.x, f.y - 26, 'LIGHTS BACK ON', '#58a8ff'); } if (rolling(84)) teach('orn');
@@ -398,10 +402,10 @@ function step() {
       if (!G.hasKey && f.ground && f.y === FY[st.exit[0]] && Math.abs(f.x - st.exit[1]) < 11 && G.knock <= 0 && (st.flip || !teach('door'))) { const n = G.need - G.keys; G.knock = 110; Snd.sfx('tick'); pop(f.x, f.y - 42, n + (swap('hunt') ? ' MORE TO CATCH' : n > 1 ? ' MORE KEYS' : ' MORE KEY'), '#fcd840'); }
       if (G.hasKey && f.ground && Math.abs(f.x - st.exit[1]) < 11 && Math.abs(f.y - FY[st.exit[0]]) < 2) { G.bonus = left * 50; G.paid = 0; add(G.bonus); f.tongue = null; f.pow = null; go('clear'); Snd.play(null); Snd.sfx('clear'); }
       break; }
-    case 'dying': stepBits(); if (G.t === 120) { G.lives--; if (G.lives <= 0) { go('over'); Snd.play('silent'); break; } respawn(); go('play'); } break;
-    case 'clear': stepBits(); if (G.t > 50 && G.paid < G.bonus) { const n = Math.min(50, G.bonus - G.paid); if (G.t % 2 === 0) { G.paid += n; Snd.sfx('tick'); } } if (G.paid >= G.bonus && !G.doneT) G.doneT = G.t; if (G.doneT && G.t > G.doneT + 70) { G.doneT = 0; if (++G.stage >= STAGES.length) { G.stage = 0; add(5000); go('escape'); Snd.play('jingle', 1.1); } else go('walk'); G.node = G.stage; } break;
+    case 'dying': stepBits(); if (G.t === 120) { G.lives--; if (G.lives <= 0) { if (G.game) { G.better = keepBest(); dropRun(); } go('over'); Snd.play('silent'); break; } respawn(); go('play'); } break;
+    case 'clear': stepBits(); if (G.t > 50 && G.paid < G.bonus) { const n = Math.min(50, G.bonus - G.paid); if (G.t % 2 === 0) { G.paid += n; Snd.sfx('tick'); } } if (G.paid >= G.bonus && !G.doneT) G.doneT = G.t; if (G.doneT && G.t > G.doneT + 70) { G.doneT = 0; if (G.game) { nextRound(); break; } if (++G.stage >= STAGES.length) { G.stage = 0; add(5000); go('escape'); Snd.play('jingle', 1.1); } else go('walk'); G.node = G.stage; } break;
     case 'escape': if (G.t > 780 || (G.t > 600 && anyKey())) { G.loop++; startStage(); } else if (G.t > 90 && G.t < 470 && anyKey()) G.t = 470; break; // a button skips to the punch line, not past it
-    case 'over': if (G.t > 360 || (G.t > 60 && anyKey())) { if (ranks()) { G.name = [0, 0, 0]; G.slot = 0; go('initials'); } else if (G.climb && anyKey()) go('select'); else { go('attract'); G.page = G.climb ? 5 : 4; Snd.play(null); } } break;
+    case 'over': if (G.game) { if (G.t > 60 && anyKey()) openSetup(G.game); break; } if (G.t > 360 || (G.t > 60 && anyKey())) { if (ranks()) { G.name = [0, 0, 0]; G.slot = 0; go('initials'); } else if (G.climb && anyKey()) go('select'); else { go('attract'); G.page = G.climb ? 5 : 4; Snd.play(null); } } break;
     case 'initials': {
       if (hit.up) { G.name[G.slot] = (G.name[G.slot] + 25) % 26; Snd.sfx('tick'); } if (hit.down) { G.name[G.slot] = (G.name[G.slot] + 1) % 26; Snd.sfx('tick'); } if (hit.left && G.slot) G.slot--; if (hit.right && G.slot < 2) G.slot++;
       if (G.t > 12 && anyKey()) { if (G.slot < 2 && !hit.start) { G.slot++; Snd.sfx('gift'); } else saveScore(); } break; }
@@ -428,5 +432,5 @@ function stepPause() {
   for (const k in hit) delete hit[k];
 }
 // The Exit button: once asks, twice leaves. A score good enough for the list is still written down.
-function leave() { if (G.state === 'attract') return; if (running() && !(paused && G.menu === 2 && !G.help)) { pause(true); G.menu = 2; G.help = 0; } else quit(); }
-function quit() { if (G.state === 'initials') saveScore(); else if ((running() || G.state === 'over') && ranks()) record(lastName); paused = false; G.help = 0; Snd.hold(false); Snd.play(null); G.page = 0; go('attract'); }
+function leave() { if (G.state === 'attract') return; if (G.state === 'spots') return closeSpots(); if (running() && !(paused && G.menu === 2 && !G.help)) { pause(true); G.menu = 2; G.help = 0; } else quit(); }
+function quit() { if (G.game) { if (running()) keepBest(); G.game = null; } else if (G.state === 'initials') saveScore(); else if ((running() || G.state === 'over') && ranks()) record(lastName); paused = false; G.help = 0; Snd.hold(false); Snd.play(null); G.page = 0; go('attract'); }
