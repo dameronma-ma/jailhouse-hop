@@ -2,6 +2,13 @@
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const key = {}, hit = {}; // held buttons, and buttons pressed since the last step
 const press = k => { if (!key[k]) hit[k] = 1; key[k] = 1; }, release = k => { key[k] = 0; };
+// Which arrow a thumb means, from how far it is from the middle of the pad. Only ever one: it keeps going that way until the thumb is clearly on another arrow, so a wobbly thumb never turns him. Flying is the one time a corner counts as two.
+const flying = () => G.state === 'play' && st.ride === 'sleigh';
+function wayTo(dx, dy, size, was = []) {
+  const x = Math.abs(dx), y = Math.abs(dy), h = dx > 0 ? 'right' : 'left', v = dy > 0 ? 'down' : 'up'; if (Math.max(x, y) < size * (was.length ? .07 : .12)) return [];
+  if (flying()) return x > y * 2.4 ? [h] : y > x * 2.4 ? [v] : [h, v];
+  return [was[0] === h || was[0] === v ? (was[0] === h ? y > x * 1.5 ? v : h : x > y * 1.5 ? h : v) : x > y ? h : v];
+}
 const R = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const BULB = ['#ff4458', '#54e868', '#ffdc48', '#58a8ff', '#ff88e4'], BULBOFF = ['#5a1c34', '#1c5034', '#5c4c24', '#24406c', '#5c2c5c'];
 const back = [0, 1, 2, 3].map(backdrop), plat = STAGES.map(s => s.segs && platforms(s, s.art));
@@ -54,7 +61,7 @@ function startStage() {
 function showCard() { go('card'); Snd.play(null); setTimeout(() => G.state === 'card' && Snd.sfx('key'), 60); }
 function spawnFrog(fl) {
   let x = 20; if (fl) { const l = st.lad.find(l => l[0] === fl - 1); x = l ? l[1] : 20; }
-  f = { x, y: FY[fl], vx: 0, vy: 0, dir: 1, ground: true, lad: null, tongue: null, inv: 130, stun: 0, pow: null, powT: 0, anim: 0, coyote: 0, buf: 0, zip: null, full: false, side: 0, held: 0, fresh: true };
+  f = { x, y: FY[fl], vx: 0, vy: 0, dir: 1, ground: true, lad: null, tongue: null, inv: 130, stun: 0, pow: null, powT: 0, anim: 0, coyote: 0, buf: 0, zip: null, full: false, side: 0, off: 0, went: -1, held: 0, fresh: true };
   if (swap('boss')) Object.assign(f, { x: 160, y: FY[5], dir: -1 }); if (swap('hunt')) f.pow = 'hgh';
 }
 const segsOn = fl => st.segs.filter(s => s[0] === fl);
@@ -108,21 +115,22 @@ function stepFrog() {
   if (hit.jump) f.buf = 7; else if (f.buf > 0) f.buf--;
   if (f.zip) { f.y -= 4.5; f.x += (f.zip.x - f.x) * .4; if (f.y <= f.zip.y) { f.y = f.zip.y; f.zip = null; f.ground = true; f.vy = 0; f.inv = Math.max(f.inv, 60); } stepTongue(); return; }
   const free = f.stun <= 0; if (!free) f.stun--;
-  const lr = free ? (key.right ? 1 : 0) - (key.left ? 1 : 0) : 0, ud = free ? (key.down ? 1 : 0) - (key.up ? 1 : 0) : 0;
+  const lr = free ? (key.right ? 1 : 0) - (key.left ? 1 : 0) : 0; let ud = free ? (key.down ? 1 : 0) - (key.up ? 1 : 0) : 0;
   if (lr && !(f.tongue && !f.tongue.up && !f.tongue.down)) f.dir = lr;
   if (swap('boss')) stepPile(free); else if (free && hit.tongue && !f.tongue) { const wide = f.pow === 'tinsel', way = aim(); if (f.full) hurl(f.lad ? way : ''); else { f.tongue = { up: way === 'up', down: way === 'down', dir: f.dir, len: 2, out: true, max: wide ? 230 : jack ? 58 : 44, wide, got: [] }; if (way && !wide) f.tongue.max = 40; Snd.sfx('lick'); } }
-  // ladders
+  // ladders: up or down next to one walks him onto it. Left or right on one takes him the rest of the way and off that side, so he never drops and never hangs there stuck. Only Jump lets go. A push that has already climbed one does not walk him onto the next.
+  if (ud !== f.off) f.off = 0; if (!f.lad && ud && !f.off && !lr && free && f.ground && !(ud < 0 && f.tongue)) { const l = st.lad.find(([fl, lx]) => Math.abs(lx - f.x) < 15 && Math.abs(FY[ud < 0 ? fl : fl + 1] - f.y) < 2); if (l) f.x += clamp(l[1] - f.x, -1.25, 1.25); }
   if (!f.lad && ud && free && !(ud < 0 && f.tongue)) for (const [fl, lx] of st.lad) {
     const top = FY[fl + 1], bot = FY[fl]; if (Math.abs(f.x - lx) > 6) continue;
-    if (ud < 0 && f.y > top + 1 && f.y <= bot + 1 && (f.ground || f.vy > -1.2)) { f.lad = { x: lx, top, bot }; break; }
-    if (ud > 0 && f.ground && Math.abs(f.y - top) < 2) { f.lad = { x: lx, top, bot }; f.y += 1; break; }
+    if (ud < 0 && f.y > top + 1 && f.y <= bot + 1 && (f.ground || f.vy > -1.2)) { f.lad = { x: lx, top, bot }; f.went = ud; break; }
+    if (ud > 0 && f.ground && Math.abs(f.y - top) < 2) { f.lad = { x: lx, top, bot }; f.went = ud; f.y += 1; break; }
   }
   if (f.lad) {
-    f.vx = f.vy = 0; f.ground = false; f.x += (f.lad.x - f.x) * .5; f.y += ud * (reta ? 1.5 : 1.05); if (ud) f.anim++;
+    f.vx = f.vy = 0; f.ground = false; f.x += (f.lad.x - f.x) * .5; if (ud) f.went = ud;
     f.side = lr && !ud && !f.tongue ? f.side + 1 : 0; if (f.side > 2) { if (f.lad.bot - f.y < 10) f.y = f.lad.bot; else if (f.y - f.lad.top < 10) f.y = f.lad.top; } // near a floor, left and right step straight off
-    if (f.y <= f.lad.top) { f.y = f.lad.top; f.lad = null; f.ground = true; }
-    else if (f.y >= f.lad.bot) { f.y = f.lad.bot; f.lad = null; f.ground = true; }
-    else if (f.side > 14) { f.lad = null; f.vy = -1.2; f.vx = lr * 1.2; }
+    if (f.side > 6) ud = f.went; f.y += ud * (reta ? 1.5 : 1.05); if (ud) f.anim++;
+    if (f.y <= f.lad.top) { f.y = f.lad.top; f.lad = null; f.ground = true; f.off = ud; }
+    else if (f.y >= f.lad.bot) { f.y = f.lad.bot; f.lad = null; f.ground = true; f.off = ud; }
     else if (f.buf > 0 || !free) { f.lad = null; f.buf = 0; if (free) { f.vy = lr ? -1.8 : 0; f.vx = lr * 1.2; Snd.sfx('jump'); } }
     stepTongue(); return;
   }
@@ -369,8 +377,10 @@ function anyKey() { return hit.jump || hit.tongue || hit.start; }
 function step() {
   G.t++; for (const s of flakes) { s.y += s.s; s.x += Math.sin(s.y * .04 + s.w) * .25; if (s.y > H) { s.y = 22; s.x = R(0, W); } }
   switch (G.state) {
-    case 'attract': if (anyKey()) { Snd.sfx('coin'); Snd.play('jingle'); go('select'); break; } if (G.t > [420, 1280, 540, 540, 360, 360][G.page]) { G.page = (G.page + 1) % 6; G.t = 0; } if (hit.right) { G.page = (G.page + 1) % 6; G.t = 0; } if (hit.left) { G.page = (G.page + 5) % 6; G.t = 0; } break;
-    case 'select': if (G.wob > 0) G.wob--; if (hit.up || hit.down) { const d = hit.down ? 1 : -1, p = clamp(G.pick + (G.wob > 0 && d === G.way ? 0 : d), 0, 2); G.wob = 12; G.way = d; if (p !== G.pick) Snd.sfx('tick'); G.pick = p; } if (G.t > 12 && anyKey()) chosen(); break;
+    case 'attract':
+      if (!G.woke) { if (Object.keys(hit).length) { G.woke = 1; G.t = G.page = 0; Snd.sfx('coin'); } break; } // no iPad lets a page make a sound before it is touched, so the first touch wakes him and starts the music, and the next one plays
+      Snd.play('jingle'); if (G.t > 30 && anyKey()) { Snd.sfx('coin'); Snd.play('jingle'); go('select'); break; } if (G.t > [420, 1280, 540, 540, 360, 360][G.page]) { G.page = (G.page + 1) % 6; G.t = 0; } if (hit.right) { G.page = (G.page + 1) % 6; G.t = 0; } if (hit.left) { G.page = (G.page + 5) % 6; G.t = 0; } break;
+    case 'select': if (G.wob > 0) G.wob--; if (hit.up || hit.down) { const d = hit.down ? 1 : -1, p = clamp(G.pick + (G.wob > 0 && d === G.way ? 0 : d), 0, 2); G.wob = 4; G.way = d; if (p !== G.pick) Snd.sfx('tick'); G.pick = p; } if (G.t > 12 && anyKey()) chosen(); break;
     case 'map': if (hit.right || hit.up) G.node = Math.min(STAGES.length - 1, G.node + 1); if (hit.left || hit.down) G.node = Math.max(0, G.node - 1); if (hit.right || hit.up || hit.left || hit.down) Snd.sfx('tick'); if (G.t > 12 && anyKey()) newGame(G.pick === 1, false, G.node); break;
     case 'walk': if (G.t > 110 || (G.t > 25 && anyKey())) startStage(); break;
     case 'card': if (G.t > CARD && anyKey()) { go('play'); Snd.play(st.song, 1); } break;

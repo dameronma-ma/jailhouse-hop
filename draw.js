@@ -144,8 +144,9 @@ function wall() { cx.drawImage(back[0], 0, 0); cx.fillStyle = 'rgba(8,6,24,.72)'
 function drawTitle() {
   wall(); candy(cx, 'JAILHOUSE', 4, 42, 3); candy(cx, 'HOP', 52, 72, 5);
   cx.fillStyle = '#5a6398'; cx.fillRect(46, 124, 132, 104); cx.fillStyle = '#34376e'; cx.fillRect(49, 127, 126, 98); cx.fillStyle = '#101638'; cx.fillRect(52, 130, 120, 92); oval(cx, 150, 146, 9, 9, '#f6e6c4'); oval(cx, 154, 143, 8, 8, '#101638');
-  cx.save(); cx.beginPath(); cx.rect(52, 130, 120, 92); cx.clip(); cx.fillStyle = '#fff'; for (const s of flakes) cx.fillRect(Math.round(52 + s.x * .54), Math.round(130 + (s.y - 24) * .36), 1, 1); bigFrog(cx, 112, 188, G.t % 170 < 8, [0, 3, -3, 0][(G.t >> 6) % 4]); bars(cx, 62, 130, 100, 92, 25); for (const s of [-1, 1]) { const hx = 112 + s * 38; for (let k = 0; k < 4; k++) oval(cx, hx, 199 + k * 5, 6, 2, k % 2 ? '#44c23c' : '#68d850'); } cx.restore();
+  cx.save(); cx.beginPath(); cx.rect(52, 130, 120, 92); cx.clip(); cx.fillStyle = '#fff'; for (const s of flakes) cx.fillRect(Math.round(52 + s.x * .54), Math.round(130 + (s.y - 24) * .36), 1, 1); bigFrog(cx, 112, 188, !G.woke || G.t % 170 < 8, [0, 3, -3, 0][(G.t >> 6) % 4]); bars(cx, 62, 130, 100, 92, 25); for (const s of [-1, 1]) { const hx = 112 + s * 38; for (let k = 0; k < 4; k++) oval(cx, hx, 199 + k * 5, 6, 2, k % 2 ? '#44c23c' : '#68d850'); } cx.restore();
   put('pip' + (1 + (G.t >> 3) % 2), 26, 268, false); put('nog' + (1 + (G.t >> 4) % 2), 60, 268, false); put('book1', 96, 268, false); put('card1', 132, 268, true); put('bill1', 166, 268, true); put('goose' + (1 + (G.t >> 3) % 2), 200, 268, true); cx.fillStyle = '#5a6398'; cx.fillRect(0, 268, W, 2);
+  if (!G.woke) { for (let i = 0; i < 3; i++) { const k = (G.t / 150 + i / 3) % 1; cx.globalAlpha = Math.min(1, 3 - k * 3); T8('Z', 86 - k * 26 + Math.sin(k * 9) * 3, 164 - k * 32, '#fcfcfc', .5, k > .5 ? 2 : 1); } cx.globalAlpha = 1; if ((G.t >> 5) % 3 || calm) T8(matchMedia('(hover:none)').matches ? 'TAP TO WAKE HIM UP' : 'PRESS A KEY TO WAKE HIM', 112, 234, '#fcd840', .5); T8('SHH. HE IS ASLEEP.', 112, 274, '#c6cbdc', .5); return; }
   if ((G.t >> 5) % 2 || calm) T8('INSERT COIN', 112, 234, '#fcd840', .5); T8('PRESS ANY BUTTON', 112, 274, '#c6cbdc', .5);
 }
 function drawWanted() {
@@ -249,12 +250,20 @@ addEventListener('blur', () => { for (const k in key) key[k] = 0; pause(true); s
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); Snd.hold(document.hidden || paused); });
 // Phones only let sound start as a finger lifts, so the press alone is not enough.
 for (const ev of ['keydown', 'pointerdown', 'pointerup', 'touchend', 'click']) addEventListener(ev, Snd.init, true);
-const $ = id => document.getElementById(id), stick = $('stick'), knob = $('knob');
-function show() { const x = (key.right ? 1 : 0) - (key.left ? 1 : 0), y = (key.down ? 1 : 0) - (key.up ? 1 : 0); knob.style.transform = `translate(${x * 22}%,${y * 22}%)`; for (const k of ['jump', 'tongue', 'start']) $(k).classList.toggle('on', !!key[k]); }
-function steer(e) { const r = stick.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2, d = Math.hypot(dx, dy), dead = r.width * .11, want = { left: 0, right: 0, up: 0, down: 0 }; if (d > dead) { if (Math.abs(dx) > d * .4) want[dx > 0 ? 'right' : 'left'] = 1; if (Math.abs(dy) > d * .55) want[dy > 0 ? 'down' : 'up'] = 1; } for (const k in want) want[k] ? press(k) : release(k); show(); }
-stick.addEventListener('pointerdown', e => { e.preventDefault(); stick.setPointerCapture(e.pointerId); steer(e); }); stick.addEventListener('pointermove', e => { if (stick.hasPointerCapture(e.pointerId)) steer(e); });
-for (const ev of ['pointerup', 'pointercancel']) stick.addEventListener(ev, () => { for (const k of ['left', 'right', 'up', 'down']) release(k); show(); });
-for (const k of ['jump', 'tongue', 'start']) { const b = $(k); b.addEventListener('pointerdown', e => { e.preventDefault(); keysUsed = false; b.setPointerCapture(e.pointerId); press(k); show(); }); for (const ev of ['pointerup', 'pointercancel']) b.addEventListener(ev, () => { release(k); show(); }); b.addEventListener('click', e => { if (e.detail === 0) { press(k); setTimeout(() => { release(k); show(); }, 80); } }); }
+const $ = id => document.getElementById(id), pad = $('pad'), btns = $('btns'), WAYS = ['left', 'right', 'up', 'down'];
+function show() { for (const k of WAYS) $('go-' + k).classList.toggle('on', !!key[k]); for (const k of ['jump', 'tongue', 'start']) $(k).classList.toggle('on', !!key[k]); }
+// The arrow pad follows one thumb, the newest. It lights the arrow it is on.
+let thumb = null, ways = [];
+function steer(w) { ways = w; for (const k of WAYS) w.includes(k) ? press(k) : release(k); show(); }
+function feel(e) { const r = pad.getBoundingClientRect(); steer(wayTo(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2, r.width, ways)); }
+pad.addEventListener('pointerdown', e => { e.preventDefault(); keysUsed = false; thumb = e.pointerId; ways = []; pad.setPointerCapture(thumb); feel(e); }); pad.addEventListener('pointermove', e => { if (e.pointerId === thumb) feel(e); });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(ev, e => { if (e.pointerId === thumb) { thumb = null; steer([]); } });
+// A thumb that misses Jump or Lick by a little presses the nearer one.
+const fingers = {}, nearer = e => ['jump', 'tongue'].map(k => { const r = $(k).getBoundingClientRect(); return [Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2), k]; }).sort((a, b) => a[0] - b[0])[0][1];
+btns.addEventListener('pointerdown', e => { e.preventDefault(); keysUsed = false; const k = fingers[e.pointerId] = nearer(e); btns.setPointerCapture(e.pointerId); press(k); show(); });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) btns.addEventListener(ev, e => { const k = fingers[e.pointerId]; delete fingers[e.pointerId]; if (k && !Object.values(fingers).includes(k)) { release(k); show(); } });
+{ const b = $('start'); b.addEventListener('pointerdown', e => { e.preventDefault(); keysUsed = false; b.setPointerCapture(e.pointerId); press('start'); show(); }); for (const ev of ['pointerup', 'pointercancel']) b.addEventListener(ev, () => { release('start'); show(); }); }
+for (const k of ['jump', 'tongue', 'start']) $(k).addEventListener('click', e => { if (e.detail === 0) { press(k); setTimeout(() => { release(k); show(); }, 80); } }); // a keyboard or a screen reader pressing the button
 const tap = k => { press(k); setTimeout(() => release(k), 60); };
 screen.addEventListener('pointerdown', e => { screen.focus({ preventScroll: true }); const r = screen.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
   if (paused) { if (G.help) return tap('jump'); const i = Math.floor((y - 108) / 38); if (i >= 0 && i < 3) { G.menu = i; choose(i); } return; } if (G.lesson && G.state === 'play') return tap('jump');
@@ -285,9 +294,14 @@ marquee(); posters(); fit(); screen.focus({ preventScroll: true }); addEventList
 
 let last = 0, acc = 0;
 function frame(now) { requestAnimationFrame(frame); const dt = Math.min(100, now - last); last = now; acc += dt; while (acc >= 1000 / 60) { acc -= 1000 / 60; paused ? stepPause() : step(); } draw(); labels(); }
-function labels() { if (innerWidth + 'x' + innerHeight !== fitFor) fit(); const s = f && f.full && G.state === 'play' ? 'Throw' : 'Lick', b = $('tongue'), out = G.state === 'attract'; if (b.textContent !== s) b.textContent = s; if ($('exit').disabled !== out) $('exit').disabled = out; }
+// The picture on the button shows what it does right now: his tongue, or the thing he is about to throw.
+let pic = null;
+function pictures(held) { const L = $('lickpic').getContext('2d'), J = $('jumppic').getContext('2d'); for (const x of [L, J]) { x.imageSmoothingEnabled = false; x.clearRect(0, 0, 28, 22); }
+  put('frogJump', 14, 17, false, J); J.fillStyle = '#17662a'; J.fillRect(8, 20, 12, 2);
+  put('frog', held ? 8 : 9, 21, false, L); if (!held) { L.fillStyle = '#c02850'; L.fillRect(15, 14, 10, 3); L.fillStyle = '#fc7c9c'; L.fillRect(15, 14, 10, 1); L.fillStyle = '#c02850'; L.fillRect(24, 12, 4, 6); } else if (held.c) { oval(L, 21, 14, 6, 6, '#0b0a14'); oval(L, 21, 14, 5, 5, held.c); } else L.drawImage(SPR.cake, 14, 8); }
+function labels() { if (innerWidth + 'x' + innerHeight !== fitFor) fit(); const held = G.state === 'play' && f && f.full, s = held ? 'Throw' : 'Lick', now = held ? held.c || 'cake' : 'lick', b = $('lickword'), out = G.state === 'attract'; if (pic !== now) { pic = now; pictures(held); } if (b.textContent !== s) b.textContent = s; if ($('exit').disabled !== out) $('exit').disabled = out; }
 // Keep a run going if the page is republished while someone is playing.
-function boot(d) { if (d && d.run) { Object.assign(G, { presents: 0, spat: 0 }, d.run); G.node = G.stage = clamp(G.stage, 0, STAGES.length - 1); startStage(); } requestAnimationFrame(t => { last = t; frame(t); }); }
+function boot(d) { if (d && d.run) { Object.assign(G, { presents: 0, spat: 0, woke: 1 }, d.run); G.node = G.stage = clamp(G.stage, 0, STAGES.length - 1); startStage(); } requestAnimationFrame(t => { last = t; frame(t); }); }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => running() ? { run: { naughty: G.naughty, loop: G.loop, stage: G.stage, score: G.score, lives: Math.max(1, G.lives), next: G.next, eaten: G.eaten, spat: G.spat, presents: G.presents, climb: G.climb, height: G.height } } : {});
 hot && hot.ready ? hot.ready(boot) : boot(hot && hot.data);

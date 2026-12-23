@@ -29,15 +29,23 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #panel{width:var(--deck);max-width:100vw;background:#b01c3c;border-top:5px solid #fcd840;border-radius:0 0 10px 10px;padding:10px 14px 8px;display:grid;grid-template-columns:auto auto auto;justify-content:space-between;align-items:center;gap:8px;touch-action:none}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-#stick{width:var(--st);aspect-ratio:1;border-radius:50%;background:#5c0c22;display:grid;place-items:center;touch-action:none;cursor:grab;box-shadow:inset 0 4px 0 #3e0616}
-#knob{width:58%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 12%,#fcd840 13% 60%,#d89420 100%);box-shadow:0 5px 0 #3e0616;pointer-events:none}
+/* The pad and the two buttons also catch a thumb that lands near them, so nobody has to look down to find them. */
+#pad{position:relative;width:var(--st);aspect-ratio:1;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);touch-action:none;cursor:pointer}
+#pad::before,#btns::before{content:"";position:absolute;inset:calc(var(--near,0px)*-1)}
+#pad::after{content:"";grid-area:2/2;position:relative;z-index:1;background:#7c1230;margin:-1px;pointer-events:none}
+#pad i{position:relative;display:grid;place-items:center;background:#7c1230;box-shadow:0 6px 0 #5c0c22;pointer-events:none}
+#pad i::before{content:"";width:58%;aspect-ratio:1;background:#fcd840;clip-path:polygon(50% 8%,98% 62%,70% 62%,70% 94%,30% 94%,30% 62%,2% 62%)}
+#go-up{grid-area:1/2;border-radius:24% 24% 0 0}#go-left{grid-area:2/1;border-radius:24% 0 0 24%}#go-right{grid-area:2/3;border-radius:0 24% 24% 0}#go-down{grid-area:3/2;border-radius:0 0 24% 24%}
+#go-left::before{rotate:-90deg}#go-right::before{rotate:90deg}#go-down::before{rotate:180deg}
+#pad i.on{background:#fcd840;translate:0 4px;box-shadow:0 2px 0 #5c0c22}#pad i.on::before{background:#5c0c22}
 #mid{display:grid;gap:7px;justify-items:center}
 #start,#exit,#sound{min-width:86px;min-height:34px;border-radius:17px;background:#f6e6c4;color:#5c0c22;font-weight:700;font-size:15px;box-shadow:0 3px 0 #5c0c22;padding:0 10px}
 #sound,#exit{background:#7c1230;color:#f6e6c4}
 #exit:disabled{opacity:.45;cursor:default}
 #start.on{transform:translateY(3px);box-shadow:none}
-#btns{display:flex;justify-content:flex-end;gap:10px}
-#btns button{flex:none;width:var(--bt);aspect-ratio:1;border-radius:50%;font-weight:900;font-size:16px;color:#0b1c10;background:#54e868;box-shadow:0 6px 0 #17662a,0 0 0 5px #7c1230}
+#btns{position:relative;display:flex;justify-content:flex-end;gap:10px;touch-action:none}#mid{position:relative;z-index:1}
+#btns button{position:relative;flex:none;width:var(--bt);aspect-ratio:1;border-radius:50%;display:grid;align-content:center;justify-items:center;line-height:1;font-weight:900;font-size:16px;color:#0b1c10;background:#54e868;box-shadow:0 6px 0 #17662a,0 0 0 5px #7c1230}
+#btns canvas{width:66%;margin-bottom:4px;image-rendering:pixelated;pointer-events:none}
 #btns #tongue{background:#ff88b4;color:#3c0820;box-shadow:0 6px 0 #a02858,0 0 0 5px #7c1230}
 #btns button.on{transform:translateY(5px);box-shadow:0 1px 0 #17662a,0 0 0 5px #7c1230}
 #keys{grid-column:1/-1;margin:0;text-align:center;font-size:15px;color:#ffe3cf}
@@ -58,24 +66,24 @@ li canvas{width:46px;image-rendering:pixelated;background:#3c3f78;border-radius:
 #marquee,#panel{width:100vw;border-radius:0}
 #panel{flex:1;grid-template-columns:auto minmax(0,1fr);justify-content:stretch;align-content:space-evenly;padding:8px 18px 14px}
 #mid{order:-1;grid-column:1/-1;display:flex;justify-content:center;gap:14px}
-#stick{width:clamp(100px,min(18vh,34vw),150px)}#btns{gap:18px;padding-right:4px}#btns button{width:clamp(64px,min(11vh,22vw),88px);font-size:18px}#tongue{margin-top:26px}#jump{margin-bottom:26px}
+#pad{width:clamp(108px,min(19vh,38vw),160px);--near:16px}#btns{gap:16px;padding-right:4px;--near:12px}#btns button{width:clamp(64px,min(11vh,22vw),88px);font-size:16px}#tongue{margin-top:26px}#jump{margin-bottom:26px}
 }
 @media (max-width:500px) and (max-height:700px){#marquee{display:none}}
 @media (max-width:500px) and (max-height:960px){#keys{display:none}}
 @media (max-height:520px) and (orientation:landscape),(hover:none) and (orientation:landscape){
 #marquee,#keys{display:none}#cab{display:grid;grid-template-columns:150px auto 150px;gap:0 14px;background:#b01c3c;width:100vw;height:100vh;height:100dvh;justify-content:center}
-#panel{display:contents}#bezel{grid-area:1/2;padding:6px;width:auto}#bezel::after{inset:6px}#stick{grid-area:1/1;width:130px;justify-self:center}#btns{grid-area:1/3;flex-direction:column-reverse;align-items:center;gap:20px}#btns button{width:82px}
+#panel{display:contents}#bezel{grid-area:1/2;padding:6px;width:auto}#bezel::after{inset:6px}#pad{grid-area:1/1;width:140px;justify-self:center;--near:20px}#btns{--near:16px;grid-area:1/3;flex-direction:column-reverse;align-items:center;gap:20px}#btns button{width:82px}
 #mid{position:fixed;left:14px;top:10px;display:flex}#start,#exit,#sound{min-width:0}
 }
-@media (max-width:760px) and (max-height:520px) and (orientation:landscape){#mid{display:grid;gap:6px}#stick{align-self:end;margin-bottom:34px}}
+@media (max-width:760px) and (max-height:520px) and (orientation:landscape){#mid{display:grid;gap:6px}#pad{align-self:end;margin-bottom:30px}}
 /* Tablets: controls at the two edges, where the thumbs are. */
 @media (hover:none) and (min-width:501px) and (min-height:521px){
-#start,#exit,#sound{min-width:112px;min-height:44px;border-radius:22px;font-size:18px}#btns button{font-size:22px}}
+#start,#exit,#sound{min-width:112px;min-height:44px;border-radius:22px;font-size:18px}#btns button{font-size:21px}}
 @media (hover:none) and (min-width:501px) and (min-height:521px) and (orientation:portrait){
-#panel{padding:10px 44px 22px}#stick{width:150px}#btns{gap:26px}#btns button{width:108px}}
+#panel{padding:10px 40px 20px;grid-template-columns:auto minmax(0,1fr) auto}#mid{order:0;grid-column:auto;display:grid;gap:12px}#pad{width:206px;--near:30px}#btns{gap:22px;--near:24px}#btns button{width:116px}#tongue{margin-top:52px}#jump{margin-bottom:52px}}
 @media (hover:none) and (min-width:501px) and (min-height:521px) and (orientation:landscape){
-#cab{grid-template-columns:minmax(150px,1fr) auto minmax(150px,1fr)}#stick{width:clamp(140px,15vw,180px)}#btns button{width:clamp(96px,10vw,120px)}
-#stick,#btns{align-self:end;margin-bottom:17vh}#btns{gap:30px}#mid{left:24px;top:22px;display:grid;gap:12px}}
+#cab{grid-template-columns:minmax(150px,1fr) auto minmax(150px,1fr)}#pad{width:clamp(150px,18vw,216px);--near:26px}#btns button{width:clamp(96px,11vw,128px)}
+#pad,#btns{align-self:end;margin-bottom:15vh}#btns{gap:30px}#mid{left:24px;top:22px;display:grid;gap:12px}}
 @media (hover:none){html,body{overscroll-behavior:none;touch-action:none}}
 </style>
 </head>
@@ -97,9 +105,9 @@ li canvas{width:46px;image-rendering:pixelated;background:#3c3f78;border-radius:
 <canvas id="marquee" width="288" height="38" aria-hidden="true"></canvas>
 <div id="bezel"><canvas id="screen" width="224" height="288" tabindex="0" role="img" aria-label="Game screen. Arrow keys move and climb, Space jumps, X sticks out your tongue, Enter starts or pauses."></canvas></div>
 <div id="panel">
-<div id="stick" aria-hidden="true"><div id="knob"></div></div>
+<div id="pad" aria-hidden="true"><i id="go-up"></i><i id="go-left"></i><i id="go-right"></i><i id="go-down"></i></div>
 <div id="mid"><button id="start">Start</button><button id="exit" disabled>Exit</button><button id="sound" aria-pressed="true">Sound on</button></div>
-<div id="btns"><button id="tongue">Lick</button><button id="jump">Jump</button></div>
+<div id="btns"><button id="tongue"><canvas id="lickpic" width="28" height="22" aria-hidden="true"></canvas><span id="lickword">Lick</span></button><button id="jump"><canvas id="jumppic" width="28" height="22" aria-hidden="true"></canvas><span>Jump</span></button></div>
 <p id="keys">Arrows move and climb, Space jumps, X licks, Enter pauses</p>
 </div>
 </main>
