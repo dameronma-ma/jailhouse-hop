@@ -57,8 +57,8 @@ let bests = store('croak-bests') || {},
   G.hill = s.hill >= 0 && s.hill <= RANDOM && s.hill !== TOUR ? s.hill : 0;
 }
 const choices = () => store('croak-choices', { tough: G.tough, land: G.land, hill: G.hill });
-const pushy = () => TOUGH[G.tough][1];
-const extra = () => (G.game ? (G.round - 1) * 0.06 : G.loop * 0.08);
+const toughSpeed = () => TOUGH[G.tough][1];
+const speedGain = () => (G.game ? (G.round - 1) * 0.06 : G.loop * 0.08);
 
 const mirror = s => ({
   ...s,
@@ -454,7 +454,8 @@ function stepCard() {
     G.crow = n;
   }
   const at = rows[Math.min(G.crow || 0, rows.length - 1)];
-  if (hit.left || hit.right || (at === 'hill' && G.t > CARD && anyKey())) cardChange(at, hit.left ? -1 : 1);
+  if (hit.left || hit.right || (at === 'hill' && G.t > CARDWAIT && anyKey()))
+    cardChange(at, hit.left ? -1 : 1);
 }
 function cardChange(row, d) {
   if (row === 'hill') return openSpots('card');
@@ -468,7 +469,7 @@ function cardChange(row, d) {
   Snd.sfx('tick');
 }
 
-const another = l => (l + 1 + Math.floor(Math.random() * 4)) % 5;
+const otherLand = l => (l + 1 + Math.floor(Math.random() * 4)) % 5;
 const surprise = r => {
   const q = rnd(G.seed || 1);
   let l = Math.floor(q() * 5);
@@ -477,7 +478,7 @@ const surprise = r => {
 };
 function hillNow(again) {
   if (G.hill !== RANDOM) return G.hill;
-  if (!again || !(G.roll >= 0)) G.roll = G.roll >= 0 ? another(G.roll) : Math.floor(Math.random() * 5);
+  if (!again || !(G.roll >= 0)) G.roll = G.roll >= 0 ? otherLand(G.roll) : Math.floor(Math.random() * 5);
   return G.roll;
 }
 const spotList = () => (G.from === 'card' ? [0, 1, 2, 3, 4, RANDOM] : [0, 1, 2, 3, 4, TOUR, RANDOM]),
@@ -493,7 +494,7 @@ function closeSpots(l) {
   if (l !== undefined) {
     if (G.from === 'card') {
       G.hill = l;
-      if (l === RANDOM) G.roll = another(st.land || 0);
+      if (l === RANDOM) G.roll = otherLand(st.land || 0);
     } else G.land = l;
     choices();
     Snd.sfx('coin');
@@ -825,7 +826,7 @@ function drawRoundCard() {
   st.tip.forEach((t, i) => T8(t.replace('#', G.num), 112, 196 + i * 12, '#fcfcfc', 0.5));
   if (st.grow) T8(st.grow, 112, 235, '#fc8c28', 0.5);
   if (b) T8('BEST: ROUND ' + b.r + ', ' + b.s, 112, 250, '#ff88e4', 0.5);
-  if (G.t > CARD && ((G.t >> 4) % 3 || calm))
+  if (G.t > CARDWAIT && ((G.t >> 4) % 3 || calm))
     T8(keysUsed ? 'PRESS ENTER TO START' : 'TAP TO START', 112, 266, '#fcd840', 0.5);
 }
 function drawRunOver() {

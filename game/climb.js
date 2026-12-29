@@ -5,8 +5,8 @@ const ZONES = [
     ['THE ROOF', 'bells'],
   ],
   NROWS = 9,
-  ZONE = 5;
-const zoneOf = n => Math.floor(n / ZONE) % 4,
+  ZONEROWS = 5;
+const zoneOf = n => Math.floor(n / ZONEROWS) % 4,
   chance = p => Math.random() < p;
 let climbBoard = [
   ['NOG', 40],
@@ -45,7 +45,7 @@ function climbStage() {
 function fillClimb(from = 0) {
   Object.assign(G, {
     rows: [],
-    rope: from,
+    ropeRow: from,
     cam: 0,
     nog: 340,
     wait: 210,
@@ -65,7 +65,7 @@ const bottles = () =>
         ['hgh', 'reta'],
         ['hgh', 'reta', 'tinsel'],
         ['hgh', 'reta', 'tinsel', 'mistle'],
-      ][Math.min(2, Math.floor(G.height / ZONE))]
+      ][Math.min(2, Math.floor(G.height / ZONEROWS))]
     : st.vials;
 
 const inRow = (r, x, m = 9) => r.segs.some(([a, b]) => x >= a + m && x <= b - m),
@@ -74,7 +74,7 @@ function makeRow(n) {
   const z = zoneOf(n),
     hard = Math.min(1, n / 60),
     r = { n, z, segs: [[8, 216]], lad: [], from: [], bells: [], gate: null, conv: 0, mover: null, art: null };
-  if (n < 2 || n % ZONE === 0) return r;
+  if (n < 2 || n % ZONEROWS === 0) return r;
   const u = Math.random(),
     odd = z === 1 ? 0.35 : z === 2 ? 0.3 : n > 12 ? 0.1 : 0;
   if (u < odd) {
@@ -125,11 +125,11 @@ function link(lo, hi) {
     const two = ok.filter(x => Math.abs(x - one) >= 70 && gap(x, lo.from) >= 26);
     if (two.length) lo.lad.push(pick(two));
   }
-  if (lo.n - G.rope >= 8 && chance(0.35)) {
+  if (lo.n - G.ropeRow >= 8 && chance(0.35)) {
     const b = ok.filter(x => gap(x, lo.lad) >= 20 && gap(x, lo.from) >= 20);
     if (b.length) {
       lo.bells = [pick(b)];
-      G.rope = lo.n;
+      G.ropeRow = lo.n;
     }
   }
   hi.from = lo.lad;
@@ -155,11 +155,11 @@ function addRow(n) {
     while (t++ < 40 && (!inRow(r, x) || closet(r, x)));
     return x;
   };
-  if (n > 0 && n % ZONE === 0) for (const x of n % 10 ? [112] : [90, 112, 134]) gifts.push({ x, y });
+  if (n > 0 && n % ZONEROWS === 0) for (const x of n % 10 ? [112] : [90, 112, 134]) gifts.push({ x, y });
   else if (n > 1 && chance(0.12)) gifts.push({ x: spot(), y });
   if (n > 2 && !r.conv && chance(0.16)) cakes.push({ x: spot(), y, v: 0 });
-  if (n > 3 && n % ZONE && chance(0.11)) plugs.push({ x: Math.round(spot()), y });
-  if (n < 2 || n % ZONE === 0) return;
+  if (n > 3 && n % ZONEROWS && chance(0.11)) plugs.push({ x: Math.round(spot()), y });
+  if (n < 2 || n % ZONEROWS === 0) return;
   syncRows();
   if (n > 4 && chance(0.12 + 0.26 * hard)) settle('goose', r, i);
   for (let k = 1 + chance(0.35 + 0.4 * hard) + chance(0.3 * hard); k > 0; k--)
@@ -245,7 +245,7 @@ function slide() {
   syncRows();
 }
 
-const nogSpeed = () => pushy() * (0.065 + 0.235 * (1 - Math.exp(-G.height / 50)));
+const nogSpeed = () => toughSpeed() * (0.065 + 0.235 * (1 - Math.exp(-G.height / 50)));
 function stepClimb() {
   const want = 164 - f.y;
   if (want > G.cam) G.cam += Math.min(6, (want - G.cam) * 0.09);
@@ -253,14 +253,14 @@ function stepClimb() {
   const r = f.ground && G.rows[G.floor];
   if (r) {
     st.song = ZONES[r.z][1];
-    G.mult = pushy() * (1 + Math.min(0.6, r.n * 0.006));
+    G.mult = toughSpeed() * (1 + Math.min(0.6, r.n * 0.006));
     if (r.n > G.height) {
       add((r.n - G.height) * 100);
-      if (Math.floor(r.n / ZONE) > Math.floor(G.height / ZONE)) {
+      if (Math.floor(r.n / ZONEROWS) > Math.floor(G.height / ZONEROWS)) {
         add(500);
         say(
-          r.n >= 4 * ZONE ? 'ANOTHER ' + ZONES[r.z][0].replace('THE ', '') : ZONES[r.z][0],
-          'FLOOR ' + Math.floor(r.n / ZONE) * ZONE,
+          r.n >= 4 * ZONEROWS ? 'ANOTHER ' + ZONES[r.z][0].replace('THE ', '') : ZONES[r.z][0],
+          'FLOOR ' + Math.floor(r.n / ZONEROWS) * ZONEROWS,
           '#54e868',
         );
         Snd.sfx('gift');
@@ -268,7 +268,7 @@ function stepClimb() {
       G.height = r.n;
     }
   }
-  if (r && G.height >= ZONE && !(G.dark > 0) && f.pow !== 'mistle' && --G.ballT <= 0) {
+  if (r && G.height >= ZONEROWS && !(G.dark > 0) && f.pow !== 'mistle' && --G.ballT <= 0) {
     G.ballT = (r.z === 3 ? R(170, 230) : R(380, 540)) / G.mult;
     const i = FY.findIndex(y => y + G.cam < 60),
       s = pick([-1, 1]);

@@ -2,6 +2,7 @@ let ride = null;
 const BALL = 12,
   SNOW = 40,
   SHOT = 5.6,
+  FALLMAX = 5.4,
   SHOTG = 0.12,
   FAST = 2.6;
 
@@ -412,8 +413,11 @@ function stepRide() {
   stepBits();
 }
 
-const swift = () =>
-  Math.min(st.course ? 1.18 : 1.3, Math.max(1, 0.5 + 0.5 * pushy()) * (1 + G.heat * 0.05 + extra() * 0.15));
+const pushPower = () =>
+  Math.min(
+    st.course ? 1.18 : 1.3,
+    Math.max(1, 0.5 + 0.5 * toughSpeed()) * (1 + G.heat * 0.05 + speedGain() * 0.15),
+  );
 const hookNear = () => {
   const b = ride.b,
     y = b.y - BALL;
@@ -429,7 +433,7 @@ function flight(c, n = 110) {
     vy = -Math.sin(c.aim) * SHOT;
   for (let i = 0; i < n; i++) {
     x += vx;
-    vy += SHOTG;
+    vy = Math.min(FALLMAX, vy + SHOTG);
     y += vy;
     const g = vy > 0 ? footing(x, y + BALL - vy) : null;
     p.push([x, y]);
@@ -506,7 +510,7 @@ function stepRoll() {
     const main = land(b.x),
       sl = main !== null && Math.abs(main - b.y) < 6 ? slope(b.x) : 0;
     b.vx = clamp(
-      (b.vx + sl * 0.15 * (sl * lr < 0 ? 0.25 : 1) + lr * 0.058 * swift()) * 0.981,
+      (b.vx + sl * 0.15 * (sl * lr < 0 ? 0.25 : 1) + lr * 0.058 * pushPower()) * 0.981,
       -2,
       4.4 + G.heat * 0.1,
     );
@@ -530,7 +534,7 @@ function stepRoll() {
   } else {
     b.air++;
     if (b.up > 0) b.up = key.jump ? b.up - 1 : 0;
-    b.vy = Math.min(5.4, b.vy + (b.shot ? SHOTG : b.up > 0 ? 0.09 : 0.19));
+    b.vy = Math.min(FALLMAX, b.vy + (b.shot ? SHOTG : b.up > 0 ? 0.09 : 0.19));
     if (!b.shot && lr * b.vx < 3) b.vx = clamp(b.vx + lr * 0.06, -2, 4.6);
     const nx = b.x + b.vx,
       ny = b.y + b.vy,
@@ -725,7 +729,7 @@ function chase() {
     return;
   }
   r.ball = Math.max(
-    r.ball + 1.4 * (0.4 + 0.6 * pushy()) * (1 + extra() + G.heat * 0.05),
+    r.ball + 1.4 * (0.4 + 0.6 * toughSpeed()) * (1 + speedGain() + G.heat * 0.05),
     Math.min(b.x, r.to) - 205,
   );
   const y = land(r.ball + 20);
@@ -790,7 +794,7 @@ function stretch(r, letters) {
   r.len = x;
   r.n = n;
 }
-const speed = () => Math.min(3, (1.35 + G.heat * 0.38 + ride.fed * 0.08) * (1 + extra()) * pushy());
+const speed = () => Math.min(3, (1.35 + G.heat * 0.38 + ride.fed * 0.08) * (1 + speedGain()) * toughSpeed());
 function stepSleigh() {
   const r = ride,
     s = r.s;

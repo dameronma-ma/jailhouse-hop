@@ -353,8 +353,8 @@ function drawPlug(p) {
   const b = Math.round(Math.sin(G.t * 0.1) * 2);
   for (let k = 0; k < 4; k++) cx.fillRect(x - 3 + k, y - 27 + k + b, 7 - k * 2, 1);
 }
-const D8 = new Set(['goose', 'nog', 'card', 'bill', 'book']);
-for (const k of D8)
+const STUNNABLE = new Set(['goose', 'nog', 'card', 'bill', 'book']);
+for (const k of STUNNABLE)
   for (const n of [1, 2])
     for (const S of [SPR, SPL]) {
       const a = S[k + n],
@@ -394,7 +394,7 @@ function drawDuck(d) {
     fr = still ? 1 : 1 + ((d.t >> (d.charge ? 2 : 3)) % 2),
     wob = d.k === 'nog' ? Math.round(Math.sin(d.t * 0.12) * 1.5) : 0,
     sh = d.wind > 0 ? (d.t >> 1) % 2 : 0;
-  const out = d.daze > 0 && D8.has(d.k) && !d.pot;
+  const out = d.daze > 0 && STUNNABLE.has(d.k) && !d.pot;
   put(
     (out ? 'out_' : '') + d.k + fr,
     d.x + wob + sh + (out && d.daze < 45 && !calm ? (G.t >> 1) % 2 : 0),
@@ -539,7 +539,7 @@ function drawNog(cam) {
   }
 }
 function redden() {
-  if (!hard()) return;
+  if (!playsNaughty()) return;
   cx.fillStyle = 'rgba(150,0,24,.3)';
   cx.fillRect(0, 0, W, H);
 }
@@ -844,7 +844,7 @@ function drawLesson(y) {
   box(6, y, 212, h, c);
   T8(title, 112, y + 8, c, 0.5);
   lines.forEach((s, i) => T8(s, 112, y + 21 + i * 11, '#fcfcfc', 0.5));
-  if (G.lesson.t > READ && ((G.t >> 4) % 2 || calm))
+  if (G.lesson.t > LESSONWAIT && ((G.t >> 4) % 2 || calm))
     T8('PRESS JUMP TO GO ON', 112, y + h - 13, '#fcd840', 0.5);
 }
 function wall() {
@@ -1107,7 +1107,7 @@ function drawCard() {
       y = 222 + i * 20;
     r === 'tough' ? chooser(y, 'HOW HARD', TOUGH[G.tough][0], on, TCOL[G.tough]) : picker(y, G.hill, on);
   });
-  if (G.t > CARD && ((G.t >> 4) % 3 || calm))
+  if (G.t > CARDWAIT && ((G.t >> 4) % 3 || calm))
     T8(
       cardRows()[G.crow || 0] === 'hill'
         ? 'PRESS JUMP TO PICK A PLACE'
@@ -1189,7 +1189,7 @@ function drawMap() {
     [x1, y1] = STOPS[n],
     [x0, y0] = G.state === 'walk' ? STOPS[Math.max(0, n - 1)] : [x1, y1],
     k = clamp((G.t - 15) / 60, 0, 1),
-    S = { ...STAGES[n], ...((G.state === 'walk' ? hard() : G.pick === 1) ? STAGES[n].bad : 0) },
+    S = { ...STAGES[n], ...((G.state === 'walk' ? playsNaughty() : G.pick === 1) ? STAGES[n].bad : 0) },
     go1 = G.state === 'walk' && k > 0 && k < 1;
   cx.drawImage(mapArt, 0, 0);
   snow();
@@ -1238,9 +1238,9 @@ function drawEscape() {
   }
   snow();
   if (t > 90) candy(cx, 'CROAK IS FREE', 8, 40, 2);
-  if (t > 180 && t < 470) T8('MERRY CHRISTMAS, CROOK.', 112, 62, '#fcfcfc', 0.5);
-  if (t > 180 && t < 470) T8('+5000', 112, 200, '#fcd840', 0.5);
-  if (t > 470) {
+  if (t > 180 && t < PUNCHLINE) T8('MERRY CHRISTMAS, CROOK.', 112, 62, '#fcfcfc', 0.5);
+  if (t > 180 && t < PUNCHLINE) T8('+5000', 112, 200, '#fcd840', 0.5);
+  if (t > PUNCHLINE) {
     cx.fillStyle = 'rgba(7,6,15,.85)';
     cx.fillRect(8, 178, 208, 52);
     T8('SO HE TRIED', 112, 186, '#fcfcfc', 0.5);

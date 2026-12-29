@@ -1215,38 +1215,49 @@ check('the sleigh can drop coal and steer at the same time', () => {
   g.release('up');
   return same([r.lumps.length, r.s.y < y - 10], [1, true]);
 });
-check('a cannon goes where its dots say, and up and down change that', () => {
-  const land = turn => {
+check('every cannon sends him along its dots, however it is aimed', () => {
+  const wrong = [],
+    n = ride('roll').cans.length;
+  for (let k = 0; k < n; k++)
+    for (const aim of [0.3, 0.8, 1.05, 1.3]) {
+      const r = ride('roll'),
+        c = r.cans[k];
+      r.ball = null;
+      r.ducks = [];
+      r.gums = [];
+      Object.assign(r.b, { x: c.x, y: c.y + 12, on: false });
+      steps(20);
+      if (r.can !== c) return `cannon ${k} did not catch him`;
+      c.aim = aim;
+      const dots = g.flight(c);
+      g.press('jump');
+      g.step();
+      g.release('jump');
+      for (const [x, y] of dots.slice(0, -2)) {
+        g.step();
+        if (g.G.state !== 'play' || r.can || !r.b.shot) break;
+        const off = Math.hypot(r.b.x - x, r.b.y - 12 - y);
+        if (off > 1) {
+          wrong.push(`cannon ${k} aimed ${aim} is ${Math.round(off)} off`);
+          break;
+        }
+      }
+    }
+  return wrong.join(', ') || true;
+});
+check('up and down turn a cannon', () => {
+  const aimed = turn => {
     const r = ride('roll'),
       c = r.cans[0];
-    r.b.x = c.x;
-    r.b.y = c.y + 12;
-    r.b.on = false;
+    Object.assign(r.b, { x: c.x, y: c.y + 12, on: false });
     g.step();
-    if (!r.can) return 'not in the cannon';
     g.press(turn);
     steps(30);
     g.release(turn);
-    const p = g.flight(c);
-    g.press('jump');
-    g.step();
-    g.release('jump');
-    let far = 0;
-    for (let i = 0; i < p.length - 2; i++) {
-      g.step();
-      far = Math.max(
-        far,
-        Math.hypot(
-          r.b.x - p[Math.min(p.length - 1, i + 1)][0],
-          r.b.y - 12 - p[Math.min(p.length - 1, i + 1)][1],
-        ),
-      );
-    }
-    return [Math.round(c.y - Math.min(...p.map(q => q[1]))), far < 8];
+    return c.aim;
   };
-  const up = land('up'),
-    down = land('down');
-  return (up[1] && down[1] && Math.abs(up[0] - down[0]) > 25) || JSON.stringify([up, down]);
+  const [up, down] = [aimed('up'), aimed('down')];
+  return up - down > 0.4 || `up ${up}, down ${down}`;
 });
 check('a cannon never fires by itself, and the snowball waits for it', () => {
   const r = ride('roll'),

@@ -428,22 +428,22 @@ function course(land, round) {
   return out;
 }
 const segAt = x => ride.segs.find(s => x >= s.a && x <= s.b),
-  feelV = () => pushy() * (1 + G.heat * 0.05 + extra() * 0.5);
-const BEAT = 170,
-  RED = 86,
-  DROP = 120,
-  DOWN = 127,
-  RISE = 146;
-const pressUp = p =>
-  p.t < DROP
+  groundSpeed = () => toughSpeed() * (1 + G.heat * 0.05 + speedGain() * 0.5);
+const PRESSBEAT = 170,
+  PRESSRED = 86,
+  PRESSDROP = 120,
+  PRESSDOWN = 127,
+  PRESSRISE = 146;
+const pressHeight = p =>
+  p.t < PRESSDROP
     ? 66
-    : p.t < DOWN
-      ? 66 * (1 - ((p.t - DROP) / (DOWN - DROP)) ** 2)
-      : p.t < RISE
+    : p.t < PRESSDOWN
+      ? 66 * (1 - ((p.t - PRESSDROP) / (PRESSDOWN - PRESSDROP)) ** 2)
+      : p.t < PRESSRISE
         ? 0
-        : (66 * (p.t - RISE)) / (BEAT - RISE);
+        : (66 * (p.t - PRESSRISE)) / (PRESSBEAT - PRESSRISE);
 function stepGround(r, b) {
-  const V = feelV();
+  const V = groundSpeed();
   r.clock = (r.clock || 0) + V;
   for (const p of r.tops)
     if (p.lift) {
@@ -456,11 +456,11 @@ function stepGround(r, b) {
     }
   for (const p of r.presses) {
     const was = p.t;
-    p.t = (r.clock + p.off) % BEAT;
+    p.t = (r.clock + p.off) % PRESSBEAT;
     const [x, y] = onScreen(p.x, p.y),
       here = x > -20 && x < W + 20;
-    if (here && was < RED && p.t >= RED) Snd.sfx('tick');
-    if (was < DOWN && p.t >= DOWN && here) {
+    if (here && was < PRESSRED && p.t >= PRESSRED) Snd.sfx('tick');
+    if (was < PRESSDOWN && p.t >= PRESSDOWN && here) {
       Snd.sfx('smash');
       G.shake = 5;
       burst(x, y, ['#fcd840', '#c6cbdc'], 10, 1.8);
@@ -529,10 +529,10 @@ function underfoot(r, b) {
   }
   for (const p of r.tops) if (p.always && p.a > b.x && p.a - b.x < 70 && b.on) teach('ice');
   for (const p of r.presses) {
-    const up = pressUp(p),
+    const up = pressHeight(p),
       d = b.x - p.x;
     if (Math.abs(p.y - b.y) > 70 || b.y - BALL * 2 > p.y - up) continue;
-    if (p.t >= DROP && p.t <= DOWN + 2 && Math.abs(d) < 18 && b.y > p.y - up - 2 - 20)
+    if (p.t >= PRESSDROP && p.t <= PRESSDOWN + 2 && Math.abs(d) < 18 && b.y > p.y - up - 2 - 20)
       return crash('A STAMPER', 'FLATTENED BY');
     if (up < BALL * 2 - 2 && Math.abs(d) < 16 + BALL && b.y > p.y - 40) {
       b.x = p.x + (d < 0 ? -1 : 1) * (16 + BALL);
@@ -593,8 +593,8 @@ function drawFeel(cam, cy) {
     if (seen(p.x)) {
       const x = Math.round(p.x - cam),
         y = Math.round(p.y - cy),
-        foot = Math.round(y - pressUp(p)),
-        red = p.t >= RED && p.t < RISE,
+        foot = Math.round(y - pressHeight(p)),
+        red = p.t >= PRESSRED && p.t < PRESSRISE,
         top = y - 112;
       cx.fillStyle = '#8c94b4';
       cx.fillRect(x - 3, top, 7, Math.max(0, foot - top - 14));
@@ -617,7 +617,7 @@ function drawFeel(cam, cy) {
         top - 5,
         4,
         4,
-        red ? (p.t < DROP && (G.t >> 2) % 2 && !calm ? '#7c1c28' : '#ff4458') : '#54e868',
+        red ? (p.t < PRESSDROP && (G.t >> 2) % 2 && !calm ? '#7c1c28' : '#ff4458') : '#54e868',
       );
       cx.fillStyle = 'rgba(0,0,0,.25)';
       cx.fillRect(x - 15, y, 31, 3);

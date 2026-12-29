@@ -79,7 +79,7 @@ const POWT = 600,
   DARKT = 480,
   HURT = 110,
   BAUBLE = ['#e8283c', '#44c23c', '#fcd840', '#3c6cf0'];
-const hard = () => !!(G.naughty || G.loop > 0) && !G.climb,
+const playsNaughty = () => !!(G.naughty || G.loop > 0) && !G.climb,
   swap = k => st.flip === k;
 let learned = {},
   lastName = 'YOU';
@@ -103,8 +103,9 @@ function teach(k) {
   G.banner = null;
   return true;
 }
-const READ = 80,
-  CARD = 40;
+const LESSONWAIT = 80,
+  CARDWAIT = 40,
+  PUNCHLINE = 470;
 let board = [
   ['NOG', 60000],
   ['HNK', 45000],
@@ -152,7 +153,7 @@ function newGame(naughty, climb = false, stage = 0) {
 }
 const pace = () => {
   G.mult =
-    pushy() *
+    toughSpeed() *
     (G.climb
       ? 1
       : Math.min(
@@ -175,7 +176,7 @@ function startStage(again) {
   bw = null;
   if (!again) G.crow = 0;
   if (G.game) st = roundStage();
-  const h = hard() ? 1 : 0;
+  const h = playsNaughty() ? 1 : 0;
   if (!G.game) {
     st = G.climb ? climbStage() : h ? { ...STAGES[G.stage], ...STAGES[G.stage].bad } : STAGES[G.stage];
     const l = st.ride === 'roll' && !st.flip ? hillNow(again) : 0;
@@ -372,25 +373,19 @@ function floorAt(x, y0, y1, hw = 3) {
       best = { y: m.y, a: m.x, b: m.x + m.w, m };
   return best;
 }
-const above = o => {
+const onFloorAbove = o => {
   const y = o.last ?? o.y;
   return !f.lad && y < f.y - 8 && FY.includes(y);
 };
 const touching = (o, w, h, m = 0) =>
-  Math.abs(o.x - f.x) <= half() + w + m && f.y - tall() <= o.y && f.y >= o.y - h && !above(o);
+  Math.abs(o.x - f.x) <= half() + w + m && f.y - tall() <= o.y && f.y >= o.y - h && !onFloorAbove(o);
 const safe = () => f.inv > 0 || !!f.zip || G.dark > 0 || ['hgh', 'mistle', 'reta'].includes(f.pow);
+const ladderHole = (fl, x) => st.lad.some(l => l[0] === fl - 1 && Math.abs(l[1] - x) < 8);
 function roof(x, y) {
   let top = -999;
   for (const [fl, a, b] of st.segs) {
     const q = FY[fl];
-    if (
-      q < y &&
-      q > top &&
-      x > a - 3 &&
-      x < b + 3 &&
-      !st.lad.some(l => l[0] === fl - 1 && Math.abs(l[1] - x) < 8)
-    )
-      top = q;
+    if (q < y && q > top && x > a - 3 && x < b + 3 && !ladderHole(fl, x)) top = q;
   }
   for (const m of movers) if (m.y < y && m.y > top && x > m.x - 3 && x < m.x + m.w + 3) top = m.y;
   return top;
@@ -399,14 +394,7 @@ function under(x, y) {
   let low = 999;
   for (const [fl, a, b] of st.segs) {
     const q = FY[fl];
-    if (
-      q >= y &&
-      q < low &&
-      x > a - 3 &&
-      x < b + 3 &&
-      !st.lad.some(l => l[0] === fl - 1 && Math.abs(l[1] - x) < 8)
-    )
-      low = q;
+    if (q >= y && q < low && x > a - 3 && x < b + 3 && !ladderHole(fl, x)) low = q;
   }
   return low;
 }
@@ -697,7 +685,7 @@ function stepFrog() {
       Math.abs(bx - f.x) < half() + 4 &&
       up > 0 &&
       up < 32 &&
-      f.y - tall() < FY[fl] - ROPE
+      f.y - tall() < FY[fl] - ROPEEND
     ) {
       ring(fl, bx);
       break;
@@ -716,7 +704,7 @@ function bellUp(fl, x) {
   while (up > 1 && !floorAt(x, FY[fl + up] - 1, FY[fl + up] + 1, 1)) up--;
   return Math.max(1, up);
 }
-const ROPE = 20;
+const ROPEEND = 20;
 function ring(fl, x) {
   const up = bellUp(fl, x);
   pop(x, f.y - 26, 'UP ' + up + (up > 1 ? ' FLOORS' : ' FLOOR'), '#fcd840');
@@ -782,7 +770,7 @@ function stepTongue() {
   };
   if (T.len > 0 && (T.wide || !T.got.length)) {
     for (const d of ducks)
-      if (!d.caught && !d.born && !(d.licked > 0) && on(d.x, d.y, 7, 15) && (vert || !above(d))) {
+      if (!d.caught && !d.born && !(d.licked > 0) && on(d.x, d.y, 7, 15) && (vert || !onFloorAbove(d))) {
         if (d.pot && f.pow !== 'hgh') {
           d.pot = 0;
           d.daze = 70;
@@ -797,7 +785,7 @@ function stepTongue() {
         } else if (d.k === 'goose' && f.pow !== 'hgh') {
           if (d.key) {
             d.key = false;
-            progress(d.x, d.y - 36);
+            countKey(d.x, d.y - 36);
           }
           d.daze = 150;
           d.licked = 30;
@@ -838,7 +826,7 @@ function stepTongue() {
         stop();
       }
     for (const c of [...balls, ...cakes])
-      if (!c.dead && !c.spat && !(c.wait > 0) && on(c.x, c.y, 7, 12) && (vert || !above(c))) {
+      if (!c.dead && !c.spat && !(c.wait > 0) && on(c.x, c.y, 7, 12) && (vert || !onFloorAbove(c))) {
         if (!f.full) {
           stuff(c);
           stop();
@@ -850,9 +838,9 @@ function stepTongue() {
         T.vial = v;
         stop();
       }
-    for (const g of gifts) if (!g.dead && on(g.x, g.y, 5, 9) && (vert || !above(g))) takeGift(g);
+    for (const g of gifts) if (!g.dead && on(g.x, g.y, 5, 9) && (vert || !onFloorAbove(g))) takeGift(g);
     for (const p of plugs)
-      if (!p.out && on(p.x, p.y, 5, 14) && (vert || !above(p))) {
+      if (!p.out && on(p.x, p.y, 5, 14) && (vert || !onFloorAbove(p))) {
         unplug(p);
         stop();
       }
@@ -918,13 +906,13 @@ function eat(d) {
   G.freeze = calm ? 0 : 4;
   burst(f.x + f.dir * 6, f.y - 8, D.bad ? ['#fcfcfc', '#44447a'] : ['#fcd840', '#fcfcfc'], 9);
   tick(D.name + ': ' + D.crime);
-  gone(d);
+  duckGone(d);
 }
-function gone(d, far) {
+function duckGone(d, far) {
   if (G.climb) G.sink = Math.min(70, G.sink + 14 + 4 * Math.min(4, G.combo));
-  if (d.key || swap('hunt')) progress(d.x, d.y - (far ? 56 : 34));
+  if (d.key || swap('hunt')) countKey(d.x, d.y - (far ? 56 : 34));
 }
-function progress(x, y) {
+function countKey(x, y) {
   if (G.hasKey) return;
   const n = G.need - ++G.keys;
   G.hasKey = n <= 0;
@@ -968,7 +956,7 @@ function bowl(d, c) {
   d.dead = true;
   c.hits++;
   G.eaten++;
-  if (swap('food')) mess(d, c);
+  if (swap('food')) comboKey(d, c);
   let p = (d.k === 'goose' ? 500 : D.pts) * Math.min(8, c.hits);
   if (d.loot) p += d.loot * 2;
   add(p);
@@ -996,7 +984,7 @@ function bowl(d, c) {
     say('STRIKE!', '1000 BONUS', '#ff88e4');
     Snd.sfx('gift');
   }
-  gone(d, true);
+  duckGone(d, true);
 }
 function power(k) {
   const T = TIDES[k];
@@ -1096,7 +1084,7 @@ function hitWarden() {
   if (more <= 0) {
     w.dead = 1;
     w.vy = -3;
-    progress(w.x + 14 * w.dir, w.y - 40);
+    countKey(w.x + 14 * w.dir, w.y - 40);
     say('WARDEN DOWN', swap('boss') ? 'TAKE THE SLEIGH' : 'YOU GOT THE KEY', '#fcd840');
   } else {
     pop(w.x + 14 * w.dir, w.y - 40, more + (more > 1 ? ' MORE HITS' : ' MORE HIT'), '#fcd840');
@@ -1876,14 +1864,14 @@ function step() {
       break;
     case 'card':
       stepCard();
-      if (G.t > CARD && anyKey()) {
+      if (G.t > CARDWAIT && anyKey()) {
         go('play');
         Snd.play(st.song, 1);
       }
       break;
     case 'play': {
       if (G.lesson) {
-        if (++G.lesson.t > READ && anyKey()) {
+        if (++G.lesson.t > LESSONWAIT && anyKey()) {
           know(G.lesson.k);
           G.lesson = null;
         }
@@ -2018,7 +2006,7 @@ function step() {
       if (G.t > 780 || (G.t > 600 && anyKey())) {
         G.loop++;
         startStage();
-      } else if (G.t > 90 && G.t < 470 && anyKey()) G.t = 470;
+      } else if (G.t > 90 && G.t < PUNCHLINE && anyKey()) G.t = PUNCHLINE;
       break;
     case 'over':
       if (G.game) {

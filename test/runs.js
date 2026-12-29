@@ -31,7 +31,7 @@ const report = box.inside(
             if (G.state === 'play') Riders[J.what === 'nicesky' ? 'sky' : J.what](lag);
             else if (G.state === 'card') {
               Riders.set({});
-              if (G.t > CARD + 2 && G.t % 6 === 0) press('jump');
+              if (G.t > CARDWAIT + 2 && G.t % 6 === 0) press('jump');
               else release('jump');
             } else Riders.set({});
             const st0 = G.state;

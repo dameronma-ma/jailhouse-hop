@@ -24,10 +24,10 @@ function runaway(d, dx, ad, same, m) {
 }
 
 const enough = () => Math.min(5, 2 + G.keys + (G.game && G.round > 2 ? 1 : 0));
-function mess(d, c) {
+function comboKey(d, c) {
   if (c.paid || G.hasKey || c.hits < enough()) return;
   c.paid = 1;
-  progress(d.x, d.y - 56);
+  countKey(d.x, d.y - 56);
 }
 function follow(d, m) {
   const v = Math.min(1.1, Math.max(0.75, DUCKS[d.k].spd * 1.8) * m),
@@ -81,7 +81,7 @@ function nightWatch() {
   G.dark = G.lit > 0 ? 0 : DARKT;
 }
 function wake() {
-  G.lit = G.hasKey ? 1e9 : (LAMPS[G.keys - 1] || 660) * (1 + Math.min(0.5, extra()));
+  G.lit = G.hasKey ? 1e9 : (LAMPS[G.keys - 1] || 660) * (1 + Math.min(0.5, speedGain()));
   G.lamp = G.lit;
   plugs.forEach(p => {
     p.out = G.hasKey ? 1 : 0;
@@ -190,7 +190,7 @@ function raider() {
 const MELT = 60 * 12;
 function melt() {
   const r = ride;
-  r.big -= ((1 + G.heat * 0.05 + extra() * 0.7) * (0.4 + 0.6 * pushy())) / MELT;
+  r.big -= ((1 + G.heat * 0.05 + speedGain() * 0.7) * (0.4 + 0.6 * toughSpeed())) / MELT;
   if (r.big <= 0) {
     r.big = 0;
     ouch('YOU MELTED AWAY', 'NOT ENOUGH DUCKS.');

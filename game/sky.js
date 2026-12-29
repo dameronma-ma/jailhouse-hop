@@ -1,8 +1,8 @@
-const HZ = 138,
-  REACH = 92,
-  LOCK = 32;
-const skyV = () =>
-  Math.min(1.9, pushy() * (0.88 + (G.game ? (G.round - 1) * 0.07 : G.loop * 0.1) + G.heat * 0.06));
+const HORIZON = 138,
+  SIGHTAHEAD = 92,
+  LOCKRANGE = 32;
+const skySpeed = () =>
+  Math.min(1.9, toughSpeed() * (0.88 + (G.game ? (G.round - 1) * 0.07 : G.loop * 0.1) + G.heat * 0.06));
 const TOYS = {
   orn: { name: 'ORNAMENT', pts: 100, hp: 3, r: 15, joke: 'FELL OFF THE TREE' },
   plane: { name: 'TOY PLANE', pts: 200, hp: 4, r: 19, act: 'snowball', joke: 'FLYING WITH NO LICENSE' },
@@ -108,7 +108,7 @@ function laySky() {
   bw = {
     sky: 1,
     me: { x: 112, y: 236, vx: 0, vy: 0, stun: 0 },
-    sight: { x: 112, y: 236 - REACH },
+    sight: { x: 112, y: 236 - SIGHTAHEAD },
     lock: null,
     foes: [],
     fire: 0,
@@ -149,11 +149,11 @@ function seatSky() {
   f.x = bw.me.x;
   f.y = bw.me.y - 6;
 }
-const heart = m => m.y - 18;
+const sleighMid = m => m.y - 18;
 function stepSky() {
   const b = bw,
     m = b.me,
-    V = skyV(),
+    V = skySpeed(),
     lx = (key.right ? 1 : 0) - (key.left ? 1 : 0),
     ly = (key.down ? 1 : 0) - (key.up ? 1 : 0),
     v = (lx && ly ? 1.8 : 2.35) * (m.stun > 0 ? 0.4 : 1);
@@ -169,7 +169,7 @@ function stepSky() {
   m.x = clamp(m.x + m.vx, 26, 198);
   m.y = clamp(m.y + m.vy, 176, 264);
   b.sight.x = m.x;
-  b.sight.y = m.y - REACH;
+  b.sight.y = m.y - SIGHTAHEAD;
   nextFlock(b);
   for (const d of b.foes) if (!d.dead) stepFlyer(b, d, V);
   if (b.boss) stepChief(b, V);
@@ -194,7 +194,7 @@ function stepSky() {
     o.t += V;
     if (o.t < o.time) continue;
     o.dead = 1;
-    if (Math.abs(o.x - m.x) < o.r && Math.abs(o.y - heart(m)) < o.r) {
+    if (Math.abs(o.x - m.x) < o.r && Math.abs(o.y - sleighMid(m)) < o.r) {
       if (skyHit(o)) return;
     } else if (!o.quiet) {
       add(50);
@@ -217,7 +217,7 @@ function skyHit(o) {
     m.stun = 60;
     G.shake = 6;
     Snd.sfx('bonk');
-    burst(m.x, heart(m), ['#fcfcfc', '#a9dcff'], 18, 2.4);
+    burst(m.x, sleighMid(m), ['#fcfcfc', '#a9dcff'], 18, 2.4);
     pop(m.x, m.y - 50, 'BRRR! SLOW', '#a9dcff');
     return false;
   }
@@ -278,7 +278,7 @@ function nextFlock(b) {
       n,
       form: s.form,
       e: -i * 0.13,
-      from: side === 1 ? [112, HZ, 0.4] : [side ? 250 : -26, 210, 2.2],
+      from: side === 1 ? [112, HORIZON, 0.4] : [side ? 250 : -26, 210, 2.2],
       x: -99,
       y: -99,
       q: 1,
@@ -350,12 +350,12 @@ function launch(b, d) {
     m = b.me;
   d.does = 'hold';
   if (act === 'dive') {
-    d.bomb = throwAt(b, 'dive', d.x, d.y, m.x, heart(m));
+    d.bomb = throwAt(b, 'dive', d.x, d.y, m.x, sleighMid(m));
     d.does = 'dive';
     Snd.sfx('alarm');
     return;
   }
-  throwAt(b, act, d.x, d.y, m.x, heart(m));
+  throwAt(b, act, d.x, d.y, m.x, sleighMid(m));
   Snd.sfx('throw');
 }
 function attack(b, V) {
@@ -377,9 +377,9 @@ function aimSky(b) {
   const S = b.sight,
     off = o => Math.hypot(o.x - S.x, o.y - S.y),
     all = aims(b);
-  if (b.lock && (!all.includes(b.lock) || off(b.lock) > LOCK + 10)) b.lock = null;
+  if (b.lock && (!all.includes(b.lock) || off(b.lock) > LOCKRANGE + 10)) b.lock = null;
   const best = all.sort((p, q) => off(p) - off(q))[0];
-  if (best && off(best) < LOCK && (!b.lock || off(best) < off(b.lock) - 9)) {
+  if (best && off(best) < LOCKRANGE && (!b.lock || off(best) < off(b.lock) - 9)) {
     if (!b.lock) Snd.sfx('tick');
     b.lock = best;
   }
@@ -484,7 +484,7 @@ const nearness = o => 1 / (1 + Math.max(0, 1 - o.t / 130) * 6),
       return [mix(o.x0, o.x, k), mix(o.y0, o.y, k) - Math.sin(k * Math.PI) * 18, 1.2 + k];
     }
     const p = nearness(o);
-    return [112 + (o.x - 112) * p, HZ + (o.y - HZ) * p, 2.6 * p];
+    return [112 + (o.x - 112) * p, HORIZON + (o.y - HORIZON) * p, 2.6 * p];
   };
 function stepDrop(b, o, m) {
   o.t++;
@@ -496,7 +496,7 @@ function stepDrop(b, o, m) {
   }
   if (o.t < from) return;
   const [x, y] = dropAt(o);
-  if (Math.abs(x - m.x) > 25 || Math.abs(y - heart(m)) > 27) return;
+  if (Math.abs(x - m.x) > 25 || Math.abs(y - sleighMid(m)) > 27) return;
   o.dead = 1;
   if (o.k === 'mint') {
     add(20);
@@ -576,7 +576,7 @@ function callChief(b, i) {
     boss: 1,
     ...B,
     x: 112,
-    y: HZ,
+    y: HORIZON,
     q: 0.3,
     e: 0,
     t: 0,
@@ -605,7 +605,7 @@ function stepChief(b, V) {
   for (const o of w.line)
     if ((o.wait -= V) <= 0) {
       o.dead = 1;
-      throwAt(b, o.k, w.x, w.y, clamp(m.x, 26, 198), clamp(heart(m), 150, 246), { why: w.name });
+      throwAt(b, o.k, w.x, w.y, clamp(m.x, 26, 198), clamp(sleighMid(m), 150, 246), { why: w.name });
       Snd.sfx('throw');
     }
   w.line = w.line.filter(o => !o.dead);
@@ -624,7 +624,7 @@ function stepChief(b, V) {
     const k = easeOut(clamp(w.e, 0, 1));
     w.q = mix(0.3, 1, k);
     w.x = 112;
-    w.y = mix(HZ, 116, k);
+    w.y = mix(HORIZON, 116, k);
   } else if (w.ram) {
     const o = w.ram,
       k = clamp(o.t / o.time, 0, 1);
@@ -656,7 +656,7 @@ function stepChief(b, V) {
 function trickOf(b, w, left) {
   const m = b.me,
     x = m.x,
-    y = heart(m),
+    y = sleighMid(m),
     at = (k, dx = 0, dy = 0, wait = 0) =>
       throwAt(b, k, w.x, w.y, clamp(x + dx, 26, 198), clamp(y + dy, 150, 246), { t: -wait, why: w.name }),
     late = left <= Math.ceil(w.all / 2);
@@ -751,7 +751,7 @@ SCENES.sky = {
     const b = bw,
       m = b.me;
     if (b.won) return null;
-    if (b.inbound.some(o => o.t > 0 && Math.abs(o.x - m.x) < o.r && Math.abs(o.y - heart(m)) < o.r))
+    if (b.inbound.some(o => o.t > 0 && Math.abs(o.x - m.x) < o.r && Math.abs(o.y - sleighMid(m)) < o.r))
       return { s: 'RED CORNERS! FLY AWAY', c: '#a83018', left: 1 };
     if (b.big >= 1)
       return { s: keysUsed ? 'BIG SHOT READY! PRESS X' : 'BIG SHOT READY! TAP IT', c: '#a02868', left: 1 };
@@ -1498,9 +1498,9 @@ function skyPic(z) {
       blob(x, a, b, r, r, ballOf(x, a, b, r, lite, mid, edge), null);
     };
   if (z === 0) {
-    x.fillStyle = fade(x, 24, HZ, '#0e0a30', '#23175a', '#5c3484');
+    x.fillStyle = fade(x, 24, HORIZON, '#0e0a30', '#23175a', '#5c3484');
     x.fillRect(0, 0, ww, H);
-    dots(80, HZ - 14);
+    dots(80, HORIZON - 14);
     moon(166, 74, 22, '#fffaf0', '#e8dcf0', '#b4a0d4');
     for (const [a, b, r] of [
       [160, 68, 4],
@@ -1510,23 +1510,24 @@ function skyPic(z) {
       blob(x, a, b, r, r * 0.8, 'rgba(150,130,190,.35)', null);
     x.fillStyle = '#2c1c58';
     x.beginPath();
-    x.moveTo(0, HZ + 2);
-    for (let k = 0; k <= ww; k += 6) x.lineTo(k, HZ - 9 - Math.sin(k * 0.045) * 7 - Math.sin(k * 0.11) * 3);
-    x.lineTo(ww, HZ + 2);
+    x.moveTo(0, HORIZON + 2);
+    for (let k = 0; k <= ww; k += 6)
+      x.lineTo(k, HORIZON - 9 - Math.sin(k * 0.045) * 7 - Math.sin(k * 0.11) * 3);
+    x.lineTo(ww, HORIZON + 2);
     x.fill();
   }
   if (z === 1) {
-    x.fillStyle = fade(x, 24, HZ + 20, '#141c5c', '#3c3c94', '#a868b8', '#ffb09c');
+    x.fillStyle = fade(x, 24, HORIZON + 20, '#141c5c', '#3c3c94', '#a868b8', '#ffb09c');
     x.fillRect(0, 0, ww, H);
     dots(50, 90);
     moon(66, 78, 17, '#ffffff', '#fff0dc', '#ffc4a4');
-    x.fillStyle = fade(x, HZ, H, '#d8b4dc', '#8c8cdc', '#5c64c0');
-    x.fillRect(0, HZ, ww, H);
+    x.fillStyle = fade(x, HORIZON, H, '#d8b4dc', '#8c8cdc', '#5c64c0');
+    x.fillRect(0, HORIZON, ww, H);
   }
   if (z === 2) {
-    x.fillStyle = fade(x, 24, HZ, '#030c24', '#08283c', '#145c64');
+    x.fillStyle = fade(x, 24, HORIZON, '#030c24', '#08283c', '#145c64');
     x.fillRect(0, 0, ww, H);
-    dots(90, HZ - 20);
+    dots(90, HORIZON - 20);
     for (const [y0, h, col] of [
       [84, 52, '70,240,160'],
       [66, 40, '110,250,210'],
@@ -1548,13 +1549,13 @@ function skyPic(z) {
     ]) {
       shape(
         x,
-        `M${a - w / 2} ${HZ + 2} L${a} ${HZ - h} L${a + w / 2} ${HZ + 2}z`,
-        fade(x, HZ - h, HZ, '#3c7c94', '#143c54'),
+        `M${a - w / 2} ${HORIZON + 2} L${a} ${HORIZON - h} L${a + w / 2} ${HORIZON + 2}z`,
+        fade(x, HORIZON - h, HORIZON, '#3c7c94', '#143c54'),
         null,
       );
       shape(
         x,
-        `M${a - w * 0.16} ${HZ - h * 0.68} L${a} ${HZ - h} L${a + w * 0.16} ${HZ - h * 0.68} l${-w * 0.08} 4 l${-w * 0.08} -4 l${-w * 0.08} 4z`,
+        `M${a - w * 0.16} ${HORIZON - h * 0.68} L${a} ${HORIZON - h} L${a + w * 0.16} ${HORIZON - h * 0.68} l${-w * 0.08} 4 l${-w * 0.08} -4 l${-w * 0.08} 4z`,
         '#e4f8ff',
         null,
       );
@@ -1599,9 +1600,9 @@ function skyPic(z) {
 }
 function drawGround(z, vx) {
   const [a, c, edge] = z === 0 ? ['#d4dcf4', '#c0c8e8', '#3c3464'] : ['#8cd4e4', '#74c0d8', '#4c98bc'],
-    at = d => HZ + 55 / (d + 0.33);
+    at = d => HORIZON + 55 / (d + 0.33);
   cx.fillStyle = a;
-  cx.fillRect(-4, HZ, W + 8, H - HZ);
+  cx.fillRect(-4, HORIZON, W + 8, H - HORIZON);
   cx.fillStyle = c;
   for (let n = 14; n > -1; n--) {
     const d = n - (bw.far % 1),
@@ -1609,13 +1610,19 @@ function drawGround(z, vx) {
       y1 = at(Math.max(0, d));
     cx.fillRect(-4, y0, W + 8, y1 - y0);
   }
-  cx.fillStyle = fade(cx, HZ, HZ + 26, z ? 'rgba(20,92,100,.9)' : 'rgba(92,52,132,.9)', 'rgba(92,52,132,0)');
-  cx.fillRect(-4, HZ, W + 8, 26);
+  cx.fillStyle = fade(
+    cx,
+    HORIZON,
+    HORIZON + 26,
+    z ? 'rgba(20,92,100,.9)' : 'rgba(92,52,132,.9)',
+    'rgba(92,52,132,0)',
+  );
+  cx.fillRect(-4, HORIZON, W + 8, 26);
   const road = (w, col) => {
     cx.fillStyle = col;
     cx.beginPath();
-    cx.moveTo(vx - 1, HZ);
-    cx.lineTo(vx + 1, HZ);
+    cx.moveTo(vx - 1, HORIZON);
+    cx.lineTo(vx + 1, HORIZON);
     cx.lineTo(vx + w, H + 4);
     cx.lineTo(vx - w, H + 4);
     cx.fill();
@@ -1629,8 +1636,8 @@ function drawGround(z, vx) {
       if (d < 0) continue;
       const y0 = at(d + 0.4),
         y1 = at(d),
-        w0 = (y0 - HZ) * 0.018,
-        w1 = (y1 - HZ) * 0.018;
+        w0 = (y0 - HORIZON) * 0.018,
+        w1 = (y1 - HORIZON) * 0.018;
       cx.beginPath();
       cx.moveTo(vx - w0, y0);
       cx.lineTo(vx + w0, y0);
@@ -1649,7 +1656,7 @@ function roadside(z, vx) {
     if (d < -0.12) continue;
     const id = Math.floor(bw.far) + n,
       s = 1.5 / (d + 0.33),
-      y = HZ + 36.6 * s;
+      y = HORIZON + 36.6 * s;
     for (const e of [-1, 1]) {
       const v = (((id * 7 + (e > 0 ? 2 : 0)) % 4) + 4) % 4,
         x = vx + e * s * (z === 1 ? 78 + v * 14 : z === 2 ? 76 + v * 10 : 90);
@@ -1669,7 +1676,7 @@ function cloudFloor(vx) {
       s = 1.5 / (d + 0.33);
     cx.globalAlpha = clamp((9 - d) * 0.4, 0, 0.8);
     for (let k = -3; k < 4; k++)
-      stamp('puff', vx + (k * 52 + ((id * 37) % 5) * 9) * s, HZ + 42 * s, s * 1.15);
+      stamp('puff', vx + (k * 52 + ((id * 37) % 5) * 9) * s, HORIZON + 42 * s, s * 1.15);
   }
   cx.globalAlpha = 1;
 }
@@ -1684,8 +1691,8 @@ function rushing() {
     cx.globalAlpha = Math.min(1, k * 1.6);
     cx.lineWidth = 0.4 + k * 1.3;
     cx.beginPath();
-    cx.moveTo(112 + Math.cos(a) * q, HZ + Math.sin(a) * q);
-    cx.lineTo(112 + Math.cos(a) * (q + n), HZ + Math.sin(a) * (q + n));
+    cx.moveTo(112 + Math.cos(a) * q, HORIZON + Math.sin(a) * q);
+    cx.lineTo(112 + Math.cos(a) * (q + n), HORIZON + Math.sin(a) * (q + n));
     cx.stroke();
   }
   cx.globalAlpha = 1;

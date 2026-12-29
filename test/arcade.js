@@ -77,12 +77,12 @@ function rules() {
   check('How hard really changes the speed of every game', () => {
     const same = [];
     const v = {
-      street: quick,
-      duel: quick,
+      street: roundSpeed,
+      duel: roundSpeed,
       cross: () => Math.abs(bw.lanes[0].v),
-      sky: skyV,
-      ball: () => pushy(),
-      snow: () => pushy(),
+      sky: skySpeed,
+      ball: () => toughSpeed(),
+      snow: () => toughSpeed(),
       coal: speed,
     };
     for (const id of all)
@@ -99,13 +99,13 @@ function rules() {
   check('every round is faster than the last', () => {
     const same = [];
     const v = {
-      street: quick,
-      duel: quick,
+      street: roundSpeed,
+      duel: roundSpeed,
       cross: () =>
         Math.abs(bw.lanes[0].v) / { 0: 0.75, 1: 0.55, 2: 1.05, 3: 0.45, 4: 1.2 }[(1 + G.round) % 5],
-      sky: skyV,
-      ball: () => 1 + extra(),
-      snow: () => 1 + extra(),
+      sky: skySpeed,
+      ball: () => 1 + speedGain(),
+      snow: () => 1 + speedGain(),
       coal: speed,
     };
     for (const id of all)
@@ -364,7 +364,7 @@ function rules() {
     const b = calmSky(12);
     f.inv = 0;
     let first = 0;
-    throwAt(b, 'bauble', 112, 90, b.me.x, heart(b.me));
+    throwAt(b, 'bauble', 112, 90, b.me.x, sleighMid(b.me));
     for (let i = 0; i < 300 && G.state === 'play'; i++) {
       step();
       first++;

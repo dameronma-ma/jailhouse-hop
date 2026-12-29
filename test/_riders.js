@@ -28,13 +28,13 @@ var Riders = (() => {
       return;
     }
     const near = s.all.sort(
-      (p, q) => Math.hypot(p.x - m.x, p.y - m.y + REACH) - Math.hypot(q.x - m.x, q.y - m.y + REACH),
+      (p, q) => Math.hypot(p.x - m.x, p.y - m.y + SIGHTAHEAD) - Math.hypot(q.x - m.x, q.y - m.y + SIGHTAHEAD),
     )[0];
     const safeAt = (x, y) =>
       !s.hot.some(i => Math.abs(i.x - x) < i.r + 6 && Math.abs(i.y - y + 18) < i.r + 6);
     if (near) {
       const dx = near.x - m.x,
-        dy = near.y + REACH - m.y;
+        dy = near.y + SIGHTAHEAD - m.y;
       if (Math.abs(dx) > 7 && safeAt(m.x + Math.sign(dx) * 12, m.y)) o[dx > 0 ? 'right' : 'left'] = 1;
       if (Math.abs(dy) > 9 && safeAt(m.x, m.y + Math.sign(dy) * 12)) o[dy > 0 ? 'down' : 'up'] = 1;
     }
@@ -58,7 +58,7 @@ var Riders = (() => {
       hold--;
       o.jump = 1;
     }
-    const V = feelV(),
+    const V = groundSpeed(),
       brake = () => {
         o.right = 0;
         if (b.vx > 0.15) o.left = 1;
@@ -100,15 +100,15 @@ var Riders = (() => {
         t0 = 0,
         t1 = 0;
       for (; t < 200 && !t1; t++) {
-        v = (v + 0.058 * swift()) * 0.981;
+        v = (v + 0.058 * pushPower()) * 0.981;
         x += v + belt;
         if (!t0 && x > p.x - 32) t0 = t;
         if (x > p.x + 32) t1 = t;
       }
       let ok = true;
       for (let t = t0; t <= t1 + 2; t += 2) {
-        const ph = (p.t + t * V) % BEAT;
-        if (ph > DROP - 6 - lag * 0.3 && ph < RISE + 16) ok = false;
+        const ph = (p.t + t * V) % PRESSBEAT;
+        if (ph > PRESSDROP - 6 - lag * 0.3 && ph < PRESSRISE + 16) ok = false;
       }
       if (!ok && d < 34 + 46 + b.vx * lag * 0.4) {
         brake();

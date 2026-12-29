@@ -1,10 +1,10 @@
 const SCENES = {};
 let bw = null;
-const quick = () => Math.min(1.9, pushy() * (0.9 + G.round * 0.07));
+const roundSpeed = () => Math.min(1.9, toughSpeed() * (0.9 + G.round * 0.07));
 const HEARTS = 5,
   SWING = 17,
-  BACKY = 172,
-  DEEP = 88;
+  FLOORTOP = 172,
+  FLOORDEPTH = 88;
 
 function feathers(x, y, n, c = '#fcfcfc') {
   for (let i = 0; i < n; i++)
@@ -48,7 +48,7 @@ function swinging(m, free) {
   }
   return false;
 }
-const landing2 = m => m.sw > 3 && (m.air ? m.h > 0 || m.sw < 9 : m.sw < 9);
+const swingLands = m => m.sw > 3 && (m.air ? m.h > 0 || m.sw < 9 : m.sw < 9);
 function hop(m, free, v, g) {
   if (hit.jump) m.jb = 7;
   else if (m.jb > 0) m.jb--;
@@ -108,7 +108,7 @@ const STREETS = [
     ['THE TOWN', 'jingle'],
   ],
   theme = () => (G.round - 1) % 4;
-const STOP = 170;
+const FIGHTGAP = 170;
 function layStreet() {
   const r = G.round,
     q = rnd(r * 131 + 7),
@@ -142,24 +142,24 @@ function layStreet() {
     combo: 0,
     comboT: 0,
     sec: 0,
-    len: STOP * waves.length + W + 40,
+    len: FIGHTGAP * waves.length + W + 40,
   };
   spawnFrog(0);
   f.inv = 90;
   bw.drops.push(
-    { k: 'cake', x: STOP + 150, z: 40 },
-    { k: ['hgh', 'mistle', 'tinsel'][(r - 1) % 3], bottle: 1, x: STOP * 3 + 40, z: 46 },
+    { k: 'cake', x: FIGHTGAP + 150, z: 40 },
+    { k: ['hgh', 'mistle', 'tinsel'][(r - 1) % 3], bottle: 1, x: FIGHTGAP * 3 + 40, z: 46 },
   );
-  if (r > 1) bw.drops.push({ k: 'cake', x: STOP * 3 + 160, z: 60 });
+  if (r > 1) bw.drops.push({ k: 'cake', x: FIGHTGAP * 3 + 160, z: 60 });
   seat();
 }
 function seat() {
   const b = bw;
   f.x = b.me.x - b.cam;
-  f.y = BACKY + b.me.z - b.me.h;
+  f.y = FLOORTOP + b.me.z - b.me.h;
   f.dir = b.me.dir;
 }
-const spotOn = o => [o.x - bw.cam, BACKY + o.z - (o.h || 0)],
+const spotOn = o => [o.x - bw.cam, FLOORTOP + o.z - (o.h || 0)],
   bigness = k => SPR[k + '1'].height * 2;
 function sendIn(k, i) {
   const b = bw,
@@ -167,7 +167,7 @@ function sendIn(k, i) {
     d = {
       k,
       x: b.cam + (s > 0 ? W + 24 + i * 9 : -24 - i * 9),
-      z: 14 + ((i * 31 + 17) % (DEEP - 22)),
+      z: 14 + ((i * 31 + 17) % (FLOORDEPTH - 22)),
       h: 0,
       dir: -s,
       side: s,
@@ -302,7 +302,7 @@ function stepStreet() {
   if (lr && !busy && !m.tongue) m.dir = lr;
   const v = m.tongue ? 0 : busy ? 0.35 : lr && ud ? 1.15 : 1.5;
   m.x += lr * v;
-  m.z = clamp(m.z + ud * v * 0.72, 4, DEEP);
+  m.z = clamp(m.z + ud * v * 0.72, 4, FLOORDEPTH);
   if ((lr || ud) && !busy) m.walk = (m.walk || 0) + 1;
   else m.walk = 0;
   hop(m, free && !m.tongue, 4.1, 0.22);
@@ -355,7 +355,7 @@ function stepStreet() {
     }
   } else if (f.pow !== 'hgh') swinging(m, free);
   else m.sw = 0;
-  if (landing2(m)) {
+  if (swingLands(m)) {
     for (const d of b.foes) {
       const dx = (d.x - m.x) * m.dir;
       if (
@@ -434,9 +434,9 @@ function stepStreet() {
   if (G.state !== 'play') return;
   for (const k of ['foes', 'shots', 'drops', 'thrown']) b[k] = b[k].filter(o => !o.dead);
   const x0 = b.cam;
-  if (!b.locked && b.at < b.waves.length && m.x > STOP * b.at + 96) {
+  if (!b.locked && b.at < b.waves.length && m.x > FIGHTGAP * b.at + 96) {
     b.locked = true;
-    b.edge = STOP * b.at + 24;
+    b.edge = FIGHTGAP * b.at + 24;
     b.queue = b.waves[b.at].slice();
     b.n = 0;
   }
@@ -497,7 +497,7 @@ function stepFoe(d, i) {
   const b = bw,
     m = b.me,
     F = FOES[d.k],
-    s = quick() * (1 + G.heat * 0.05),
+    s = roundSpeed() * (1 + G.heat * 0.05),
     lo = b.cam + 16,
     hi = b.cam + W - 16;
   d.t++;
@@ -542,7 +542,7 @@ function stepFoe(d, i) {
     dz = m.z - d.z,
     go1 = (tx, tz, v) => {
       const ax = clamp(tx, lo, hi) - d.x,
-        az = clamp(tz, 6, DEEP) - d.z,
+        az = clamp(tz, 6, FLOORDEPTH) - d.z,
         n = Math.hypot(ax, az);
       d.moving = n > 2;
       if (n > 2) {
@@ -622,9 +622,9 @@ function stepFoe(d, i) {
     if (ad < 78) {
       const wall = d.dir > 0 ? hi - d.x < 8 : d.x - lo < 8;
       go1(wall ? d.x : d.x + d.dir * 40, d.z + (wall ? (dz > 0 ? -30 : 30) : 0), F.v * s);
-      if (wall && (d.z < 10 || d.z > DEEP - 6)) d.moving = 0;
+      if (wall && (d.z < 10 || d.z > FLOORDEPTH - 6)) d.moving = 0;
     } else {
-      if (d.t % 90 === 0) d.lane = R(12, DEEP - 6);
+      if (d.t % 90 === 0) d.lane = R(12, FLOORDEPTH - 6);
       go1(d.x, d.lane, F.v * 0.6);
     }
     return;
@@ -637,7 +637,7 @@ function stepFoe(d, i) {
     d.side = dx > 0 ? -1 : 1;
   }
   if (!d.turn) {
-    if (d.t % 100 === 0) d.lane = R(12, DEEP - 6);
+    if (d.t % 100 === 0) d.lane = R(12, FLOORDEPTH - 6);
     go1(m.x + d.side * (62 + slot * 22), d.lane, F.v * s * 0.8);
     return;
   }
@@ -923,7 +923,7 @@ function stepDuel() {
     m.x += (m.x < w.x ? -1 : 1) * 1.7;
   m.x = clamp(m.x, 20, 204);
   const reach = (w.x - m.x) * m.dir;
-  if (landing2(m) && !m.got.length && reach > -14 && reach < 62 && m.h < 74 && w.h < 40) {
+  if (swingLands(m) && !m.got.length && reach > -14 && reach < 62 && m.h < 74 && w.h < 40) {
     m.got.push(w);
     if (w.nap) return goodNight();
     bossHurt(m.air ? 11 : m.chain === 2 ? 11 : 6, m.air || m.chain === 2);
@@ -950,7 +950,7 @@ function stepDuel() {
       }
       continue;
     }
-    if (s.k === 'bauble' && landing2(m) && (s.x - m.x) * m.dir > -8 && (s.x - m.x) * m.dir < 58) {
+    if (s.k === 'bauble' && swingLands(m) && (s.x - m.x) * m.dir > -8 && (s.x - m.x) * m.dir < 58) {
       s.mine = 1;
       s.vx = m.dir * 5;
       add(200);
@@ -973,7 +973,7 @@ function stepDuel() {
   stepBits();
 }
 function stepBossDuel(b, w, m) {
-  const s = quick(),
+  const s = roundSpeed(),
     dx = m.x - w.x,
     ad = Math.abs(dx);
   w.t++;
@@ -1275,7 +1275,7 @@ function setFor(i) {
   if (SETS[i]) return SETS[i];
   const [c, x] = mk(WIDE, H),
     r = rnd(i * 57 + 11),
-    Y = BACKY,
+    Y = FLOORTOP,
     bulbs = y => {
       x.fillStyle = '#1c6a40';
       for (let k = 0; k < WIDE; k++)
@@ -1496,12 +1496,12 @@ function drawStreet() {
     const x = b.len - 46 - cam;
     if (x < W + 40) {
       cx.fillStyle = '#0b0a14';
-      cx.fillRect(x - 18, BACKY - 74, 44, 74);
+      cx.fillRect(x - 18, FLOORTOP - 74, 44, 74);
       cx.fillStyle = b.at >= b.waves.length ? '#1b7a34' : '#7c829c';
-      cx.fillRect(x - 16, BACKY - 72, 40, 72);
+      cx.fillRect(x - 16, FLOORTOP - 72, 40, 72);
       cx.fillStyle = b.at >= b.waves.length ? '#b6ee6a' : '#44447a';
-      cx.fillRect(x - 12, BACKY - 66, 32, 66);
-      T8('OUT', x + 4, BACKY - 84, '#54e868', 0.5);
+      cx.fillRect(x - 12, FLOORTOP - 66, 32, 66);
+      T8('OUT', x + 4, FLOORTOP - 84, '#54e868', 0.5);
     }
   }
   const all = [
@@ -1615,7 +1615,7 @@ function drawFoe(d) {
   const shake = d.wind > 0 && !calm ? ((d.t >> 1) % 2) * 2 : 0,
     armed = !F.far && !F.runs && !d.loot && d.k !== 'bill';
   fighter(
-    d.dizzy > 0 && D8.has(d.k) ? 'out_' + k : k,
+    d.dizzy > 0 && STUNNABLE.has(d.k) ? 'out_' + k : k,
     x + shake,
     y,
     d.dir,
@@ -1701,7 +1701,7 @@ function drawDuel() {
   cx.translate(sx, 0);
   drawSet(theme(), 40);
   cx.fillStyle = 'rgba(8,6,30,.42)';
-  cx.fillRect(0, 24, W, BACKY - 24);
+  cx.fillRect(0, 24, W, FLOORTOP - 24);
   for (let i = 0; i < 11; i++) {
     const k = ['pip', 'snow', 'cook', 'pip', 'goose', 'cook', 'snow', 'pip', 'nog', 'snow', 'pip'][i],
       j =
@@ -1710,9 +1710,9 @@ function drawDuel() {
           : Math.sin(G.t * 0.05 + i) > 0.6
             ? 1
             : 0;
-    put(k + '1', 12 + i * 20, BACKY + 7 - j, i > 5);
+    put(k + '1', 12 + i * 20, FLOORTOP + 7 - j, i > 5);
   }
-  bars2(BACKY + 2);
+  bars2(FLOORTOP + 2);
   if (theme() > 1) snow();
   shade(w.x, GROUND, 30);
   shade(m.x, GROUND, 20);

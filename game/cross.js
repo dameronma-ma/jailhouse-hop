@@ -4,12 +4,12 @@ const ROWH = 16,
   FARSIDE = 12,
   rowY = r => 268 - r * ROWH,
   rowKind = r => (r === HOME || r === ISLE || r === FARSIDE ? 'bank' : r < ISLE ? 'road' : 'river');
-const CARS = { plow: 46, truck: 54, sled: 40, goosecar: 30, cart: 26 },
-  HOPT = 9;
+const CARWIDTHS = { plow: 46, truck: 54, sled: 40, goosecar: 30, cart: 26 },
+  HOPTIME = 9;
 function layRoad() {
   const r = G.round,
     q = rnd(r * 977 + 3),
-    s = Math.min(1.9, pushy() * (0.82 + r * 0.1)),
+    s = Math.min(1.9, toughSpeed() * (0.82 + r * 0.1)),
     lanes = [],
     flip = r % 2 ? 1 : -1;
   for (let i = 1; i <= 11; i++) {
@@ -22,7 +22,8 @@ function layRoad() {
       L.v = dir * s * { cart: 0.75, truck: 0.55, goosecar: 1.05, plow: 0.45, sled: 1.2 }[k];
       const n = k === 'sled' || k === 'plow' ? 2 : 3,
         gap = 292 / n;
-      for (let j = 0; j < n; j++) L.things.push({ k, w: CARS[k], x: j * gap + q() * (gap - CARS[k] - 46) });
+      for (let j = 0; j < n; j++)
+        L.things.push({ k, w: CARWIDTHS[k], x: j * gap + q() * (gap - CARWIDTHS[k] - 46) });
     } else {
       const w = [70, 54, 84, 60, 74][(i + r) % 5] - Math.min(14, r * 2),
         n = 3;
@@ -63,7 +64,7 @@ function layRoad() {
   f.inv = 0;
   seatRoad();
 }
-const hopK = m => (m.hop > 0 ? 1 - m.hop / (HOPT + (m.span > 1 ? 5 : 0)) : 1);
+const hopK = m => (m.hop > 0 ? 1 - m.hop / (HOPTIME + (m.span > 1 ? 5 : 0)) : 1);
 function roadXY(m) {
   const k = hopK(m),
     y = rowY(m.from) + (rowY(m.row) - rowY(m.from)) * k;
@@ -73,7 +74,7 @@ function seatRoad() {
   [f.x, f.y] = roadXY(bw.me);
 }
 const laneOf = row => bw.lanes.find(l => l.row === row),
-  under2 = (row, x) => {
+  thingAt = (row, x) => {
     const L = laneOf(row);
     return L && L.things.find(t => !(t.gone > 0) && x > t.x - 4 && x < t.x + t.w + 4);
   };
@@ -91,7 +92,7 @@ function stepRoad() {
       if (L.v < 0 && t.x + t.w < -12) t.x += all;
       if (t.gone > 0) t.gone--;
       if (t.thin && t.on > 0 && !(t.gone > 0)) {
-        const riding = m.row === L.row && !m.hop && under2(L.row, m.x) === t;
+        const riding = m.row === L.row && !m.hop && thingAt(L.row, m.x) === t;
         t.on = riding ? t.on + 1 : Math.max(0, t.on - 1);
         if (t.on === 40) Snd.sfx('tick');
         if (t.on > 95) {
@@ -119,10 +120,10 @@ function stepRoad() {
     m.x += laneOf(m.row).v;
     if (m.x < 6 || m.x > W - 6) {
       if (sink('THE RIVER')) return;
-    } else if (!under2(m.row, m.x)) {
+    } else if (!thingAt(m.row, m.x)) {
       if (sink('THE COLD RIVER')) return;
     } else {
-      const t = under2(m.row, m.x);
+      const t = thingAt(m.row, m.x);
       if (t.thin && !t.on) t.on = 1;
     }
   }
@@ -208,14 +209,14 @@ function hopTo(k, n) {
   m.goal = clamp(m.x + dx, 10, W - 10);
   m.span = dx ? 1 : Math.abs(row - m.from);
   if (dx && n > 1) m.span = 2;
-  m.hop = HOPT + (m.span > 1 ? 5 : 0);
+  m.hop = HOPTIME + (m.span > 1 ? 5 : 0);
   m.wait = m.hop + 5;
   Snd.sfx(n > 1 ? 'jump' : 'hop');
 }
 function touchdown() {
   const b = bw,
     m = b.me;
-  if (rowKind(m.row) === 'river' && !under2(m.row, m.x)) {
+  if (rowKind(m.row) === 'river' && !thingAt(m.row, m.x)) {
     sink('THE COLD RIVER');
     return;
   }
@@ -306,7 +307,7 @@ SCENES.cross = {
   status() {
     const b = bw,
       m = b.me,
-      t = laneOf(m.row) && under2(m.row, m.x);
+      t = laneOf(m.row) && thingAt(m.row, m.x);
     if (t && t.thin && t.on > 0)
       return { s: 'THIN ICE! HOP OFF', c: '#a83018', left: clamp(1 - t.on / 95, 0.05, 1) };
     return b.won
