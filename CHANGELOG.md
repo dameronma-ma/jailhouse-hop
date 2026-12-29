@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The project now has a license: MIT, free to reuse with credit.
+
 ## 1.0.0 (2026-12-28)
 
 The first proper release. The game plays exactly as it did before. What changed is everything around it.

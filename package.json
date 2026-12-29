@@ -2,7 +2,7 @@
   "name": "jailhouse-hop",
   "version": "1.0.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "description": "A Christmas Eve arcade game. You are a frog. You are in jail. Hop.",
   "keywords": [
     "arcade",

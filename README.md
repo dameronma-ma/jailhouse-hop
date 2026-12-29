@@ -137,4 +137,4 @@ No real ducks were eaten in the making of this game.
 
 ## License
 
-Free to play and free to share the link. No open source license has been picked yet, so please ask before reusing the code or the drawings.
+[MIT](LICENSE). Play it, share it, take it apart, build your own jail. Reuse the code and the drawings however you like, as long as the credit in the license comes along.
