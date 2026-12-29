@@ -1,9 +1,8 @@
 // The Naughty list is a pillow riot. A round is a street to clear, a one-on-one with whoever runs it, and a
 // road to hop across (cross.js).
-// It is all happening up close, so everyone is drawn two or three times as big. Nobody gets hurt: it is
-// pillows and feathers.
-// A scene is a whole different way to play. Each one has start, spot (a new life), step, draw, status and
-// verb (the word on the Lick button).
+// Everyone is drawn two or three times as big as in the jail. Nobody gets hurt.
+// A scene is a game with its own rules and its own drawing. Each one has start, spot (a new life), step,
+// draw, status and verb (the word on the Lick button).
 const SCENES = {};
 // The scene being played. bw.me is Croak: x along the
 // street, z how far forward on the floor, h how high off it.
@@ -219,7 +218,7 @@ function streetHurt(why, dir) {
   return true;
 }
 // n: how much it takes off him. big: it sends him flying. Somebody with one hit left is dizzy, and so is
-// anybody hit from above. Dizzy ones can be licked up and thrown.
+// anybody hit from above. He can lick up a dizzy one and throw him.
 function whack(d, n, dir, big, air) {
   const [x, y] = spotOn(d),
     top = y - bigness(d.k);
@@ -654,7 +653,7 @@ function stepFoe(d, i) {
   }
   d.dir = dx > 0 ? 1 : -1;
   const slot = b.foes.filter(o => o.side === d.side && b.foes.indexOf(o) < i).length;
-  // They take turns. Only so many are ever coming at him at once, and the rest wait at a distance.
+  // They take turns. Only a few come at him at once, and the rest wait at a distance.
   if (!d.turn && d.cool <= 0 && b.foes.filter(o => o.turn && !(o.dizzy > 0)).length < (G.round > 3 ? 2 : 1)) {
     d.turn = 1;
     d.late = 0;

@@ -3,7 +3,7 @@
 // Two colors mean the same thing the whole way: green corners are his aim, and red corners show exactly
 // where something is about to hit, so he can leave.
 // Things far away are never drawn tiny. A flock flies in, stops at a comfortable size, and stays there until
-// it is dealt with or gets bored.
+// he hits it or it flies off.
 const HZ = 138,
   REACH = 92,
   LOCK = 32; // HZ: the horizon. REACH: how far ahead of him the sight is. LOCK: how close it has to get.
@@ -1113,7 +1113,7 @@ const PAINT = {
     shape(x, 'M-5.4 -5 q-3 8 5.4 14 q8.4 -6 5.4 -14z', ballOf(x, 0, 0, 10, '#fffbd0', '#ffd83c', '#e08c14'));
     blob(x, -2, -1, 1.4, 2.6, 'rgba(255,255,255,.9)', null);
   },
-  // the sleigh from behind, with Croak in it: the same frog, hat and stripes as everywhere else
+  // the sleigh from behind, with Croak in it: the same frog, hat and stripes as in the rest of the game
   ship(x) {
     for (const d of [-1, 1]) {
       x.strokeStyle = INK;

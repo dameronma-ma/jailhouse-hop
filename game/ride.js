@@ -41,7 +41,7 @@ const COURSE = [
   ['step', 0, -40],
   ['flat', 250, 0, ['top', 30, 54, 170], ['m', 50, 68, 4], ['l', 170, 76, 'H'], ['d', 120, 0]],
   ['flat', 60, 0, ['f', 30, 0]],
-  // ice walls, and a bridge that will not wait
+  // ice walls, and a bridge that breaks behind him
   ['hill', 200, 90, ['d', 70, 0], ['d', 140, 0]],
   ['flat', 90, 0, ['w', 60, 0]],
   ['flat', 300, 0, ['p', 20, 0], ['d', 90, 0]],
@@ -459,7 +459,7 @@ const hookNear = () => {
     h => h !== ride.lastHook && h.x > b.x - 14 && h.x - b.x < 86 && y - h.y > 6 && y - h.y < 112,
   );
 };
-// The dots in front of a cannon come from the same sums as the shot, so they never lie.
+// The dots in front of a cannon use the same sums as the shot, so he lands where they say.
 function flight(c, n = 110) {
   const p = [];
   let x = c.x,
@@ -748,14 +748,14 @@ function stepRoll() {
   if (swap('snow') && melt()) return;
   const pit = r.holes.find(o => b.x >= o.a - 14 && b.x <= o.b + 14);
   if ((pit && b.y > pit.y + 110) || b.y > r.last + 700) {
-    // the second one is only a safety net: nobody falls forever
+    // the second test is for a fall that misses every pit
     ouch('A LONG WAY DOWN', 'OUCH! THAT WAS');
     return;
   }
   chase();
 }
-// The snowball has one stretch of hill to itself. It never
-// gives up, but it never starts from too far back either.
+// The snowball chases him down one stretch of the hill. It keeps rolling until the end of the stretch, and it
+// is never more than 205 behind him.
 function chase() {
   const r = ride,
     b = r.b;
@@ -858,7 +858,7 @@ function stepSleigh() {
     ly = (key.down ? 1 : 0) - (key.up ? 1 : 0),
     slow = lx && ly ? 0.76 : 1;
   r.x += r.v;
-  // It goes where the arrows point and stops when he lets go. Nothing ever pulls it down.
+  // It goes where the arrows point and stops when he lets go. Nothing pulls it down.
   s.vx += (lx * 1.9 * slow - s.vx) * 0.22;
   s.vy += (ly * 2 * slow - s.vy) * 0.22;
   s.x = clamp(s.x + s.vx, 20, 140);

@@ -1,19 +1,19 @@
 # How it works
 
-A short tour for anyone who opens the hood.
+How the code is laid out, how to change it, and how it gets checked and put online.
 
-## The shape of it
+## Steps and drawing
 
-The screen is 224 by 288 dots, tall like the old arcade cabinets, and the game moves in steps, 60 a second. Every step does two things that are kept strictly apart:
+The screen is 224 by 288 dots, tall like the old arcade cabinets, and the game moves in steps, 60 a second. Moving and drawing are separate:
 
-- `step()` moves the world. It never draws.
-- `draw()` paints the world. It never changes it.
+- `step()` moves everything and draws nothing.
+- `draw()` paints the screen and changes nothing in the game.
 
-That split is why the checks can play for hours in a few seconds: they load the same files, call `step()` as fast as the computer can, and skip the drawing.
+Most of the checks only call `step()`, as fast as the computer can, so a robot finishes a long game in seconds.
 
 ## Names you will meet
 
-The names that turn up on every page of the code are short. These are the ones to know.
+These short names are used all over the code.
 
 | Name            | What it is                                                                                      |
 | --------------- | ----------------------------------------------------------------------------------------------- |
@@ -30,7 +30,7 @@ The names that turn up on every page of the code are short. These are the ones t
 
 ## The files
 
-They are loaded in this order by [`game/index.html`](../game/index.html), and share one scope.
+[`game/index.html`](../game/index.html) loads them in this order, and they share one scope.
 
 | File         | What is in it                                                                  |
 | ------------ | ------------------------------------------------------------------------------ |
@@ -52,11 +52,17 @@ They are loaded in this order by [`game/index.html`](../game/index.html), and sh
 
 ## Changing things
 
-**A drawing** is text in `sprites.js`. Each letter is a color from the list at the top of the file, and a dot is see-through. Everyone is drawn facing right, and the game flips them.
+### A drawing
 
-**A carol** is text in `audio.js`: the note, then how long it lasts, so `G4:3` is a G for three eighth notes and `-:2` is a rest.
+The drawings are text in `sprites.js`. Each letter is a color from the list at the top of the file, and a dot is see-through. Draw everyone facing right. The game flips them.
 
-**A level** is an entry in `STAGES` in `stages.js`. The jail is six floors, numbered from 0 at the bottom, and across goes from 8 to 216.
+### A carol
+
+The carols are text in `audio.js`. Each note is followed by its length in eighth notes, so `G4:3` is a G that lasts three of them, and `-:2` is a rest that lasts two.
+
+### A level
+
+The levels are the entries of `STAGES` in `stages.js`. The jail has six floors, numbered from 0 at the bottom, and positions across run from 8 to 216.
 
 | Part                      | What it says                                                         |
 | ------------------------- | -------------------------------------------------------------------- |
@@ -72,23 +78,32 @@ They are loaded in this order by [`game/index.html`](../game/index.html), and sh
 | `sec`, `tip`, `grow`      | The words on the card before it. A line of `tip` fits 25 letters     |
 | `bad`                     | What changes when the jobs are swapped. `flip` names the swap        |
 
-**The hill** is a list of pieces of ground from left to right, in `ride.js`. The letters are explained above it. The other landscapes are made of the pieces in `course.js`.
+### The hill and the ball games
 
-**A game in the Rec Room** needs three things in `arcade.js`: an entry in `GAMES`, its name in `REC`, and a picture in `castOf()`. In `GAMES`, `cast` is the two characters on its shelf, and `make` returns a level for each round. A game that works in its own way has a `scene` instead of `make`, with its own `step` and `draw`. `cross.js` is the shortest example. The shelf holds ten, so a new game takes the place of an old one. Put its name in the lists in `test/run.js` too, so the robots play it.
+The Big Hill is a list of pieces of ground, from left to right, in `ride.js`. The comment above the list explains the letters. The other landscapes use the pieces in `course.js`.
 
-After any of these, `npm run test:all` has robots play it.
+### A game in the Rec Room
+
+The Rec Room holds ten games, so a new one takes the place of an old one.
+
+1. In `arcade.js`, add an entry to `GAMES`. `cast` is the two characters on its shelf, and `make` returns a level for each round. A game with its own rules has a `scene` instead of `make`, with its own `step` and `draw`. `cross.js` is the shortest example.
+2. Put its name in `REC`.
+3. Draw its picture in `castOf()`.
+4. Put its name in the lists in `test/run.js`, so the robots play it.
+
+After any change, run `npm run test:all`.
 
 ## Saves
 
-Scores, stars and half-finished runs are kept in the browser's `localStorage`, under names that start with `croak-`. Nothing is ever sent anywhere. Those names, and the address of the website, must not change, or people lose their saves.
+The browser keeps scores, stars and half-finished runs in `localStorage`, under names that start with `croak-`. None of it leaves the device. If those names or the address of the website change, people lose their saves.
 
 ## Playing with no internet
 
-`npm run build` copies `game/` to `dist/` and writes `sw.js`, a service worker that keeps every file on the device. Its version is a fingerprint of the files, so any change makes a new version. A device shows the copy it has right away and fetches the new one behind the scenes, so **an update shows up the second time the game is opened**.
+`npm run build` copies `game/` to `dist/` and writes `sw.js`, a service worker that keeps every file on the device. Its version number is worked out from the contents of the files, so any change makes a new version. A device opens the copy it already has and fetches the new one in the background. An update therefore shows up the second time someone opens the game.
 
 ## The checks
 
-Everything in [`test/`](../test) runs the real game files in Node with a pretend browser around them. There is nothing to install.
+The files in [`test/`](../test) run the real game in Node, with a pretend browser around it.
 
 | Check        | What it is for                                                                                         |
 | ------------ | ------------------------------------------------------------------------------------------------------ |
@@ -106,8 +121,8 @@ Everything in [`test/`](../test) runs the real game files in Node with a pretend
 | `thumbs.js`  | Climbs every ladder with the unsteady thumbs of an adult and of a child                                |
 | `fixed.js`   | Bugs found by playing, so they stay fixed                                                              |
 
-The robots press the same buttons a person has, and see everything a little late. The dice are the same on every run, so a red check can be repeated. `SEED=7 npm test` rolls different ones.
+The robots press the same buttons a person has, and see everything a little late. The random numbers are the same on every run, so a failed check can be repeated. `SEED=7 npm test` uses different ones.
 
 ## Putting it online
 
-Pushing to `main` runs every check on GitHub. If they pass, the finished site goes to GitHub Pages. If one fails, the website stays as it was.
+A push to `main` runs every check on GitHub. If they all pass, GitHub Pages gets the new site. If one fails, the website stays as it was.

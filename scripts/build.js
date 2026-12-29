@@ -23,7 +23,7 @@ const register =
   "<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>";
 fs.writeFileSync(path.join(dist, 'index.html'), swap(page, '</body>', `${register}\n</body>`));
 
-// The picture for link previews is only ever read by other websites, so nobody has to keep a copy of it.
+// Only other websites use the picture for link previews, so a device does not need a copy of it.
 const files = fs.readdirSync(dist).filter(name => name !== 'social.png');
 const hash = createHash('sha256');
 for (const name of files) hash.update(name).update(fs.readFileSync(path.join(dist, name)));

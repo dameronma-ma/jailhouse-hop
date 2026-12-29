@@ -1,5 +1,5 @@
-// The same levels with the jobs swapped: now Croak is the trouble. Six of the Rec Room games are these, and
-// so is every night after the first.
+// The same levels with the jobs swapped, so that Croak is the one causing trouble. Six of the Rec Room games
+// are these, and so is every night after the first.
 // Nothing extra is ever thrown at him here. stages.js names the swap for each level, and the rest of the game
 // asks swap('hunt') and so on.
 // Everything a swap does is below, in level order.

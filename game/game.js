@@ -11,9 +11,9 @@ const press = k => {
   release = k => {
     key[k] = 0;
   };
-// Which arrow a thumb means, from how far it is from the middle of the pad. Only ever one: it keeps going
-// that way until the thumb is clearly on another arrow, so a wobbly thumb never turns him. Flying is the one
-// time a corner counts as two.
+// Which arrow a thumb means, from how far it is from the middle of the pad. It is only ever one arrow, and it
+// stays that one until the thumb is clearly on another, so a wobbly thumb does not turn him. Flying is the
+// one time a corner counts as two.
 const flying = () => G.state === 'play' && (st.ride === 'sleigh' || st.scene === 'sky');
 function wayTo(dx, dy, size, was = []) {
   const x = Math.abs(dx),
@@ -76,7 +76,7 @@ let f = null,
   st = STAGES[0],
   paused = false,
   keysUsed = !matchMedia('(hover:none)').matches;
-// The bulb string around the screen. Just for looks, until somebody pulls a plug.
+// The bulb string around the screen. It is only for looks until somebody pulls a plug.
 const STRING = [
   ...Array.from({ length: 7 }, (_, i) => [4, 262 - i * 35]),
   ...Array.from({ length: 10 }, (_, i) => [Math.round(14 + i * 21.8), 29 + (i % 2 ? 3 : 0)]),
@@ -264,7 +264,7 @@ function startStage(again) {
     const fl = 1 + (i % 4);
     addDuck(k, fl);
   });
-  // Hand out the keys: to ducks with pots on, to the guards, or to ordinary ducks. The warden keeps his own.
+  // Give the keys to ducks with pots on, to the guards, or to ordinary ducks. The warden keeps his own.
   const carry = (d, i) => {
     placeDuck(d, st.keyFloors[i]);
     d.key = true;
@@ -402,7 +402,8 @@ const above = o => {
 };
 const touching = (o, w, h, m = 0) =>
   Math.abs(o.x - f.x) <= half() + w + m && f.y - tall() <= o.y && f.y >= o.y - h && !above(o);
-// Every kind of safe is the same kind of safe: nothing alive, and nothing they throw, can hurt him.
+// Whatever keeps him safe, it always means the same. Nothing alive can hurt him, and neither can anything
+// they throw.
 const safe = () => f.inv > 0 || !!f.zip || G.dark > 0 || ['hgh', 'mistle', 'reta'].includes(f.pow);
 function roof(x, y) {
   let top = -999;
@@ -1836,7 +1837,7 @@ function respawn() {
   for (const d of ducks) if (d.k === 'goose') d.cool = Math.max(d.cool, 240);
 }
 // What the bottom line of the screen says about what is happening right now, and how long is left of it. If
-// two things are going on, it takes turns.
+// two things are going on, it shows them in turn.
 function status() {
   if (st.scene) return SCENES[st.scene].status();
   if (st.ride) return rideStatus();

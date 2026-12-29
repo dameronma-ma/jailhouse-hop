@@ -1,6 +1,6 @@
 // Rounds, bests and saved runs. The Naughty list and every game in the rec room keep going, round after
 // round, until the lives run out.
-// Everything here is kept on this device only.
+// All of it stays on this device.
 // How hard: one rule, how fast everybody is.
 const TOUGH = [
   ['EASY', 0.82, 'EVERYTHING IS SLOWER'],
@@ -459,8 +459,8 @@ function openShelf(i) {
     openSetup(REC[i]);
   }
 }
-// The card before a level has the same choice on it, on the Nice list and the climb. In a run of rounds it is
-// settled at the start, or the bests would mean nothing.
+// On the Nice list and the climb, the card before a level has the same choice on it. In a run of rounds he
+// picks once, at the start, so that the bests can be compared.
 const cardRows = () => (G.game ? [] : ['tough', ...(st.ride === 'roll' && !st.flip ? ['hill'] : [])]);
 function stepCard() {
   const rows = cardRows();
@@ -489,7 +489,7 @@ function cardChange(row, d) {
 // One picture for each landscape, opened from the page before Ball Run and from the card of the Big Hill. A
 // run can also go through them in order. Either can be a surprise.
 const another = l => (l + 1 + Math.floor(Math.random() * 4)) % 5; // any landscape but this one
-// Never the same one twice in a row, and the same again when a run is picked up later.
+// Never the same one twice in a row. A run that is picked up later gets the same ones again.
 const surprise = r => {
   const q = rnd(G.seed || 1);
   let l = Math.floor(q() * 5);

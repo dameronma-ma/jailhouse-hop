@@ -7,8 +7,8 @@
 //   Toy Factory  the arrows show which way a belt pulls. A stamper turns red before it drops, and he waits
 //                for green.
 //   Giant Tree   swing from hook to hook, and ride leaves that go up and down
-// A round is put together out of the pieces below, a different mix every round. Every piece starts and ends
-// on solid ground with room to get going, and a robot plays each one.
+// Every round is a different mix of the pieces below. Every piece starts and ends on solid ground with room
+// to get going, and a robot plays each one.
 // The things are the same as in ride.js, plus:
 //   jelly  this piece of ground bounces him
 //   belt   this piece of ground moves (how hard it pulls)

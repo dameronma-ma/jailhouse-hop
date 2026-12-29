@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for looking. This is a small game made for fun, so keep it small and keep it fun.
+This is a small game made for fun. Small changes are the easiest to say yes to.
 
 ## Reporting a bug
 
@@ -19,7 +19,7 @@ Thank you for looking. This is a small game made for fun, so keep it small and k
 ## House rules
 
 - **One rule per thing.** An item always does the same thing, and the screen says why something happened.
-- **Harder means faster or smarter, never more clutter.**
-- **Every file shares one scope,** like the old days, so a name can only be used once. A check looks for doubles.
+- **A harder level is faster or smarter.** It does not get more obstacles.
+- **Every file shares one scope.** A name can only be used once, and a check looks for doubles.
 - **No libraries.** The game has none, and neither do the checks.
-- **It is a family game.** Pillows, not punches.
+- **It is a family game.** They fight with pillows, and nobody gets hurt.

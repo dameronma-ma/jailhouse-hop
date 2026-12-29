@@ -80,8 +80,8 @@ const Snd = (() => {
           m = p.match(/^([A-G]#?)(\d)$/);
         return { f: m ? hz(N[m[1]], +m[2]) : 0, l: +l };
       });
-  // iPads and iPhones in Silent Mode mute game sound unless the page asks to be treated like a music or video
-  // player. Older ones only listen if something is playing, so they get a silent loop.
+  // In Silent Mode, iPads and iPhones mute game sound unless the page says it is a music or video player.
+  // Older ones only listen if something is playing, so they get a silent loop.
   const nav = window.navigator || {};
   let loop = null;
   function speaker() {

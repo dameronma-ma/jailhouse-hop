@@ -218,7 +218,7 @@ function hud() {
       0.5,
     );
 }
-// How far along a ride is: the flags are the checkpoints.
+// How far along a ride he is. The marks are the flags.
 function trail() {
   if (swap('coal')) {
     T8('COAL ' + ride.fed + '/' + st.hits[1], 68, 14, '#fcd840');
@@ -555,7 +555,7 @@ function drawNog(cam) {
     }
   }
 }
-// The naughty list is the same jail on a worse night.
+// A red tint over the jail while the jobs are swapped.
 function redden() {
   if (!hard()) return;
   cx.fillStyle = 'rgba(150,0,24,.3)';
@@ -1318,7 +1318,7 @@ function drawInitials() {
   T8('JUMP FOR THE NEXT ONE', 112, 226, '#c6cbdc', 0.5);
 }
 
-// The flying game is drawn smooth, so while it is on, or on the page before it, the screen has FINE times as
+// The flying game is drawn smooth. While it is on, and on the page before it, the screen has FINE times as
 // many dots each way.
 let fine = 1;
 const smooth = () =>
@@ -1594,7 +1594,7 @@ screen.addEventListener('pointerdown', e => {
   }
   if (G.state !== 'play') tap('jump');
 });
-// touch-action alone is not enough: a busy iPad can zoom on a double tap before the page has answered, and
+// touch-action alone is not enough. A busy iPad can zoom on a double tap before the page has answered, and
 // then nothing zooms it back.
 document.addEventListener(
   'touchstart',
@@ -1667,8 +1667,8 @@ function fit() {
   const snap = Math.floor(s * dpr) / dpr;
   if (snap / s > (phone || land ? 0.96 : 0.86)) s = snap;
   s = Math.max(0.9, s);
-  // The marquee grows with the screen, so at one window size
-  // only ever shrink, or the two can chase each other forever.
+  // The marquee grows with the screen, which leaves less room for the screen. So while the window stays the
+  // same size, the screen may only shrink, or the two would keep changing each other.
   const now = wide + 'x' + tall;
   if (now === fitFor) s = Math.min(s, fitAt);
   fitFor = now;

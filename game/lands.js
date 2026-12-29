@@ -1,6 +1,5 @@
-// The five landscapes of the ball run. Each has its own look, and its own feel under the ball.
-// A look is three pictures that slide at different speeds
-// (sky, far, near) and a way to paint one column of ground.
+// The five landscapes of the ball run. Each looks different and rolls differently (see course.js). The look
+// is three pictures that slide at different speeds (sky, far, near) and a way to paint one column of ground.
 const LANDSONG = ['jingle', 'rest', 'wish', 'deck', 'bells'],
   TILE = 448;
 const landPics = [];
@@ -585,8 +584,8 @@ function spotOf(l) {
   }
   return spotArt[l];
 }
-// All of them is five strips. Random keeps changing its mind. plain leaves the question mark out where there
-// is no room for it.
+// The picture for a choice. The one for all five is five strips, and the one for Random keeps changing. plain
+// leaves out the question mark where there is no room for it.
 function spotPic(l, x, y, w, h, plain) {
   const sx = (SPOTW - w) >> 1,
     sy = SPOTH - h;

@@ -1644,7 +1644,7 @@ check('bells are a rare treat in the climb: never two on the screen, and about o
   );
 });
 
-// Random mashing: whatever the player does, the stage must stay winnable.
+// Random mashing. The stage must stay winnable whatever the player does.
 const ks = ['left', 'right', 'up', 'down', 'jump', 'tongue'],
   bad = {},
   seen = {};

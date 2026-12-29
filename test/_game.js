@@ -6,7 +6,7 @@ const vm = require('vm');
 const GAME = path.join(__dirname, '../game');
 const read = name => fs.readFileSync(path.join(GAME, name), 'utf8');
 
-// index.html is the one list of what the game is made of, and in which order.
+// The files of the game and their order come from index.html, so there is only one list.
 const FILES = [...read('index.html').matchAll(/<script src="([\w.]+)"><\/script>/g)].map(m => m[1]);
 
 // Hints the game shows once. Marked as seen, so they do not pop up in the middle of a check.
@@ -16,7 +16,8 @@ const SEEN = Object.fromEntries(
     .map(k => [k, 1]),
 );
 
-// The same dice every run, so a red check can be repeated. SEED=7 npm test rolls different ones.
+// The random numbers are the same every run, so a failed check can be repeated. SEED=7 npm test uses
+// different ones.
 const SEED = Number(process.env.SEED || 1);
 function dice(seed) {
   let a = seed * 0x9e3779b9;
@@ -27,7 +28,7 @@ function dice(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-// The same kind of dice for a check that presses the buttons itself.
+// Random numbers for a check that presses the buttons itself.
 const random = dice(SEED + 1000);
 const seededMath = () => Object.assign(Object.create(Math), { random: dice(SEED) });
 

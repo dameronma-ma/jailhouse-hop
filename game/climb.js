@@ -1,7 +1,6 @@
-// The endless climb. Floors are made up as you go, and the eggnog never stops rising.
-// Only nine floors exist at once. When the view has moved up a whole floor, everything slides down 40 and a
-// new floor goes on top,
-// so every other rule can keep counting floors from the bottom of the screen.
+// The endless climb. The game makes up the floors as you go, and the eggnog keeps rising. Only nine floors
+// exist at once. When the view has moved up a whole floor, everything slides down 40 and a new floor goes on
+// top, so every other rule can keep counting floors from the bottom of the screen.
 const ZONES = [
     ['CELL BLOCK', 'deck'],
     ['MESS HALL', 'wish'],

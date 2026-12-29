@@ -362,8 +362,8 @@ var Riders = (() => {
     else if (!s.guard && s.h < 30 && tapEvery(9)) o.tongue = 1;
     Riders.set(o);
   };
-  // The road: it looks a few seconds ahead for a way through, then hops a bit late, like people do. If it
-  // finds no way, neither would a person.
+  // The road. It looks a few seconds ahead for a way through, then hops a bit late, like people do. If it
+  // finds no way, a person would not find one either.
   const STEP = 15,
     posAt = (q, v, t) => {
       let x = q.x + v * t;

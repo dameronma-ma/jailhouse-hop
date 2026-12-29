@@ -1,7 +1,7 @@
 // node test/sounds.js   Plays every sound and every carol on a pretend synthesizer and looks at the notes.
 const { load, read, FILES } = require('./_game');
 
-// Writes down every note instead of playing it, and refuses a number that is not one.
+// Writes down every note instead of playing it, and stops at one that is not a number.
 const notes = [];
 let ac = null;
 const sound = v => {
