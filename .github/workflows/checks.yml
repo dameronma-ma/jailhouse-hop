@@ -20,6 +20,7 @@ jobs:
           node-version: 22
       - run: npm run format:check
       - run: npm run test:all
+      - run: .claude/skills/verify-game/bin/verify
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

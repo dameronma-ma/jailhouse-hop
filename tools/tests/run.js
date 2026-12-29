@@ -16,6 +16,7 @@ const QUICK = [
   ['screens.js'],
   ['sounds.js'],
   ['folders.js'],
+  ['guides.js'],
   ['bumps.js'],
   ['ledges.js'],
   ['thumbs.js', 'adult'],

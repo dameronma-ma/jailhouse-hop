@@ -1,0 +1,334 @@
+#!/usr/bin/env node
+const { spawn, spawnSync } = require('child_process');
+const fs = require('fs');
+const net = require('net');
+const os = require('os');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '../../../..');
+const SIZES = { upright: [820, 1180], sideways: [1180, 820] };
+const AT_ONCE = 4;
+const KEYS = {
+  ArrowLeft: 37,
+  ArrowUp: 38,
+  ArrowRight: 39,
+  ArrowDown: 40,
+  Space: 32,
+  KeyX: 88,
+};
+const CHROMES = [
+  process.env.CHROME,
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+  ...(process.env.PATH || '')
+    .split(path.delimiter)
+    .flatMap(folder =>
+      ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'].map(name =>
+        path.join(folder, name),
+      ),
+    ),
+];
+
+const sleep = ms => new Promise(done => setTimeout(done, ms));
+const slug = title => title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const chrome = CHROMES.find(file => file && fs.existsSync(file));
+
+function doctor() {
+  const page = fs.readFileSync(path.join(ROOT, 'src/index.html'), 'utf8');
+  const scripts = [...page.matchAll(/<script src="([^"]+)"/g)].map(found => found[1]);
+  const missing = scripts.filter(name => !fs.existsSync(path.join(ROOT, 'src', name)));
+  const facts = [
+    [
+      Number(process.versions.node.split('.')[0]) >= 20,
+      `Node ${process.versions.node}, and it needs 20 or newer`,
+    ],
+    [chrome, chrome ? `Chrome is ${chrome}` : 'Chrome was not found. Set CHROME to where it is'],
+    [
+      !missing.length,
+      missing.length ? `src/ is missing ${missing.join(', ')}` : `All ${scripts.length} scripts are in src/`,
+    ],
+  ];
+  for (const [ok, fact] of facts) console.log(`${ok ? 'ok  ' : 'FAIL'}  ${fact}`);
+  return facts.every(([ok]) => ok);
+}
+
+const freePort = () =>
+  new Promise(done => {
+    const server = net.createServer().listen(0, '127.0.0.1', () => {
+      const { port } = server.address();
+      server.close(() => done(port));
+    });
+  });
+
+async function serve() {
+  const port = await freePort();
+  const server = spawn(process.execPath, [path.join(ROOT, 'tools/serve.js'), 'dist'], {
+    env: { ...process.env, PORT: port },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  await new Promise(done => server.stdout.once('data', done));
+  return { url: `http://localhost:${port}/`, stop: () => stop(server) };
+}
+
+const stop = child =>
+  new Promise(done => {
+    if (child.exitCode !== null || child.signalCode) return done();
+    child.once('exit', done);
+    child.kill();
+  });
+
+function openChrome(profile) {
+  const child = spawn(
+    chrome,
+    [
+      '--headless=new',
+      '--remote-debugging-pipe',
+      `--user-data-dir=${profile}`,
+      '--no-first-run',
+      '--mute-audio',
+      ...(process.env.CI ? ['--no-sandbox'] : []),
+      'about:blank',
+    ],
+    { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] },
+  );
+  const waiting = new Map();
+  const errors = new Map();
+  let count = 0;
+  let text = '';
+  child.stdio[4].setEncoding('utf8').on('data', more => {
+    const parts = (text + more).split('\0');
+    text = parts.pop();
+    for (const { id, result, error, method, params, sessionId } of parts.map(part => JSON.parse(part))) {
+      if (method === 'Runtime.exceptionThrown')
+        errors.get(sessionId)?.push(params.exceptionDetails.exception?.description || 'an error');
+      if (!waiting.has(id)) continue;
+      const [done, fail] = waiting.get(id);
+      waiting.delete(id);
+      error ? fail(Error(error.message)) : done(result);
+    }
+  });
+  child.on('exit', () => {
+    for (const [, fail] of waiting.values()) fail(Error('Chrome closed'));
+  });
+  const send = (method, params = {}, sessionId) =>
+    new Promise((done, fail) => {
+      waiting.set(++count, [done, fail]);
+      child.stdio[3].write(JSON.stringify({ id: count, method, params, sessionId }) + '\0');
+    });
+  return { send, errors, stop: () => stop(child) };
+}
+
+async function openPage(browser, url) {
+  const { browserContextId } = await browser.send('Target.createBrowserContext');
+  const { targetId } = await browser.send('Target.createTarget', { url: 'about:blank', browserContextId });
+  const { sessionId } = await browser.send('Target.attachToTarget', { targetId, flatten: true });
+  const errors = [];
+  browser.errors.set(sessionId, errors);
+  const send = (method, params) => browser.send(method, params, sessionId);
+  const ask = async question => {
+    const { result, exceptionDetails } = await send('Runtime.evaluate', {
+      expression: question,
+      returnByValue: true,
+      awaitPromise: true,
+    });
+    if (exceptionDetails) throw Error(exceptionDetails.exception?.description || question);
+    return result.value;
+  };
+  const until = async (question, what, seconds = 15) => {
+    for (const end = Date.now() + seconds * 1000; Date.now() < end; await sleep(50))
+      if (await ask(question).catch(() => false)) return;
+    throw Error(`waited ${seconds} seconds for ${what}`);
+  };
+  const turn = size => {
+    const [width, height] = SIZES[size];
+    return send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+  };
+  const down = code =>
+    send('Input.dispatchKeyEvent', {
+      type: 'rawKeyDown',
+      code,
+      key: code,
+      windowsVirtualKeyCode: KEYS[code],
+    });
+  const up = code =>
+    send('Input.dispatchKeyEvent', { type: 'keyUp', code, key: code, windowsVirtualKeyCode: KEYS[code] });
+  const press = async (code, ms = 60) => {
+    await down(code);
+    await sleep(ms);
+    await up(code);
+    await sleep(60);
+  };
+  const photo = async file => {
+    const { data } = await send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(file, Buffer.from(data, 'base64'));
+  };
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true });
+  await turn('upright');
+  await send('Page.navigate', { url });
+  await until(`typeof G === 'object' && G.state === 'attract' && G.t > 5`, 'the title screen');
+  const close = () => browser.send('Target.disposeBrowserContext', { browserContextId });
+  return { ask, until, turn, down, up, press, photo, send, errors, close };
+}
+
+const journeysIn = page =>
+  page.ask(`[
+    ...STAGES.map((level, i) => ({ title: level.name, door: 0, right: i })),
+    ...DOORS.map((door, i) => ({ title: door.name, door: i })).filter(j => j.door && j.door < 3),
+    ...REC.map((id, i) => ({ title: GAMES[id].name, door: 3, down: i >> 1, right: i % 2, id })),
+  ]`);
+
+async function walkTo(page, { title, door, right = 0, down = 0, id }, folder) {
+  const at = () => page.ask('G.state');
+  for (let i = 0; i < 10 && (await at()) === 'attract'; i++) await page.press('Space');
+  await page.until(`G.state === 'select' && G.t > 15`, 'the menu');
+  for (let i = 0; i < door; i++) await page.press('ArrowDown');
+  await page.until(`G.pick === ${door}`, `door ${door + 1} of the menu`);
+  await page.press('Space');
+  if (door === 0 || door === 3) {
+    await page.until(`['map', 'rec'].includes(G.state) && G.t > 15`, 'the page after the menu');
+    for (let i = 0; i < down; i++) await page.press('ArrowDown');
+    for (let i = 0; i < right; i++) await page.press('ArrowRight');
+    await page.press('Space');
+  }
+  if (door % 2) {
+    await page.until(`G.state === 'setup' && G.t > 15`, 'the page with How hard on it');
+    await page.photo(path.join(folder, '1-setup.png'));
+    await page.press('Space');
+  }
+  await page.until(`G.state === 'play' || (G.state === 'card' && G.t > 45)`, `${title} to open`);
+  const found = await page.ask(
+    'G.game ? GAMES[G.game].name : G.climb ? DOORS[2].name : STAGES[G.stage].name',
+  );
+  const wanted = door === 1 ? await page.ask('GAMES[DOORS[1].game].name') : title;
+  if (found !== wanted) throw Error(`wanted ${wanted}, and got ${found}`);
+  if (id && (await page.ask('G.game')) !== id) throw Error(`wanted ${id}, and got something else`);
+}
+
+const PLACE = `JSON.stringify([f, bw && bw.me, ride && ride.b, ride && ride.s].map(o => o && [o.x, o.y, o.row, o.r]))`;
+async function play(page, folder) {
+  if ((await page.ask('G.state')) === 'card') {
+    await page.photo(path.join(folder, '2-card.png'));
+    await page.press('Space');
+  }
+  await page.until(`G.state === 'play'`, 'the game to start');
+  await page.until('!(G.ready > 0)', 'GO');
+  const places = new Set([await page.ask(PLACE)]);
+  const tick = await page.ask('G.t');
+  for (const code of ['ArrowRight', 'ArrowUp', 'ArrowRight', 'ArrowLeft']) {
+    await page.down(code);
+    await page.press('Space', 120);
+    await sleep(350);
+    places.add(await page.ask(PLACE));
+    await page.press('KeyX', 120);
+    await page.up(code);
+    if (await page.ask('!!G.lesson')) await page.press('Space');
+  }
+  await page.photo(path.join(folder, '3-upright.png'));
+  if (places.size < 3) throw Error('the keys moved nothing');
+  if ((await page.ask('G.t')) === tick) throw Error('the clock stopped');
+  await page.turn('sideways');
+  await sleep(200);
+  await page.photo(path.join(folder, '4-sideways.png'));
+}
+
+async function offline(browser, folder) {
+  const server = await serve();
+  const page = await openPage(browser, server.url).catch(async error => {
+    await server.stop();
+    throw error;
+  });
+  try {
+    await page.ask('navigator.serviceWorker.ready.then(() => 1)');
+    await page.until(
+      `caches.keys().then(async names => {
+        const kept = (await Promise.all(names.map(async n => (await caches.open(n)).keys()))).flat();
+        return kept.length > document.querySelectorAll('script[src]').length;
+      })`,
+      'the game to be kept on the device',
+    );
+    await server.stop();
+    await page.send('Page.reload');
+    await sleep(500);
+    await page.until(`G.state === 'attract' && G.t > 5`, 'the title screen with no server');
+    const gone = await fetch(server.url).then(
+      () => false,
+      () => true,
+    );
+    if (!gone) throw Error('the server was still there');
+    await page.photo(path.join(folder, '1-no-internet.png'));
+    if (page.errors.length) throw Error(page.errors[0]);
+  } finally {
+    await server.stop();
+    await page.close();
+  }
+}
+
+async function main(asked) {
+  if (!doctor()) return 1;
+  if (asked[0] === 'doctor') return 0;
+  const built = spawnSync(process.execPath, [path.join(ROOT, 'tools/build.js')], { encoding: 'utf8' });
+  if (built.status) throw Error(built.stderr);
+  const proof = fs.mkdtempSync(path.join(os.tmpdir(), 'jailhouse-hop-proof-'));
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'jailhouse-hop-chrome-'));
+  const server = await serve();
+  const browser = openChrome(profile);
+  let failed = 0;
+  try {
+    const first = await openPage(browser, server.url);
+    const journeys = [...(await journeysIn(first)), { title: 'NO INTERNET', drive: offline }];
+    await first.close();
+    const wanted = journeys.filter(j => !asked.length || asked.some(name => slug(j.title).includes(name)));
+    if (!wanted.length) {
+      console.log(`FAIL  Nothing is called ${asked.join(' or ')}. The names are:`);
+      for (const { title } of journeys) console.log(`        ${slug(title)}`);
+      return 1;
+    }
+    const go = async journey => {
+      const folder = path.join(proof, slug(journey.title));
+      fs.mkdirSync(folder);
+      const from = Date.now();
+      let page;
+      let error;
+      try {
+        if (journey.drive) await journey.drive(browser, folder);
+        else {
+          page = await openPage(browser, server.url);
+          await walkTo(page, journey, folder);
+          await play(page, folder);
+          if (page.errors.length) throw Error(page.errors[0]);
+        }
+      } catch (caught) {
+        error = caught;
+        failed++;
+        await page?.photo(path.join(folder, 'when-it-failed.png')).catch(() => {});
+      }
+      await page?.close();
+      const seconds = ((Date.now() - from) / 1000).toFixed(1);
+      console.log(
+        `${error ? 'FAIL' : 'pass'}  ${slug(journey.title)}  ${seconds}s${error ? `\n        ${error.message}` : ''}`,
+      );
+    };
+    const queue = [...wanted];
+    await Promise.all(
+      Array.from({ length: AT_ONCE }, async () => {
+        while (queue.length) await go(queue.shift());
+      }),
+    );
+  } finally {
+    await browser.stop();
+    await server.stop();
+    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  }
+  console.log(`\n${failed} failed. The pictures are in ${proof}`);
+  return failed ? 1 : 0;
+}
+
+main(process.argv.slice(2)).then(
+  code => (process.exitCode = code),
+  error => {
+    console.error(error);
+    process.exitCode = 1;
+  },
+);

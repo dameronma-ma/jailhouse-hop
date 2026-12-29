@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="docs/images/marquee.png" width="864" alt="Jailhouse Hop" />
+<img src=".github/images/marquee.png" width="864" alt="Jailhouse Hop" />
 
 **It is Christmas Eve. You are a frog. You are in jail. Hop.**
 
-<a href="https://dameronma-ma.github.io/jailhouse-hop/"><img src="docs/images/gameplay.gif" width="864" alt="Six of the games playing: the Cell Block, a boss fight, the Candy Land ball run, the Endless Climb, Hop the Road and the Sky Shooter" /></a>
+<a href="https://dameronma-ma.github.io/jailhouse-hop/"><img src=".github/images/gameplay.gif" width="864" alt="Six of the games playing: the Cell Block, a boss fight, the Candy Land ball run, the Endless Climb, Hop the Road and the Sky Shooter" /></a>
 
 ### [▶ Play it now](https://dameronma-ma.github.io/jailhouse-hop/)
 
@@ -14,7 +14,7 @@ Free. No account, no ads, no bail.
 
 ## A statement from a frog
 
-<img src="docs/images/title.png" width="160" align="right" hspace="12" alt="The title screen, with Croak asleep in his cell" />
+<img src=".github/images/title.png" width="160" align="right" hspace="12" alt="The title screen, with Croak asleep in his cell" />
 
 My name is Croak. I am an imprisoned frog disguised as Santa.
 
@@ -51,12 +51,12 @@ First open [the game](https://dameronma-ma.github.io/jailhouse-hop/). Then:
 
 I am made of typed letters. The carols are played live, note by note. Before every update, robots break out of this jail to make sure it can still be done.
 
-- [How it works](docs/how-it-works.md), if you like to look under things.
-- [How to help](docs/CONTRIBUTING.md), if you would like to change something.
+- [How it works](.claude/skills/how-it-works/SKILL.md), if you like to look under things.
+- [How to help](.github/CONTRIBUTING.md), if you would like to change something.
 - [Report a bug](https://github.com/dameronma-ma/jailhouse-hop/issues), or a duck behaving suspiciously.
 
 ## The small print
 
-The game is [MIT licensed](LICENSE). Share it, take it apart, build your own jail, and keep the credit with it. The lettering is [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) by CodeMan38, under the [SIL Open Font License](docs/licenses/press-start-2p-OFL.txt). The carols belong to everybody.
+The game is [MIT licensed](LICENSE). Share it, take it apart, build your own jail, and keep the credit with it. The lettering is [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) by CodeMan38, under the [SIL Open Font License](.github/licenses/press-start-2p-OFL.txt). The carols belong to everybody.
 
 No real ducks were eaten in the making of this game. I asked.
