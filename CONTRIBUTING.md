@@ -12,6 +12,12 @@ This is a small game made for fun. Small changes are the easiest to say yes to.
 
 ## Changing something
 
+You need [Node](https://nodejs.org) 20 or newer. There is nothing else to install.
+
+```bash
+git clone https://github.com/dameronma-ma/jailhouse-hop.git
+```
+
 1. `npm start`, then open the address it prints. Edits to `game/` show up when you reload the page.
 2. `npm run test:all` before you send it. If a check fails, `npm test -- rules` runs just the ones with that name and prints everything they say.
 3. `npm run format`.
