@@ -5,7 +5,8 @@ let drawn = null,
 const timers = [],
   frames = [],
   els = {},
-  win = {};
+  win = {},
+  saved = {};
 const canvas = id => {
   const c = {
       id: id || 'c' + ++n,
@@ -95,7 +96,7 @@ const patch = (name, code) => {
   if (!code.includes(was)) throw Error('draw.js no longer has the line this check listens in on');
   return code.replace(was, 'const T8 = (...a) => { hook(a[0], a[1], a[2], a[4], a[5]); text(cx, ...a); };');
 };
-const box = load({ screen: true, window, patch });
+const box = load({ screen: true, saved, window, patch });
 box.inside(() => {
   globalThis.A = {
     get G() {
@@ -118,6 +119,7 @@ box.inside(() => {
     LANDS,
     newRun,
     openSetup,
+    quit,
     openSpots,
     spotList,
     spotBoxes,
@@ -550,6 +552,24 @@ say(
     pad.join('|') === 'right|up|left|down|',
     pad.join('|'),
   );
+  const two = [];
+  for (const [what, id, x] of [
+    ['down', 1, 180],
+    ['down', 5, 20],
+    ['move', 5, 22],
+    ['up', 5, 22],
+    ['down', 6, 20],
+    ['up', 1, 180],
+    ['up', 6, 20],
+  ]) {
+    finger('pad', what, id, x, 700);
+    two.push(down());
+  }
+  say(
+    'a second finger on the arrow pad waits its turn, and takes over when the first one lifts',
+    two.join('|') === 'right|right|right|right|right|left|',
+    two.join('|'),
+  );
   const both = [];
   finger('pad', 'down', 1, 180, 700);
   finger('btns', 'down', 2, 296, 690);
@@ -597,6 +617,60 @@ say(
     'a second on the clock is sixty steps, and the button says what it will do',
     Math.abs(ran - 60) <= 1 && empty === 'Lick' && els.lickword.textContent === 'Throw',
     [ran, empty, els.lickword.textContent].join(' '),
+  );
+  A.newRun('coal');
+  const coal = ['card', 'play'].map(state => {
+    A.go(state);
+    tick(2020);
+    return els.lickword.textContent;
+  });
+  say('in Coal Drop the button says Drop', coal.join() === 'Drop,Drop', coal.join());
+}
+{
+  const top = () => {
+    words = [];
+    A.draw();
+    const said = words.filter(w => w[2] === 3).map(w => w[0]);
+    words = null;
+    return said.join(' ');
+  };
+  A.newRun('sky');
+  A.go('play');
+  A.G.score = 246810;
+  A.quit();
+  const tops = [top()];
+  A.go('rec');
+  tops.push(top());
+  A.openSetup('cross');
+  tops.push(top());
+  say(
+    'a score in one game is never shown as the best in another',
+    !tops.join().includes('246810'),
+    tops.join(' | '),
+  );
+}
+{
+  const reopen = kept => load({ saved: kept }).inside(() => ({ board: board.map(r => r[1]), bests })),
+    close = () => ['blur', 'pagehide'].forEach(k => (win[k] || []).forEach(fn => fn())),
+    times = (list, n) => list.filter(s => s === n).length;
+  A.newGame(false);
+  A.go('play');
+  A.G.score = 52345;
+  close();
+  A.pause(false);
+  const resumed = times(reopen({ ...saved }).board, 52345);
+  close();
+  const once = times(reopen(saved).board, 52345),
+    again = times(reopen(saved).board, 52345);
+  A.newRun('sky');
+  A.go('play');
+  A.G.score = 777770;
+  close();
+  const sky = reopen(saved).bests['sky:' + A.G.tough].s;
+  say(
+    'closing the app keeps the score, once, and not if he carries on playing',
+    [resumed, once, again, sky].join() === '0,1,1,777770',
+    [resumed, once, again, sky].join(),
   );
 }
 {

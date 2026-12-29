@@ -127,6 +127,8 @@ After any change, run `npm run test:all`.
 
 The browser keeps scores, stars and half-finished runs in `localStorage`, under names that start with `croak-`. None of it leaves the device. If those names or the address of the website change, people lose their saves.
 
+If the app closes in the middle of a game, the score waits under `croak-left`. The next time the game opens, it puts that score where Exit would have.
+
 ## Playing with no internet
 
 `npm run build` copies `game/` to `dist/` and writes `sw.js`, a service worker that keeps every file on the device. Its version number is worked out from the contents of the files, so any change makes a new version. A device opens the copy it already has and fetches the new one in the background. An update therefore shows up the second time someone opens the game.

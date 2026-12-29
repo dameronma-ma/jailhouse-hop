@@ -262,6 +262,10 @@ function out(d) {
   feathers(x, y - 10, 18);
   Snd.sfx('pop');
   tick(D.name + ': ' + D.crime);
+  spill(d);
+}
+function spill(d) {
+  const b = bw;
   if (d.k === 'cook') b.drops.push({ k: 'cocoa', x: clamp(d.x, b.cam + 20, b.cam + W - 20), z: d.z });
 }
 function lickable() {
@@ -351,11 +355,11 @@ function stepStreet() {
       m.tongue = null;
       d.dead = 1;
       f.full = { duck: d.k, loot: d.loot };
+      spill(d);
       Snd.sfx('gulp');
       add(50);
     }
-  } else if (f.pow !== 'hgh') swinging(m, free);
-  else m.sw = 0;
+  } else swinging(m, free);
   if (swingLands(m)) {
     for (const d of b.foes) {
       const dx = (d.x - m.x) * m.dir;
@@ -371,7 +375,8 @@ function stepStreet() {
         m.h < 52
       ) {
         m.got.push(d);
-        whack(d, m.chain === 2 && !m.air ? 2 : 1, m.dir, m.chain === 2 && !m.air, m.air);
+        if (f.pow === 'hgh') whack(d, 9, m.dir, true);
+        else whack(d, m.chain === 2 && !m.air ? 2 : 1, m.dir, m.chain === 2 && !m.air, m.air);
       }
     }
     for (const s of b.shots)
@@ -1568,7 +1573,15 @@ function drawHero() {
   const run = m.walk ? ['frogRun1', 'frog', 'frogRun2', 'frog'][(m.walk >> 2) % 4] : 'frog',
     body = m.h > 0 ? 'frogJump' : run;
   if (f.pow === 'hgh') {
-    large('jacked', x, y - (m.walk && (m.walk >> 2) % 2 ? 2 : 0), m.dir < 0, 2);
+    fighter(
+      'jacked',
+      x,
+      y - (m.walk && (m.walk >> 2) % 2 ? 2 : 0),
+      m.dir,
+      2,
+      m.sw ? m.sw / SWING : 'none',
+      true,
+    );
     return;
   }
   if (m.tongue) {

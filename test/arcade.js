@@ -5,7 +5,7 @@
 const { load } = require('./_game');
 const what = process.argv[2] || 'rules',
   saved = {};
-const box = load({ saved, window: { saved, WHAT: what } });
+const box = load({ saved, helpers: ['_pilots.js'], window: { saved, WHAT: what } });
 function rules() {
   const out = [],
     check = (n, fn) => {
@@ -38,6 +38,10 @@ function rules() {
       go('play');
       G.ready = 0;
       f.inv = 0;
+    },
+    winRound = () => {
+      sceneDone(0);
+      for (let i = 0; i < 200 && G.state === 'clear'; i++) step();
     },
     all = ['riot', ...REC];
   check('every game starts, plays and has a name that fits', () => {
@@ -124,8 +128,8 @@ function rules() {
     play('duel');
     G.score = 4000;
     G.lives = 2;
-    nextRound();
-    nextRound();
+    winRound();
+    winRound();
     const s = runs[slot('duel')];
     G.at = 'duel';
     const rows = setupRows().join();
@@ -140,6 +144,35 @@ function rules() {
       [rows, got, G.state, setupRows().join()],
       ['tough,go,new,back', [3, 4000, 2], 'over', 'tough,new,back'],
     );
+  });
+  check('a round is saved the moment it is won, so leaving during the bonus loses nothing', () => {
+    const wins = {
+        cross: () => sceneDone(4000),
+        snow: () => finishRide(),
+        hunt: () => {
+          G.hasKey = true;
+          Object.assign(f, { x: st.exit[1], y: FY[st.exit[0]], ground: true });
+          step();
+        },
+      },
+      bad = [];
+    for (const id in wins) {
+      const kept = [true, false].map(early => {
+        bests = {};
+        runs = {};
+        play(id, 3);
+        G.score = 5000;
+        wins[id]();
+        if (G.state !== 'clear') bad.push(id + ' was not won');
+        if (early) quit();
+        else for (let i = 0; i < 4000 && G.state === 'clear'; i++) step();
+        const { round, part, score, lives } = JSON.parse(saved['croak-runs'])[id + ':1'];
+        return JSON.stringify([round, part, score, lives, JSON.parse(saved['croak-bests'])[id + ':1']]);
+      });
+      if (kept[0] !== kept[1] || !kept[0].startsWith('[4,0,') || !kept[0].includes('"d":3'))
+        bad.push(id + ' ' + kept.join(' or '));
+    }
+    return eq(bad, []);
   });
   check('bests are kept apart for easy, medium and hard', () => {
     bests = {};
@@ -218,6 +251,149 @@ function rules() {
     steps(24);
     return eq([dizzy, says, held, now, o.hp <= 0, !!f.full], [true, 'Lick', 'pip', 'Throw', true, false]);
   });
+  check('the Cookie Crook drops his cocoa whether he is hit out or licked up', () => {
+    const cocoa = () => bw.drops.filter(o => o.k === 'cocoa').length;
+    let d = alone('cook', { hp: 1 });
+    bw.hearts = 1;
+    whack(d, 9, 1, true);
+    for (let i = 0; i < 200 && !d.dead; i++) step();
+    const hit = cocoa();
+    d = alone('cook', { hp: 1, dizzy: 190 });
+    bw.hearts = 1;
+    tap('tongue');
+    steps(30);
+    const held = f.full && f.full.duck,
+      hearts = bw.hearts;
+    tap('tongue');
+    steps(60);
+    return eq([hit, held, hearts, cocoa()], [1, 'cook', 3, 0]);
+  });
+  check('he can swing while he is big, and it sends a duck flying', () => {
+    const d = alone('goose', { hp: 4 });
+    f.pow = 'hgh';
+    f.powT = 600;
+    d.x = bw.me.x + 38;
+    tap('tongue');
+    d.x = bw.me.x + 38;
+    let flew = 0;
+    for (let i = 0; i < 12; i++) {
+      step();
+      if (d.fly) flew = 1;
+    }
+    return eq([SCENES.street.verb(), flew], ['Swing', 1]);
+  });
+  check('a peppermint grabbed in the instant Coal Drop is won still counts', () => {
+    play('coal', 2);
+    steps(30);
+    const r = ride;
+    r.won = 100;
+    r.ducks = [];
+    r.clouds = [];
+    r.chims = [];
+    r.mints = [{ x: r.x + r.s.x + 6, y: r.s.y - 9 }];
+    const was = G.score;
+    step();
+    return eq(
+      [G.state, G.score - G.bonus - was, runs[slot()].score, bestOf().s],
+      ['clear', 20, G.score, G.score],
+    );
+  });
+  check('Coal Drop calls the button by its name', () => {
+    play('coal');
+    keysUsed = false;
+    const said = new Set();
+    for (let i = 0; i < 1500 && G.state === 'play'; i++) {
+      f.inv = 9;
+      step();
+      said.add(rideStatus().s);
+    }
+    return eq([...said].sort(), ['LINE UP WITH A CHIMNEY', 'NOW! TAP DROP']);
+  });
+  check('Warden Honk is safe to touch while he sees stars, and not after', () => {
+    newGame(false, false, 4);
+    go('play');
+    G.ready = 0;
+    ducks = [];
+    const w = warden;
+    Object.assign(f, { x: w.x + 30, y: w.y, dir: -1, ground: true, lad: null, inv: 0 });
+    tap('tongue');
+    steps(12);
+    const stars = w.daze > 0;
+    pops = [];
+    balls = [];
+    f.x = w.x;
+    steps(5);
+    const during = G.state,
+      says = pops.map(p => p.s).join();
+    for (let i = 0; i < 200 && G.state === 'play'; i++) {
+      balls = [];
+      f.x = w.x;
+      step();
+    }
+    return eq([stars, during, says, G.state, G.why], [true, 'play', 'STUNNED', 'dying', 'WARDEN HONK']);
+  });
+  check('every Ball Run round has an H, an O and a P', () => {
+    const bad = [];
+    for (const land of [0, 1, 2, 3, 4, TOUR])
+      for (let r = 1; r <= 25; r++) {
+        G.land = land;
+        play('ball', r);
+        const got = ride.letters.map(l => l.s).join('');
+        if (got !== 'HOP') bad.push(land + ' round ' + r + ': ' + got);
+      }
+    G.land = TOUR;
+    return eq(bad, []);
+  });
+  check('one plain jump reaches the letters that hang over a small gap on Snow Hill', () => {
+    const got = [];
+    for (const [r, s] of [
+      [2, 'H'],
+      [4, 'H'],
+      [4, 'P'],
+      [5, 'P'],
+    ]) {
+      G.land = 0;
+      play('ball', r);
+      const l = ride.letters.find(l => l.s === s),
+        x = l.x - 150;
+      Object.assign(ride.b, { x, y: land(x) - BALL - 2, vx: 3.4, vy: 0 });
+      ride.ducks = [];
+      f.inv = 1e9;
+      press('right');
+      let held = 0;
+      for (let i = 0; i < 130 && !ride.got[s]; i++) {
+        if (ride.b.x >= l.x - 90 && held++ < 12) press('jump');
+        else release('jump');
+        step();
+      }
+      release('right');
+      got.push(ride.got[s] || 0);
+    }
+    G.land = TOUR;
+    return eq(got, [1, 1, 1, 1]);
+  });
+  check('a new life on Snowball can still be won, however late the round', () => {
+    const bad = [];
+    for (const tough of [0, 1, 2])
+      for (let flag = 0; flag <= 5; flag++) {
+        play('snow', 60, 0, tough);
+        const at = ride.flags.map(q => q.x);
+        if (flag) {
+          ride.flags.slice(0, flag).forEach(q => (q.up = 1));
+          ride.back = at[flag - 1] - 60;
+          respawn();
+          go('play');
+          G.ready = 0;
+        }
+        const to = at[flag] || 1e9;
+        for (let n = 0; n < 60 * 60 && G.state === 'play' && ride.b.x < to; n++) {
+          Pilot.roll(6, n);
+          step();
+        }
+        if (G.state !== 'clear' && ride.b.x < to) bad.push(TOUGH[tough][0] + ' flag ' + flag + ' ' + G.why);
+      }
+    return eq(bad, []);
+  });
   check('a hit in the middle of a lick lets the duck go', () => {
     const d = alone('pip');
     d.x = bw.me.x + 150;
@@ -292,6 +468,22 @@ function rules() {
     tap('tongue');
     steps(10);
     return eq([hp, e.hp < 4, e.dizzy > 0], [4, true, true]);
+  });
+  check('the hint about guards is true: jump and swing, or swing three times fast', () => {
+    const says = LESSONS.shield[1].join(' '),
+      d = alone('goose', { stun: 0, side: 1 }),
+      hp = [];
+    for (let i = 0; i < 3; i++) {
+      d.cool = 1e9;
+      d.x = bw.me.x + 26;
+      tap('tongue');
+      steps(11);
+      hp.push(d.hp);
+    }
+    return eq(
+      [hp[0], hp[1], hp[2] < 4, says],
+      [4, 4, true, 'GUARDS HIDE BEHIND THEIR PILLOWS. JUMP AND SWING, OR SWING 3 TIMES FAST.'],
+    );
   });
   check('cocoa gives two hearts back, and losing the last one costs a life', () => {
     play('riot');
@@ -564,8 +756,8 @@ function rules() {
         }
       }
       newRun('ball');
-      nextRound();
-      nextRound();
+      winRound();
+      winRound();
       const l = st.land,
         s = runs[slot('ball')];
       newRun('ball', JSON.parse(JSON.stringify(s)));

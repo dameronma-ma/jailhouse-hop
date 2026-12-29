@@ -106,6 +106,14 @@ function teach(k) {
 const LESSONWAIT = 80,
   CARDWAIT = 40,
   PUNCHLINE = 470;
+const LEFT = 'croak-left';
+try {
+  const [k, v] = JSON.parse(localStorage.getItem(LEFT)) || [];
+  if (v) {
+    localStorage.setItem(k, JSON.stringify(v));
+    localStorage.setItem(LEFT, '[]');
+  }
+} catch {}
 let board = [
   ['NOG', 60000],
   ['HNK', 45000],
@@ -128,6 +136,10 @@ const high = () => Math.max(board[0] ? board[0][1] : 0, G.climb ? 0 : G.score);
 for (let i = 0; i < 46; i++) flakes.push({ x: R(0, W), y: R(24, H), s: R(0.2, 0.7), w: R(0, 6) });
 
 function go(state) {
+  if (state === 'select' || state === 'rec' || state === 'setup') {
+    G.score = 0;
+    G.climb = false;
+  }
   G.sorry = 0;
   G.state = state;
   G.t = 0;
@@ -1387,13 +1399,12 @@ const meets = (d, m = 0) =>
     d.k === 'bill' || d.k === 'goose' ? 18 : DUCKS[d.k].bad ? 14 : 10,
     m,
   );
+const scary = d => d === warden || (DUCKS[d.k].bad && d.k !== 'book');
 const crowded = () =>
   !(G.dark > 0) &&
-  ducks.some(
-    d => DUCKS[d.k].bad && d.k !== 'book' && !d.dead && !d.caught && !d.born && !(d.daze > 0) && meets(d, 8),
-  );
+  ducks.some(d => scary(d) && !d.dead && !d.caught && !d.born && !(d.daze > 0) && meets(d, 8));
 function excuse(d) {
-  if (!DUCKS[d.k].bad || d.k === 'book' || f.zip || G.t < (G.sorry || 0) || G.state !== 'play') return;
+  if (!scary(d) || f.zip || G.t < (G.sorry || 0) || G.state !== 'play') return;
   G.sorry = G.t + 100;
   pop(
     d.x,
@@ -1656,7 +1667,11 @@ function stepWorld() {
         }
       } else if (w.t > (G.naughty ? 125 : 150) / G.mult) w.wind = 30;
     }
-    if (!w.dead && !w.hurt && touching(w, 7, 29)) f.pow === 'hgh' ? hitWarden() : die('WARDEN HONK');
+    if (!w.dead && !w.hurt && touching(w, 7, 29)) {
+      if (f.pow === 'hgh') hitWarden();
+      else if (!(w.daze > 0)) die('WARDEN HONK');
+      else excuse(w);
+    }
   }
   for (const b of balls) stepBall(b);
   balls = balls.filter(b => !b.dead);
@@ -1950,14 +1965,9 @@ function step() {
         );
       }
       if (G.hasKey && f.ground && Math.abs(f.x - st.exit[1]) < 11 && Math.abs(f.y - FY[st.exit[0]]) < 2) {
-        G.bonus = left * 50;
-        G.paid = 0;
-        add(G.bonus);
         f.tongue = null;
         f.pow = null;
-        go('clear');
-        Snd.play(null);
-        Snd.sfx('clear');
+        cleared(left * 50);
       }
       break;
     }
@@ -2049,15 +2059,26 @@ function step() {
   }
   for (const k in hit) delete hit[k];
 }
+const boardKey = () => (G.climb ? 'croak-climb' : 'croak-scores');
+const withName = name =>
+  [...(G.climb ? climbBoard : board), [name, G.climb ? G.height : G.score]]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6);
 function record(name) {
-  const b = G.climb ? climbBoard : board;
-  b.push([name, G.climb ? G.height : G.score]);
-  b.sort((a, b) => b[1] - a[1]);
-  b.length = Math.min(6, b.length);
-  try {
-    localStorage.setItem(G.climb ? 'croak-climb' : 'croak-scores', JSON.stringify(b));
-  } catch {}
+  const rows = withName(name);
+  store(boardKey(), rows);
+  unstash();
+  if (G.climb) climbBoard = rows;
+  else board = rows;
 }
+function unsaved() {
+  if (G.game) return running() && (G.score > 0 || G.round > 1) ? ['croak-bests', withBest(G.round)] : null;
+  return (running() || G.state === 'over' || G.state === 'initials') && ranks()
+    ? [boardKey(), withName(lastName)]
+    : null;
+}
+const stash = () => store(LEFT, unsaved() || []);
+const unstash = () => store(LEFT, []);
 function saveScore() {
   lastName = G.name.map(n => String.fromCharCode(65 + n)).join('');
   try {
@@ -2078,6 +2099,7 @@ function pause(p, at = 0) {
     G.menu = at;
     G.help = 0;
   }
+  if (paused && !p) unstash();
   paused = p;
   Snd.hold(p);
 }
@@ -2109,6 +2131,7 @@ function quit() {
   if (G.game) {
     if (running()) keepBest();
     G.game = null;
+    G.score = 0;
   } else if (G.state === 'initials') saveScore();
   else if ((running() || G.state === 'over') && ranks()) record(lastName);
   paused = false;

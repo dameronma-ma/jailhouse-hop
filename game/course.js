@@ -363,6 +363,11 @@ const STRETCH = (() => {
     if (p.length > 3 && p[3][0] === 'f' && p[1] === 60) out.push([]);
     else out[out.length - 1].push(p);
   }
+  for (const [i, k, ...spot] of [
+    [1, 4, 35, 72],
+    [3, 5, 50, 96],
+  ])
+    out[i] = out[i].map((p, j) => (j === k ? [...p, ['l', ...spot]] : p));
   return out;
 })();
 function course(land, round) {

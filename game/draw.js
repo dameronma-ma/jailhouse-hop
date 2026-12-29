@@ -354,19 +354,19 @@ function drawPlug(p) {
   for (let k = 0; k < 4; k++) cx.fillRect(x - 3 + k, y - 27 + k + b, 7 - k * 2, 1);
 }
 const STUNNABLE = new Set(['goose', 'nog', 'card', 'bill', 'book']);
-for (const k of STUNNABLE)
-  for (const n of [1, 2])
-    for (const S of [SPR, SPL]) {
-      const a = S[k + n],
-        [c, x] = mk(a.width, a.height);
-      x.globalAlpha = 0.55;
-      x.drawImage(a, 0, 0);
-      x.globalCompositeOperation = 'source-atop';
-      x.globalAlpha = 0.6;
-      x.fillStyle = '#c6cbdc';
-      x.fillRect(0, 0, a.width, a.height);
-      S['out_' + k + n] = c;
-    }
+for (const k of ['warden', ...[...STUNNABLE].flatMap(k => [k + 1, k + 2])])
+  for (const S of [SPR, SPL]) {
+    const a = S[k],
+      [c, x] = mk(a.width, a.height);
+    x.globalAlpha = 0.55;
+    x.drawImage(a, 0, 0);
+    x.globalCompositeOperation = 'source-atop';
+    x.globalAlpha = 0.6;
+    x.fillStyle = '#c6cbdc';
+    x.fillRect(0, 0, a.width, a.height);
+    S['out_' + k] = c;
+  }
+const shiver = daze => (daze > 0 && daze < 45 && !calm ? (G.t >> 1) % 2 : 0);
 SPR.pot1 = (() => {
   const [c, x] = mk(26, 9);
   for (const [k, a, b, w, h] of [
@@ -397,7 +397,7 @@ function drawDuck(d) {
   const out = d.daze > 0 && STUNNABLE.has(d.k) && !d.pot;
   put(
     (out ? 'out_' : '') + d.k + fr,
-    d.x + wob + sh + (out && d.daze < 45 && !calm ? (G.t >> 1) % 2 : 0),
+    d.x + wob + sh + (out ? shiver(d.daze) : 0),
     d.y - (love && (d.t >> 4) % 2 ? 1 : 0),
     d.dir < 0,
   );
@@ -623,8 +623,8 @@ function drawTower() {
     if (!w.dead || w.y < 330)
       if (!(w.hurt && !calm && (G.t >> 2) % 2))
         put(
-          'warden',
-          w.x + (w.wind ? (G.t >> 1) % 2 : 0),
+          w.daze > 0 ? 'out_warden' : 'warden',
+          w.x + (w.wind ? (G.t >> 1) % 2 : 0) + shiver(w.daze),
           w.y - (w.wind > 15 ? 2 : 0) - (w.hop > 0 ? Math.round(Math.sin((w.hop / 30) * Math.PI) * 18) : 0),
           w.dir < 0,
         );
@@ -800,12 +800,11 @@ function drawWords() {
     T8(st.scene ? 'BONUS' : 'TIME BONUS', 112, 142, '#fcfcfc', 0.5);
     T8(G.paid, 112, 156, '#fcd840', 0.5);
     if (G.game) {
-      const b = bestOf(G.game),
-        last = !gameNow().parts || G.part === gameNow().parts.length - 1;
+      const last = !gameNow().parts || G.part === gameNow().parts.length - 1;
       T8(
         !last
           ? 'ROUND ' + G.round + ': ' + (G.part + 1) + ' OF ' + gameNow().parts.length + ' DONE'
-          : b && G.round + 1 > b.r
+          : G.further
             ? 'YOUR BEST ROUND YET!'
             : 'ROUND ' + G.round + ' DONE',
         112,
@@ -1398,11 +1397,17 @@ addEventListener('keyup', e => {
 });
 addEventListener('blur', () => {
   for (const k in key) key[k] = 0;
+  thumbs.clear();
   pause(true);
+  stash();
   show();
 });
+addEventListener('pagehide', stash);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) pause(true);
+  if (document.hidden) {
+    pause(true);
+    stash();
+  }
   Snd.hold(document.hidden || paused);
 });
 // Phones only let sound start as a finger lifts, so the press alone is not enough.
@@ -1416,34 +1421,35 @@ function show() {
   for (const k of WAYS) $('go-' + k).classList.toggle('on', !!key[k]);
   for (const k of ['jump', 'tongue', 'start']) $(k).classList.toggle('on', !!key[k]);
 }
-let thumb = null,
-  ways = [];
+const thumbs = new Map();
+let ways = [];
 function steer(w) {
   ways = w;
   for (const k of WAYS) w.includes(k) ? press(k) : release(k);
   show();
 }
-function feel(e) {
+function feel() {
+  const [first] = thumbs.values();
+  if (!first) return steer([]);
   const r = pad.getBoundingClientRect();
-  steer(wayTo(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2, r.width, ways));
+  steer(wayTo(first.clientX - r.left - r.width / 2, first.clientY - r.top - r.height / 2, r.width, ways));
 }
 pad.addEventListener('pointerdown', e => {
   e.preventDefault();
   keysUsed = false;
-  thumb = e.pointerId;
-  ways = [];
-  pad.setPointerCapture(thumb);
-  feel(e);
+  if (e.isPrimary) thumbs.clear();
+  thumbs.set(e.pointerId, e);
+  pad.setPointerCapture(e.pointerId);
+  feel();
 });
 pad.addEventListener('pointermove', e => {
-  if (e.pointerId === thumb) feel(e);
+  if (!thumbs.has(e.pointerId)) return;
+  thumbs.set(e.pointerId, e);
+  feel();
 });
 for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'])
   pad.addEventListener(ev, e => {
-    if (e.pointerId === thumb) {
-      thumb = null;
-      steer([]);
-    }
+    if (thumbs.delete(e.pointerId)) feel();
   });
 const fingers = {},
   nearer = e =>
@@ -1711,6 +1717,7 @@ function pictures(now, held) {
   }
   put('frog', now === 'lick' ? 9 : 8, 21, false, L);
   if (now === 'swing') L.drawImage(PILLOWS.me, 14, 6);
+  else if (now === 'drop') L.drawImage(SPR.coal, 15, 12);
   else if (now === 'lick') {
     L.fillStyle = '#c02850';
     L.fillRect(15, 14, 10, 3);
@@ -1733,9 +1740,11 @@ function labels() {
         ? st.verb || 'Lick'
         : on && st.scene
           ? SCENES[st.scene].verb()
-          : held
-            ? 'Throw'
-            : 'Lick',
+          : st.ride === 'sleigh' && (on || G.state === 'card')
+            ? 'Drop'
+            : held
+              ? 'Throw'
+              : 'Lick',
     now = s === 'Throw' ? held.c || held.duck || 'cake' : s.toLowerCase(),
     b = $('lickword'),
     out = G.state === 'attract';

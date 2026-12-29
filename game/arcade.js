@@ -319,50 +319,61 @@ function newRun(id, saved) {
     Snd.play(st.song, 1);
   }
 }
-function keepBest(done = 0) {
-  if (!G.game || !(G.score > 0 || G.round > 1)) return false;
-  const k = slot(),
-    b = bests[k] || { r: 0, s: 0, d: 0 },
-    better = G.round > b.r || G.score > b.s;
-  bests[k] = {
-    r: Math.max(b.r, G.round),
-    s: Math.max(b.s, G.score),
-    d: Math.max(b.d || 0, done, G.round - 1),
+const withBest = round => {
+  const b = bestOf() || { r: 0, s: 0, d: 0 };
+  return {
+    ...bests,
+    [slot()]: { r: Math.max(b.r, round), s: Math.max(b.s, G.score), d: Math.max(b.d || 0, round - 1) },
   };
+};
+function keepBest(round = G.round) {
+  if (!G.game || !(G.score > 0 || round > 1)) return false;
+  const b = bestOf() || { r: 0, s: 0 },
+    better = round > b.r || G.score > b.s;
+  bests = withBest(round);
   store('croak-bests', bests);
+  unstash();
   return better;
 }
 const newBest = () => !!G.was && G.score > G.was.s;
-function saveRun() {
-  if (G.round === 1 && !G.part) return;
-  const { round, part, score, lives, next, eaten, spat, presents, seed } = G;
-  runs[slot()] = { round, part, score, lives, next, eaten, spat, presents, seed };
+function saveRun(at) {
+  const { score, lives, next, eaten, spat, presents, seed } = G;
+  runs[slot()] = { ...at, score, lives, next, eaten, spat, presents, seed };
   store('croak-runs', runs);
 }
 function dropRun() {
   delete runs[slot()];
   store('croak-runs', runs);
 }
-function nextRound() {
-  const g = gameNow();
-  if (g.parts && G.part < g.parts.length - 1) G.part++;
-  else {
-    G.part = 0;
-    G.round++;
-  }
-  keepBest();
-  startStage();
-  saveRun();
+function upNext() {
+  const { parts } = gameNow();
+  return parts && G.part < parts.length - 1
+    ? { round: G.round, part: G.part + 1 }
+    : { round: G.round + 1, part: 0 };
 }
-function sceneDone(bonus) {
-  G.bonus = Math.round(bonus / 10) * 10;
+function nextRound() {
+  Object.assign(G, upNext());
+  startStage();
+}
+function cleared(bonus) {
+  G.bonus = bonus;
   G.paid = 0;
-  f.full = false;
-  f.pow = null;
-  add(G.bonus);
+  add(bonus);
+  if (G.game) {
+    const at = upNext(),
+      b = bestOf();
+    G.further = !!b && at.round > b.r;
+    keepBest(at.round);
+    saveRun(at);
+  }
   go('clear');
   Snd.play(null);
   Snd.sfx('clear');
+}
+function sceneDone(bonus) {
+  f.full = false;
+  f.pow = null;
+  cleared(Math.round(bonus / 10) * 10);
 }
 function chase2() {
   if (G.game && newBest() && !G.beat) {

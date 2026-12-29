@@ -29,6 +29,7 @@ const SLOW = [
   ['runs.js', 'riot', '4', '14', '4'],
   ['runs.js', 'ball', '4', '14', '3'],
   ...[0, 1, 2, 3, 4].map(land => ['hills.js', '3', String(land)]),
+  ['hills.js', '61', '0', '57'],
 ];
 
 const args = process.argv.slice(2);

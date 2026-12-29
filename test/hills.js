@@ -1,7 +1,7 @@
-// node test/hills.js [rounds] [landscape]   Rolls through every landscape, every round, and says which
-//   stretch the robot falls on more than twice.
+// node test/hills.js [last round] [landscape] [first round]   Rolls through every landscape, every round,
+//   and says which stretch the robot falls on more than twice.
 const { load } = require('./_game');
-const [rounds = 12, one] = process.argv.slice(2);
+const [rounds = 12, one, from = 0] = process.argv.slice(2);
 const box = load({ helpers: ['_riders.js'] });
 process.exitCode = box.inside(
   J => {
@@ -117,6 +117,6 @@ process.exitCode = box.inside(
       }
     return bad ? 1 : 0;
   },
-  { rounds: +rounds, one, tr: process.env.TRACE, from: +(process.env.FROM || 0) },
+  { rounds: +rounds, one, tr: process.env.TRACE, from: +from },
 );
 if (!process.exitCode) console.log('pass  every round can be finished' + (one ? ', landscape ' + one : ''));

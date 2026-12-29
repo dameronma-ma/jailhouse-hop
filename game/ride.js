@@ -308,7 +308,7 @@ function rideStatus() {
             ? { s: 'ROLL OVER DUCKS TO GROW', c: '#24508c', left: Math.max(0.02, r.big) }
             : null;
   return {
-    s: target() ? (keysUsed ? 'NOW! PRESS X TO DROP' : 'NOW! TAP TO DROP') : 'LINE UP WITH A CHIMNEY',
+    s: target() ? (keysUsed ? 'NOW! PRESS X TO DROP' : 'NOW! TAP DROP') : 'LINE UP WITH A CHIMNEY',
     c: target() ? '#1b7a34' : '#44447a',
     left: 1,
   };
@@ -381,12 +381,7 @@ function letter(o) {
   }
 }
 function finishRide() {
-  G.bonus = Math.max(500, Math.round(st.par - ride.sec / 60) * 50 + 500);
-  G.paid = 0;
-  add(G.bonus);
-  go('clear');
-  Snd.play(null);
-  Snd.sfx('clear');
+  cleared(Math.max(500, Math.round(st.par - ride.sec / 60) * 50 + 500));
 }
 function crash(why, how) {
   if (ride.safe > 0) return false;
@@ -710,6 +705,8 @@ function stepRoll() {
   }
   chase();
 }
+const CHASEMAX = 3.5,
+  chaseSpeed = () => Math.min(CHASEMAX, 1.4 * (0.4 + 0.6 * toughSpeed()) * (1 + speedGain() + G.heat * 0.05));
 function chase() {
   const r = ride,
     b = r.b;
@@ -728,10 +725,7 @@ function chase() {
     r.wait--;
     return;
   }
-  r.ball = Math.max(
-    r.ball + 1.4 * (0.4 + 0.6 * toughSpeed()) * (1 + speedGain() + G.heat * 0.05),
-    Math.min(b.x, r.to) - 205,
-  );
+  r.ball = Math.max(r.ball + chaseSpeed(), Math.min(b.x, r.to) - 205);
   const y = land(r.ball + 20);
   if (y !== null) r.ballY = r.ballY === undefined ? y : r.ballY + clamp(y - r.ballY, -4, 4);
   if (r.ball > r.to) {
@@ -837,6 +831,7 @@ function stepSleigh() {
     if (crash('A STORM CLOUD', 'CRASHED INTO')) return;
   }
   r.clouds = r.clouds.filter(c => c.x > r.x - 60);
+  if (r.won > 100) finishRide();
 }
 
 function drawRide() {

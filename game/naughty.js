@@ -187,10 +187,12 @@ function raider() {
   if (touching(w, 7, 29)) die('WARDEN HONK');
 }
 
-const MELT = 60 * 12;
+const MELT = 60 * 12,
+  MELTMAX = 1.4,
+  meltSpeed = () => Math.min(MELTMAX, (1 + G.heat * 0.05 + speedGain() * 0.7) * (0.4 + 0.6 * toughSpeed()));
 function melt() {
   const r = ride;
-  r.big -= ((1 + G.heat * 0.05 + speedGain() * 0.7) * (0.4 + 0.6 * toughSpeed())) / MELT;
+  r.big -= meltSpeed() / MELT;
   if (r.big <= 0) {
     r.big = 0;
     ouch('YOU MELTED AWAY', 'NOT ENOUGH DUCKS.');
@@ -259,7 +261,7 @@ function deliver() {
   if (r.x > r.len - 500) stretch(r, ROUND);
   if (r.won) {
     r.safe = 9;
-    if (++r.won > 100) finishRide();
+    r.won++;
   }
 }
 
