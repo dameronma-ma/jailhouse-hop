@@ -5,7 +5,7 @@ const vm = require('vm');
 const GAME = path.join(__dirname, '../../../src');
 const read = name => fs.readFileSync(path.join(GAME, name), 'utf8');
 
-const FILES = [...read('index.html').matchAll(/<script src="([\w./]+)"><\/script>/g)].map(m => m[1]);
+const FILES = [...read('index.html').matchAll(/<script src="([\w./-]+)"><\/script>/g)].map(m => m[1]);
 
 const SEEN = Object.fromEntries(
   'gift door bars combo cake pots orn lights rope gum wall aim hook hgh tinsel mistle reta'

@@ -32,14 +32,21 @@ These short names are used all over the code.
 
 ```
 src/            The game. Everything a player gets is in here.
-  engine/       The rules, the drawing, the sound and the buttons
-  levels/       The jail, floor by floor, and the ball landscapes
-  modes/        The Endless Climb, the Ball Run, the Pillow Riot, the Rec Room
+  engine/       What every game shares: the rules, the drawing, the sound, the buttons
+  games/        One folder for each game
+    jail/       The six levels, and the same levels with the jobs swapped
+    climb/      The Endless Climb
+    ball-run/   The Big Hill, the ball games and their landscapes
+    riot/       The Pillow Riot, the bosses and the road
+    flight/     Silent Flight
+    rec-room/   The Rec Room
   images/       The icons, and the picture that comes with a shared link
 tools/          What builds the game, and the server for trying it out
   tests/        The checks
 docs/           This guide, and how to help
 ```
+
+A new game gets its own folder in `src/games/`, and its files stay together there. `src/engine/` is for what is not part of any one game.
 
 `npm run build` makes a `dist/` folder with the finished website. It is never edited by hand and is not in the repository.
 
@@ -47,23 +54,23 @@ docs/           This guide, and how to help
 
 [`src/index.html`](../src/index.html) loads them in this order, and they share one scope.
 
-| File                | What is in it                                                                  |
-| ------------------- | ------------------------------------------------------------------------------ |
-| `engine/font.js`    | The lettering, as dots                                                         |
-| `engine/sprites.js` | Every character and object, drawn in text                                      |
-| `engine/audio.js`   | The carols, the sound effects, and the synthesizer that plays them             |
-| `levels/stages.js`  | The six levels, the ducks and what they are wanted for, the bottles, the hints |
-| `engine/game.js`    | The rules: walking, climbing, the tongue, guards, keys, lives                  |
-| `modes/climb.js`    | The Endless Climb, which makes up its floors as you go                         |
-| `modes/ride.js`     | The Big Hill and every other ball game, and the coal run                       |
-| `modes/naughty.js`  | The levels with the jobs swapped, for the Rec Room and the second night        |
-| `modes/brawl.js`    | The Pillow Riot street and the boss fights                                     |
-| `modes/cross.js`    | Hop the Road                                                                   |
-| `modes/sky.js`      | Silent Flight, the sleigh seen from behind                                     |
-| `levels/lands.js`   | What the five ball landscapes look like                                        |
-| `levels/course.js`  | What the five ball landscapes do                                               |
-| `modes/arcade.js`   | The Rec Room: rounds, stars, bests and saved runs                              |
-| `engine/draw.js`    | Drawing, buttons, touch, and the clock that runs it all                        |
+| File                       | What is in it                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------ |
+| `engine/font.js`           | The lettering, as dots                                                         |
+| `engine/sprites.js`        | Every character and object, drawn in text                                      |
+| `engine/audio.js`          | The carols, the sound effects, and the synthesizer that plays them             |
+| `games/jail/stages.js`     | The six levels, the ducks and what they are wanted for, the bottles, the hints |
+| `engine/game.js`           | The rules: walking, climbing, the tongue, guards, keys, lives                  |
+| `games/climb/climb.js`     | The Endless Climb, which makes up its floors as you go                         |
+| `games/ball-run/ride.js`   | The Big Hill and every other ball game, and the coal run                       |
+| `games/jail/naughty.js`    | The levels with the jobs swapped, for the Rec Room and the second night        |
+| `games/riot/brawl.js`      | The Pillow Riot street and the boss fights                                     |
+| `games/riot/cross.js`      | Hop the Road                                                                   |
+| `games/flight/sky.js`      | Silent Flight, the sleigh seen from behind                                     |
+| `games/ball-run/lands.js`  | What the five ball landscapes look like                                        |
+| `games/ball-run/course.js` | What the five ball landscapes do                                               |
+| `games/rec-room/arcade.js` | The Rec Room: rounds, stars, bests and saved runs                              |
+| `engine/draw.js`           | Drawing, buttons, touch, and the clock that runs it all                        |
 
 ## Changing things
 

@@ -44,7 +44,7 @@ fs.writeFileSync(path.join(dist, 'sw.js'), worker);
 const single = page
   .replace(/^\s*<link rel="(manifest|icon|apple-touch-icon)"[^>]*>\n/gm, '')
   .replace(/<link rel="stylesheet" href="([\w.]+)" \/>/g, (_, name) => `<style>\n${read(name)}</style>`)
-  .replace(/<script src="([\w./]+)"><\/script>/g, (_, name) => `<script>\n${read(name)}</script>`);
+  .replace(/<script src="([\w./-]+)"><\/script>/g, (_, name) => `<script>\n${read(name)}</script>`);
 if (/<script src|<link /.test(single)) throw new Error('The single file still points at another file');
 fs.writeFileSync(path.join(dist, 'jailhouse-hop.html'), single);
 
