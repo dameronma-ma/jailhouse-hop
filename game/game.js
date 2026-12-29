@@ -1,7 +1,9 @@
-// Jailhouse Hop: game rules, drawing and the main loop.
+// The rules of the jail break: walking, climbing, the tongue, guards, keys, ornaments and lives. step() at
+// the bottom runs all of it.
+// The names that turn up everywhere (G, f, st, bw, FY) are explained in docs/how-it-works.md.
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const key = {},
-  hit = {}; // held buttons, and buttons pressed since the last step
+  hit = {}; // key: held down right now. hit: pressed since the last step.
 const press = k => {
     if (!key[k]) hit[k] = 1;
     key[k] = 1;
@@ -9,7 +11,9 @@ const press = k => {
   release = k => {
     key[k] = 0;
   };
-// Which arrow a thumb means, from how far it is from the middle of the pad. Only ever one: it keeps going that way until the thumb is clearly on another arrow, so a wobbly thumb never turns him. Flying is the one time a corner counts as two.
+// Which arrow a thumb means, from how far it is from the middle of the pad. Only ever one: it keeps going
+// that way until the thumb is clearly on another arrow, so a wobbly thumb never turns him. Flying is the one
+// time a corner counts as two.
 const flying = () => G.state === 'play' && (st.ride === 'sleigh' || st.scene === 'sky');
 function wayTo(dx, dy, size, was = []) {
   const x = Math.abs(dx),
@@ -82,7 +86,8 @@ const POWT = 600,
   DARKT = 480,
   HURT = 110,
   BAUBLE = ['#e8283c', '#44c23c', '#fcd840', '#3c6cf0'];
-// On the naughty list, and every night after the first, the jobs are swapped. The swaps themselves are in naughty.js.
+// From the second night on, and in most of the Rec Room, the jobs are swapped. The swaps themselves are in
+// naughty.js.
 const hard = () => !!(G.naughty || G.loop > 0) && !G.climb,
   swap = k => st.flip === k;
 // The first time each thing happens, the game stops and says what it was and why.
@@ -108,8 +113,10 @@ function teach(k) {
   G.banner = null;
   return true;
 }
+// How long a lesson, and a level's opening card, stay up before a button can put them away. Neither ever leaves
+// by itself.
 const READ = 80,
-  CARD = 40; // how long a lesson, or a level's opening card, stays up before a button can put it away. Neither ever leaves by itself.
+  CARD = 40;
 let board = [
   ['NOG', 60000],
   ['HNK', 45000],
@@ -156,7 +163,8 @@ function newGame(naughty, climb = false, stage = 0) {
   Snd.sfx('coin');
   startStage();
 }
-// How fast everybody is. Each level starts quicker than the one before it, and every key, hit or flag on the way adds a little more.
+// How fast everybody is. Each level starts quicker than the one before it, and every key, hit or flag on the
+// way adds a little more.
 const pace = () => {
   G.mult =
     pushy() *
@@ -170,8 +178,9 @@ const pace = () => {
             G.heat * 0.1,
         ));
 };
+// How often a guard takes a ladder to come after him: rarely on level 2, nearly always by the end.
 const keen = () =>
-  G.climb ? 0.75 : Math.min(0.85, G.game ? 0.3 + G.round * 0.12 : 0.2 + (G.stage + G.loop * 6) * 0.14); // how often a guard takes a ladder to come after him: rarely on level 2, nearly always by the end
+  G.climb ? 0.75 : Math.min(0.85, G.game ? 0.3 + G.round * 0.12 : 0.2 + (G.stage + G.loop * 6) * 0.14);
 function hotter(why) {
   G.heat++;
   pace();
@@ -319,8 +328,10 @@ function spawnFrog(fl) {
   if (swap('hunt')) f.pow = 'hgh';
 }
 const segsOn = fl => st.segs.filter(s => s[0] === fl);
-// Nobody dangerous starts on a tiny ledge, and Big Bill, who charges and takes two licks, needs a whole floor.
-// Somebody dangerous on a short ledge has it to himself, so if this floor has no such ledge free, he goes to the nearest floor that does.
+// Nobody dangerous starts on a tiny ledge, and Big Bill, who charges and takes two licks, needs a whole
+// floor.
+// Somebody dangerous on a short ledge has it to himself, so if this floor has no such ledge free, he goes to
+// the nearest floor that does.
 function placeDuck(d, fl) {
   const bad = DUCKS[d.k].bad,
     ok = q =>
@@ -383,7 +394,8 @@ function floorAt(x, y0, y1, hw = 3) {
       best = { y: m.y, a: m.x, b: m.x + m.w, m };
   return best;
 }
-// Floors are solid. above: standing on the next floor up, out of reach except from a ladder. touching: the one test for anything meeting him.
+// Floors are solid. above: standing on the next floor up, out of reach except from a ladder. touching: the
+// one test for anything meeting him.
 const above = o => {
   const y = o.last ?? o.y;
   return !f.lad && y < f.y - 8 && FY.includes(y);
@@ -424,6 +436,7 @@ function under(x, y) {
   }
   return low;
 }
+// Two labels at once stack up, so both can be read.
 function pop(x, y, s, c = '#fcfcfc') {
   x = clamp(x, 20, W - 20);
   s = String(s);
@@ -435,7 +448,7 @@ function pop(x, y, s, c = '#fcfcfc') {
   )
     y -= 10;
   pops.push({ x, y, s, c, t: 50 });
-} // two labels at once stack up, so both can be read
+}
 function burst(x, y, cols, n = 8, v = 1.4) {
   for (let i = 0; i < n; i++)
     bits.push({ x, y, vx: R(-v, v), vy: R(-v * 1.4, 0.2), c: pick(cols), t: R(18, 40) });
@@ -478,7 +491,8 @@ function songNow() {
 }
 
 // ---------- frog ----------
-// On the ground you lick ahead, or straight up if up is all you hold. On a ladder you lick the way you are climbing. With no direction held, he looks at whoever is on the ladder with him.
+// On the ground you lick ahead, or straight up if up is all you hold. On a ladder you lick the way you are
+// climbing. With no direction held, he looks at whoever is on the ladder with him.
 function aim() {
   if (!f.lad) return key.up && !key.left && !key.right ? 'up' : '';
   if (key.up) return 'up';
@@ -499,7 +513,8 @@ function stuff(c) {
   add(50);
   if (!c.c) teach('cake');
 }
-// Whatever he throws always flies dead straight the way he faces. On a ladder it can also go straight up or down it.
+// Whatever he throws always flies dead straight the way he faces. On a ladder it can also go straight up or
+// down it.
 function hurl(way) {
   const c = f.full.c;
   f.full = false;
@@ -530,7 +545,8 @@ function stepFrog() {
     f.inv--;
     f.held = 0;
   } else if (f.inv === 1 && (++f.held > 120 || !crowded())) f.inv = 0;
-  if (!f.inv) f.fresh = false; // the blinking waits, up to two seconds, for whoever is standing on him to move
+  // The blinking waits, up to two seconds, for whoever is standing on him to move.
+  if (!f.inv) f.fresh = false;
   if (f.powT > 0) {
     f.powT--;
     if (f.powT === 0) {
@@ -580,7 +596,9 @@ function stepFrog() {
       Snd.sfx('lick');
     }
   }
-  // ladders: up or down next to one walks him onto it. Left or right on one takes him the rest of the way and off that side, so he never drops and never hangs there stuck. Only Jump lets go. A push that has already climbed one does not walk him onto the next.
+  // ladders: up or down next to one walks him onto it. Left or right on one takes him the rest of the way and
+  // off that side, so he never drops and never hangs there stuck. Only Jump lets go. A push that has already
+  // climbed one does not walk him onto the next.
   if (ud !== f.off) f.off = 0;
   if (!f.lad && ud && !f.off && !lr && free && f.ground && !(ud < 0 && f.tongue)) {
     const l = st.lad.find(
@@ -611,10 +629,11 @@ function stepFrog() {
     f.x += (f.lad.x - f.x) * 0.5;
     if (ud) f.went = ud;
     f.side = lr && !ud && !f.tongue ? f.side + 1 : 0;
+    // Near a floor, left and right step straight off.
     if (f.side > 2) {
       if (f.lad.bot - f.y < 10) f.y = f.lad.bot;
       else if (f.y - f.lad.top < 10) f.y = f.lad.top;
-    } // near a floor, left and right step straight off
+    }
     if (f.side > 6) ud = f.went;
     f.y += ud * (reta ? 1.5 : 1.05);
     if (ud) f.anim++;
@@ -678,7 +697,8 @@ function stepFrog() {
         }
       }
     }
-  // A wall only stops him walking into it. Zeroing his speed both ways let a conveyor belt pin him there for good.
+  // A wall only stops him walking into it. Zeroing his speed both ways let a conveyor belt pin him there for
+  // good.
   if (f.x < 8 + half()) {
     f.x = 8 + half();
     f.vx = Math.max(0, f.vx);
@@ -949,7 +969,8 @@ function gone(d, far) {
   if (G.climb) G.sink = Math.min(70, G.sink + 14 + 4 * Math.min(4, G.combo));
   if (d.key || swap('hunt')) progress(d.x, d.y - (far ? 56 : 34));
 }
-// Another key. It flies from whoever had it to its slot at the top of the screen, and the last one opens the exit.
+// Another key. It flies from whoever had it to its slot at the top of the screen, and the last one opens the
+// exit.
 function progress(x, y) {
   if (G.hasKey) return;
   const n = G.need - ++G.keys;
@@ -1056,7 +1077,8 @@ function takeGift(g) {
   } else pop(g.x, g.y - 12, 'PRESENT ' + G.presents + ' OF 5', '#5cf0d0');
   teach('gift');
 }
-// Whatever he threw keeps going until it meets a wall or the warden, smashing candy bars and bowling over everyone on that floor.
+// Whatever he threw keeps going until it meets a wall or the warden, smashing candy bars and bowling over
+// everyone on that floor.
 function stepCake(c) {
   c.t++;
   c.x += c.v;
@@ -1196,7 +1218,8 @@ function shy(d, dx, v) {
   d.dir = dx > 0 ? 1 : -1;
   return false;
 }
-// Nobody turns around twice in a third of a second. Two rules pulling opposite ways used to make a duck shake on the spot.
+// Nobody turns around twice in a third of a second. Two rules pulling opposite ways used to make a duck shake
+// on the spot.
 function stepDuck(d) {
   const { dir, x } = d;
   moveDuck(d);
@@ -1295,7 +1318,8 @@ function moveDuck(d) {
     return;
   }
   if (d.cool > 0) d.cool--;
-  // If a gap or some bars are between them, a dangerous one keeps walking, but only on the far part of its ledge. That always leaves room to jump over.
+  // If a gap or some bars are between them, a dangerous one keeps walking, but only on the far part of its
+  // ledge. That always leaves room to jump over.
   const g = same && D.bad && ad < 150 && floorAt(d.x, d.y - 1, d.y + 1, 1),
     apart =
       g &&
@@ -1315,18 +1339,20 @@ function moveDuck(d) {
     }
     if (Math.abs(near - d.x) < room) d.dir = dx > 0 ? -1 : 1;
     walk(d, Math.max(0.5, D.spd) * m);
+    // a short look around at each end, so he never jitters
     if (d.dir !== was) d.rest = Math.round(30 * m);
     touch(d);
     return;
-  } // a short look around at each end, so he never jitters
+  }
   if (d.pass > 0) d.pass--;
+  // Everyone backs off from a new life, and walks past him if there is a wall behind them.
   if (f.inv > 0 && (f.fresh || f.inv === 1) && same && ad < 48) {
     d.wind = d.charge = 0;
     const v = Math.max(0.6, D.spd) * m;
     if (d.pass) walk(d, v);
     else if (!shy(d, dx, v)) d.pass = 90;
     return;
-  } // everyone backs off from a new life, and walks past him if there is a wall behind them
+  }
   switch (d.k) {
     case 'snow':
     case 'card': {
@@ -1412,7 +1438,8 @@ function moveDuck(d) {
   }
   touch(d);
 }
-// Nobody joins a ledge that somebody dangerous is on or heading for, unless it is the whole floor, and nobody dangerous walks onto a tiny one. Either way there would be no way past.
+// Nobody joins a ledge that somebody dangerous is on or heading for, unless it is the whole floor, and nobody
+// dangerous walks onto a tiny one. Either way there would be no way past.
 function full(d, x, y) {
   const g = floorAt(x, y - 1, y + 1);
   if (!g || g.b - g.a > 150) return false;
@@ -1484,7 +1511,8 @@ function touch(d) {
   }
   DUCKS[d.k].bad ? die(DUCKS[d.k].name) : bonk(d.x);
 }
-// At each ladder an ornament might go down it, at each edge they fall, and after a drop they can go either way, so you never know the whole path.
+// At each ladder an ornament might go down it, at each edge they fall, and after a drop they can go either
+// way, so you never know the whole path.
 // Some of them hop.
 function roll(x, y, v) {
   const b = {
@@ -1621,7 +1649,8 @@ function stepWorld() {
     }
   }
   shots = shots.filter(s => !s.dead);
-  // Bottles float by just over his head, so he only gets one by jumping or licking up. Never two at once, and none while one is working.
+  // Bottles float by just over his head, so he only gets one by jumping or licking up. Never two at once, and
+  // none while one is working.
   if (!f.pow && !vials.length && bottles().length && --G.vialT <= 0) {
     G.vialT = R(430, 620);
     let k;
@@ -1645,7 +1674,8 @@ function stepWorld() {
   vials = vials.filter(v => !v.dead);
   for (const g of gifts) if (!g.dead && touching(g, 4, 10)) takeGift(g);
   gifts = gifts.filter(g => !g.dead);
-  // Every locked cupboard has a fruitcake on its floor to open it with. If that one gets used up, another turns up.
+  // Every locked cupboard has a fruitcake on its floor to open it with. If that one gets used up, another
+  // turns up.
   for (const g of gates)
     if (!g.broke && !f.full && !cakes.some(c => c.y === g.y) && (g.wait = (g.wait ?? 0) - 1) < 0) {
       g.wait = 240;
@@ -1752,7 +1782,8 @@ function stepBits() {
 }
 
 // ---------- flow ----------
-// A new life: your floor is emptied, everything holds still for a second, then people keep their distance until the blinking stops.
+// A new life: your floor is emptied, everything holds still for a second, then people keep their distance
+// until the blinking stops.
 function respawn() {
   G.gave = false;
   if (st.scene) {
@@ -1793,6 +1824,7 @@ function respawn() {
     for (const d of ducks)
       if (close(d)) {
         Object.assign(d, { climb: null, fall: false, vy: 0, wind: 0, charge: 0 });
+        // a key stays on its floor, at the far end
         if (d.key && segsOn(fl).some(([, a, b]) => Math.max(b - f.x, f.x - a) > 90)) {
           const [, a, b] = segsOn(fl).sort(
             (p, q) => Math.max(q[2] - f.x, f.x - q[1]) - Math.max(p[2] - f.x, f.x - p[1]),
@@ -1800,10 +1832,11 @@ function respawn() {
           d.y = f.y;
           d.x = b - f.x > f.x - a ? b - 10 : a + 10;
         } else placeDuck(d, pick(far));
-      } // a key stays on its floor, at the far end
+      }
   for (const d of ducks) if (d.k === 'goose') d.cool = Math.max(d.cool, 240);
 }
-// What the bottom line of the screen says about what is happening right now, and how long is left of it. If two things are going on, it takes turns.
+// What the bottom line of the screen says about what is happening right now, and how long is left of it. If
+// two things are going on, it takes turns.
 function status() {
   if (st.scene) return SCENES[st.scene].status();
   if (st.ride) return rideStatus();
@@ -1862,6 +1895,8 @@ function step() {
   }
   switch (G.state) {
     case 'attract':
+      // No iPad lets a page make a sound before it is touched, so the first touch wakes him and starts the
+      // music, and the next one plays.
       if (!G.woke) {
         if (Object.keys(hit).length) {
           G.woke = 1;
@@ -1869,7 +1904,7 @@ function step() {
           Snd.sfx('coin');
         }
         break;
-      } // no iPad lets a page make a sound before it is touched, so the first touch wakes him and starts the music, and the next one plays
+      }
       Snd.play('jingle');
       if (G.t > 30 && anyKey()) {
         Snd.sfx('coin');

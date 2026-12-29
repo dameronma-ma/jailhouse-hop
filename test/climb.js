@@ -1,4 +1,5 @@
-// node test/climb.js [games] [part]   Checks the endless climb: no dead ends, nothing breaks under mashing, and how high a robot gets.
+// node test/climb.js [games] [part]   Checks the endless climb: no dead ends, nothing breaks under mashing,
+//   and how high a robot gets.
 const { load, saved } = require('./_game');
 const games = +(process.argv[2] || 40),
   part = process.argv[3] || 'all',

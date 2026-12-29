@@ -1,7 +1,10 @@
 // The two games that scroll sideways.
-// "roll": Croak inside a giant glass ornament. Gumdrops, ice walls, cannons you aim, hooks for his tongue, high roads and low roads.
-// "sleigh": the coal run. The arrows fly it, it stays where you leave it, and one button drops the coal (see naughty.js).
-// Bits, pops and flung ducks are kept in screen positions here, so they get nudged along whenever the view moves.
+// "roll": Croak inside a giant glass ornament. Gumdrops, ice walls, cannons you aim, hooks for his tongue,
+// high roads and low roads.
+// "sleigh": the coal run. The arrows fly it, it stays where you leave it, and one button drops the coal (see
+// naughty.js).
+// Bits, pops and flung ducks are kept in screen positions here, so they get nudged along whenever the view
+// moves.
 let ride = null;
 const BALL = 12,
   SNOW = 40,
@@ -10,8 +13,10 @@ const BALL = 12,
   FAST = 2.6;
 
 // ---------- the hill ----------
-// Left to right: [shape, width, how far it drops (minus is up), things...]. A thing is [what, how far along, how high above the ground, more].
-// d duck, g guard, m mints (count), p present, b gumdrop, top a ledge (width), i crumbling ice (pieces), w ice wall, c cannon (where it points until you aim it),
+// Left to right: [shape, width, how far it drops (minus is up), things...]. A thing is [what, how far along,
+// how high above the ground, more].
+// d duck, g guard, m mints (count), p present, b gumdrop, top a ledge (width), i crumbling ice (pieces), w
+// ice wall, c cannon (where it points until you aim it),
 // h hook, l letter, snow starts the snowball, stop ends it, f checkpoint, end the way out.
 // The shape "thin" is solid ground until the third flag, and after that it is ice that breaks behind him.
 // What the other landscapes add is in course.js.
@@ -438,8 +443,10 @@ function stepRide() {
 }
 
 // ---------- the ornament ----------
+// How hard he can push the ball. Easy slows down everything around him, not him, or the long jumps would come
+// up short.
 const swift = () =>
-  Math.min(st.course ? 1.18 : 1.3, Math.max(1, 0.5 + 0.5 * pushy()) * (1 + G.heat * 0.05 + extra() * 0.15)); // how hard he can push the ball. Easy slows down everything around him, not him, or the long jumps would come up short.
+  Math.min(st.course ? 1.18 : 1.3, Math.max(1, 0.5 + 0.5 * pushy()) * (1 + G.heat * 0.05 + extra() * 0.15));
 const hookNear = () => {
   const b = ride.b,
     y = b.y - BALL;
@@ -543,17 +550,17 @@ function stepRoll() {
         main !== null && Math.abs(main - b.y) < 6 && segAt(b.x),
       nx = b.x + b.vx + (under1 ? under1.belt : 0),
       g = footing(nx, b.y);
+    // a wall stops him, and past an edge he falls. Over the top of a hill he stays on the snow, so he can
+    // always jump.
     if (g !== null && g < b.y - 7) {
       b.vx = Math.min(0, b.vx);
       b.vy = 0;
-    } // a wall
-    else if (g === null || g > b.y + Math.abs(b.vx) * 0.7 + 1.5) {
+    } else if (g === null || g > b.y + Math.abs(b.vx) * 0.7 + 1.5) {
       b.on = false;
       b.x = nx;
       b.y += b.vy;
       b.air = 0;
-    } // off an edge. Over the top of a hill he stays on the snow, so he can always jump.
-    else {
+    } else {
       b.vy = g - b.y;
       b.x = nx;
       b.y = g;
@@ -742,7 +749,8 @@ function stepRoll() {
   }
   chase();
 }
-// The snowball has one stretch of hill to itself. It never gives up, but it never starts from too far back either.
+// The snowball has one stretch of hill to itself. It never gives up, but it never starts from too far back
+// either.
 function chase() {
   const r = ride,
     b = r.b;
@@ -777,9 +785,11 @@ function chase() {
 }
 
 // ---------- the sleigh ----------
-// The same night every time, so it can be learned: an opening stretch, then ROUND (naughty.js) again and again until every order is filled.
+// The same night every time, so it can be learned: an opening stretch, then ROUND (naughty.js) again and
+// again until every order is filled.
 // One letter is one piece of sky:
-// m mints, d ducks on balloons, c a chimney, C a chimney and a cloud, g a guard on balloons, p a present, F a checkpoint.
+// m mints, d ducks on balloons, c a chimney, C a chimney and a cloud, g a guard on balloons, p a present, F a
+// checkpoint.
 // Each checkpoint lowers the clouds and makes the guards swing wider.
 const ROOF = 262,
   CELL = 150;
@@ -912,6 +922,7 @@ function drawMint(x, y) {
   cx.fillRect(Math.round(x) + 1, Math.round(y) + 1, 2, 2);
 }
 function drawCannon(x, y, c, full) {
+  // The ones in the air hang from balloons.
   if (!c.used && c.y < (land(c.x) ?? 1e9) - 14) {
     const k = Math.round(Math.sin(G.t * 0.06 + c.x));
     for (const s of [-1, 1]) {
@@ -919,7 +930,7 @@ function drawCannon(x, y, c, full) {
       cx.fillStyle = '#c6cbdc';
       cx.fillRect(x + s * 10, y - 17 + k, 1, 9);
     }
-  } // the ones in the air hang from balloons
+  }
   cx.save();
   cx.translate(x, y);
   cx.rotate(-c.aim);

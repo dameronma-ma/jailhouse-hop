@@ -1,4 +1,5 @@
-// node test/hills.js [rounds] [landscape]   Rolls through every landscape, every round, and says which stretch the robot falls on more than twice.
+// node test/hills.js [rounds] [landscape]   Rolls through every landscape, every round, and says which
+//   stretch the robot falls on more than twice.
 const { load } = require('./_game');
 const [rounds = 12, one] = process.argv.slice(2);
 const box = load({ helpers: ['_riders.js'] });

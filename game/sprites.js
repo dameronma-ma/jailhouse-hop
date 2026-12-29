@@ -1,4 +1,4 @@
-// Pixel art. Each letter is a palette colour, "." is see-through. All sprites face right.
+// Pixel art. Each letter is a palette color, "." is see-through. All sprites face right.
 const PAL = {
   K: '#0b0a14',
   W: '#fcfcfc',

@@ -1,12 +1,17 @@
-// The flight home, seen from behind the sleigh. The arrows fly it. The green sight sits straight ahead of him, locks onto whoever is close to it, and the sleigh does the shooting.
-// Two colours mean the same thing the whole way: green corners are his aim, and red corners show exactly where something is about to hit, so he can leave.
-// Things far away are never drawn tiny. A flock flies in, stops at a comfortable size, and stays there until it is dealt with or gets bored.
+// The flight home, seen from behind the sleigh. The arrows fly it. The green sight sits straight ahead of
+// him, locks onto whoever is close to it, and the sleigh does the shooting.
+// Two colors mean the same thing the whole way: green corners are his aim, and red corners show exactly
+// where something is about to hit, so he can leave.
+// Things far away are never drawn tiny. A flock flies in, stops at a comfortable size, and stays there until
+// it is dealt with or gets bored.
 const HZ = 138,
   REACH = 92,
   LOCK = 32; // HZ: the horizon. REACH: how far ahead of him the sight is. LOCK: how close it has to get.
+// How fast everybody is.
 const skyV = () =>
-  Math.min(1.9, pushy() * (0.88 + (G.game ? (G.round - 1) * 0.07 : G.loop * 0.1) + G.heat * 0.06)); // how fast everybody is
-// The toys got loose. hp: how many shots each one takes. act: what it does back. r: how big it is. joke: what the bottom line says about it.
+  Math.min(1.9, pushy() * (0.88 + (G.game ? (G.round - 1) * 0.07 : G.loop * 0.1) + G.heat * 0.06));
+// The toys got loose. hp: how many shots each one takes. act: what it does back. r: how big it is. joke: what
+// the bottom line says about it.
 const TOYS = {
   orn: { name: 'ORNAMENT', pts: 100, hp: 3, r: 15, joke: 'FELL OFF THE TREE' },
   plane: { name: 'TOY PLANE', pts: 200, hp: 4, r: 19, act: 'snowball', joke: 'FLYING WITH NO LICENSE' },
@@ -53,7 +58,8 @@ const FORM = {
     return [u - 38, 108 + (i % 2) * 28 + Math.sin(t * 0.03 + i) * 5];
   },
 };
-// The Nice list flight: three places, three flocks in each, and a boss. Every place has a snow globe with a light gun inside.
+// The Nice list flight: three places, three flocks in each, and a boss. Every place has a snow globe with a
+// light gun inside.
 const FLIGHT = [
   { zone: 0 },
   { form: 'row', who: 'orn orn orn orn' },
@@ -72,7 +78,8 @@ const FLIGHT = [
   { form: 'vee', who: 'nut ginger nut ginger nut', gift: 1 },
   { boss: 3 },
 ];
-// In a run every round is one place: four flocks and a boss. Later rounds bring bigger flocks and tougher toys, up to a point.
+// In a run every round is one place: four flocks and a boss. Later rounds bring bigger flocks and tougher
+// toys, up to a point.
 function flightFor(r) {
   if (!G.game) return FLIGHT;
   const q = rnd(r * 313 + 9),
@@ -346,7 +353,8 @@ function stepFlyer(b, d, V) {
   if (b.ft > 620 + d.i * 12) d.does = 'away';
 }
 // ---------- what they do back ----------
-// Only so many things are ever on their way to him: one at first, two later. He always sees where, and always has time.
+// Only so many things are ever on their way to him: one at first, two later. He always sees where, and always
+// has time.
 function throwAt(b, k, x0, y0, x, y, more = {}) {
   const I = INBOUND[k];
   const o = { k, x0, y0, x, y, t: 0, time: I.time, r: I.r, why: I.why, ...more };
@@ -530,8 +538,10 @@ function stepDrop(b, o, m) {
   }
 }
 // ---------- the boss ----------
-// Every boss is covered in lights. Shoot them all out and it goes down. trick: how it fights back, and each one is different.
-// drops: one, then one on each side. nuts: three across, so go over or under. ram: slows you with snow, then charges. chase: three quick ones, each aimed at where you are by then.
+// Every boss is covered in lights. Shoot them all out and it goes down. trick: how it fights back, and each
+// one is different.
+// drops: one, then one on each side. nuts: three across, so go over or under. ram: slows you with snow, then
+// charges. chase: three quick ones, each aimed at where you are by then.
 const CHIEFS = [
   {
     k: 'mother',
@@ -790,7 +800,8 @@ SCENES.sky = {
 };
 
 // ---------- drawing ----------
-// This one game is drawn smooth instead of in big square dots: while it is on, the screen has four times as many dots each way (see sharp in draw.js).
+// This one game is drawn smooth instead of in big square dots: while it is on, the screen has four times as
+// many dots each way (see sharp in draw.js).
 // Every toy is painted once, large, and then stamped wherever it is needed at whatever size.
 const INK = '#1c1034',
   arts = {},

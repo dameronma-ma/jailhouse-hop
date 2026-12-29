@@ -1,4 +1,5 @@
-// Stage maps. Floors are numbered 0 (bottom) to 5 (top); x runs 8 to 216.
+// Who is in the jail, what the bottles do, and the maps. Floors are numbered 0 (bottom) to 5 (top), and x
+// runs from 8 to 216.
 const W = 224,
   H = 288,
   FY = [272, 232, 192, 152, 112, 72, 32, -8, -48]; // the last three are only used by the endless climb
@@ -12,8 +13,8 @@ const DUCKS = {
   bill: { name: 'BIG BILL', crime: 'KNEECAPPED A GINGERBREAD MAN', pts: 1000, spd: 0.4, hp: 2, bad: 1 },
   goose: { name: 'THE GUARDS', crime: 'NONE. THEY JUST LOVE RULES.', pts: 1500, spd: 0.55, bad: 1 },
 };
+// Shown on the wanted posters.
 const NOTES = {
-  // shown on the wanted posters
   pip: 'SMALL. ONLY BUMPS YOU.',
   snow: 'THROWS SNOWBALLS. ONLY BUMPS YOU.',
   cook: 'RUNS AWAY. ONLY BUMPS YOU.',
@@ -166,8 +167,9 @@ const LESSONS = {
   ],
 };
 // Every door opens with keys. What changes is who has them and how you get them.
-// art: which backdrop. need (nice, naughty): how many keys. In a tip, # is the number that matters. grow: what makes it harder as you go.
-// bad: the naughty list. Nothing extra is thrown at you there. The jobs are swapped instead, and flip names the swap (see naughty.js).
+// art: which backdrop. need (nice, naughty): how many keys. In a tip, # is the number that matters. grow:
+// what makes it harder as you go.
+// bad: what changes when the jobs are swapped. flip names the swap (see naughty.js).
 const STAGES = [
   {
     name: 'CELL BLOCK',

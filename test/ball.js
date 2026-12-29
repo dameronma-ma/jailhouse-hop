@@ -1,4 +1,5 @@
-// node test/ball.js [games] [roll|high]   Can the hill be finished, how long does it take, and where do people crash?
+// node test/ball.js [games] [roll|high]   Can the hill be finished, how long does it take, and where do
+//   people crash?
 const { load, saved } = require('./_game');
 const games = +(process.argv[2] || 30);
 const box = load({ saved: saved(), helpers: ['_pilots.js'] });

@@ -1,5 +1,7 @@
-// node test/arcade.js rules               Checks what a player relies on in the rounds, the menus and the new games.
-// node test/arcade.js street,duel,cross   Mashes random buttons in those games for a long time, which must never break or trap anybody.
+// node test/arcade.js rules               Checks what a player relies on in the rounds, the menus and the new
+//   games.
+// node test/arcade.js street,duel,cross   Mashes random buttons in those games for a long time, which must
+//   never break or trap anybody.
 const { load } = require('./_game');
 const what = process.argv[2] || 'rules',
   saved = {};

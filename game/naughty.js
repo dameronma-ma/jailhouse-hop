@@ -1,5 +1,8 @@
-// The naughty list. Nothing extra is thrown at him here. Instead the jobs are swapped: now Croak is the trouble.
-// stages.js names the swap for each level, and the rest of the game asks swap('hunt') and so on. Everything a swap does is below, in level order.
+// The same levels with the jobs swapped: now Croak is the trouble. Six of the Rec Room games are these, and
+// so is every night after the first.
+// Nothing extra is ever thrown at him here. stages.js names the swap for each level, and the rest of the game
+// asks swap('hunt') and so on.
+// Everything a swap does is below, in level order.
 const PILE = 64,
   LAMPS = [900, 1300];
 

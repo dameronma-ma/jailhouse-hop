@@ -1,4 +1,5 @@
-// node test/rules.js [rules|nice|naughty]   Plays the real game code without a screen and checks the rules a player relies on.
+// node test/rules.js [rules|nice|naughty]   Plays the real game code without a screen and checks the rules a
+//   player relies on.
 const { load, random, saved } = require('./_game');
 const part = process.argv[2] || 'all',
   wants = p => part === 'all' || part === p;
@@ -1697,7 +1698,8 @@ for (const naughty of [false, true])
           stuck = !f.ground && !f.lad && !f.zip ? stuck + 1 : 0;
           if (stuck > 200) note('Croak never lands', tag);
           for (const d of g.ducks) {
-            // When Croak is big, the small ones panic and dart about, so only a calm duck counts as flickering.
+            // When Croak is big, the small ones panic and dart about, so only a calm duck counts as
+            // flickering.
             if (f.pow === 'hgh') d.flips = [];
             if (d.dir !== d.was) {
               d.was = d.dir;

@@ -1,4 +1,5 @@
-// node test/screens.js   Draws every screen of the game with the real drawing code and a strict pretend canvas, then plays with real taps, keys and the Exit button.
+// node test/screens.js   Draws every screen of the game with the real drawing code and a strict pretend
+//   canvas, then plays with real taps, keys and the Exit button.
 // The other checks never run draw.js, so a level drawn with no floors would get past all of them.
 const { FILES, load, random, read } = require('./_game');
 let drawn = null,

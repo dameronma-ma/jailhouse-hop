@@ -1,4 +1,5 @@
-// node test/thumbs.js [adult|child]   Climbs every ladder with unsteady thumbs. A thumb cannot feel glass: it lands off center, drifts, and reacts late.
+// node test/thumbs.js [adult|child]   Climbs every ladder with unsteady thumbs. A thumb cannot feel glass: it
+//   lands off center, drifts, and reacts late.
 const { load } = require('./_game');
 const box = load();
 box.inside(() => {
@@ -51,7 +52,8 @@ const HANDS = {
   },
   DIR = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
 const goalOf = (A, n) => A.FY[n];
-// One try: walk to a ladder, climb it, and stand still on the next floor. clean = never fell off, never walked away from the top, and done in 6 seconds.
+// One try: walk to a ladder, climb it, and stand still on the next floor. clean = never fell off, never
+// walked away from the top, and done in 6 seconds.
 function climb(A, kind, hand, s, [fl, lx], from, down) {
   const H = HANDS[hand],
     goal = A.FY[down ? fl : fl + 1],
@@ -79,7 +81,8 @@ function climb(A, kind, hand, s, [fl, lx], from, down) {
     seen.push([A.f.x, A.f.y, !!A.f.lad]);
     const [x, y, lad] = seen[Math.max(0, seen.length - 1 - H.lag)],
       there = Math.abs(y - goal) < 1;
-    // Like a person, it judges how long to hold for the distance, lets go, looks, then tries the ladder or taps again.
+    // Like a person, it judges how long to hold for the distance, lets go, looks, then tries the ladder or
+    // taps again.
     const v = down ? 'down' : 'up';
     let next = null;
     if (there) next = null;

@@ -1,5 +1,7 @@
-// The road, seen from above. One press is one hop, and Jump hops two. Traffic flattens you, and in the river you ride the ice.
-// On the Naughty list it is the getaway: get across once. In the rec room he steals presents from the far side and hops them home.
+// The road, seen from above. One press is one hop, and Jump hops two. Traffic flattens you, and in the river
+// you ride the ice.
+// On the Naughty list it is the getaway: get across once. In the rec room he steals presents from the far
+// side and hops them home.
 // Row 0 is home, 1 to 5 the road, 6 the island, 7 to 11 the river, 12 the far side. A row is 16 high.
 const ROWH = 16,
   HOME = 0,

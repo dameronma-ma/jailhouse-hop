@@ -1,4 +1,5 @@
-// node test/rounds.js [games] [last round] [tries]   A robot plays the floor games and rides of the Rec Room round after round, to see that every round can be won.
+// node test/rounds.js [games] [last round] [tries]   A robot plays the floor games and rides of the Rec Room
+//   round after round, to see that every round can be won.
 const { load } = require('./_game');
 const [games = 'hunt,food,dark,guard,snow,coal', upto = 8, tries = 4] = process.argv.slice(2);
 const box = load({

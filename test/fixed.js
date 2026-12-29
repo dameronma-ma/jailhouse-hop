@@ -87,10 +87,11 @@ box.inside(() => {
                 }
                 release(k);
               }
+              // The warden took the sleigh while we waited, or midnight struck.
               if (G.state !== 'play') {
                 tries--;
                 continue;
-              } // the warden took the sleigh while we waited, or midnight struck
+              }
               if (far < 6) {
                 const why =
                   (f.lad
@@ -105,7 +106,8 @@ box.inside(() => {
             }
       return [tries, bad];
     },
-    // Whole robot games. How often does a new life end because someone was standing on him when the blinking stopped?
+    // Whole robot games. How often does a new life end because someone was standing on him when the blinking
+    // stopped?
     respawn() {
       let lives = 0,
         quick = 0,

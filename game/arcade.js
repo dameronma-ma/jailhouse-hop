@@ -1,10 +1,12 @@
-// Rounds, bests and saved runs. The Naughty list and every game in the rec room keep going, round after round, until the lives run out.
+// Rounds, bests and saved runs. The Naughty list and every game in the rec room keep going, round after
+// round, until the lives run out.
 // Everything here is kept on this device only.
+// How hard: one rule, how fast everybody is.
 const TOUGH = [
   ['EASY', 0.82, 'EVERYTHING IS SLOWER'],
   ['MEDIUM', 1, 'THE USUAL SPEED'],
   ['HARD', 1.2, 'EVERYTHING IS FASTER'],
-]; // how hard: one rule, how fast everybody is
+];
 const LANDS = [
     [
       'SNOW HILL',
@@ -60,10 +62,12 @@ let bests = store('croak-bests') || {},
 }
 const choices = () => store('croak-choices', { tough: G.tough, land: G.land, hill: G.hill });
 const pushy = () => TOUGH[G.tough][1]; // the one number that How Hard changes
-const extra = () => (G.game ? (G.round - 1) * 0.06 : G.loop * 0.08); // how much faster this round, or this night, is than the first
+// How much faster this round, or this night, is than the first.
+const extra = () => (G.game ? (G.round - 1) * 0.06 : G.loop * 0.08);
 
 // ---------- the games ----------
-// make: what a round of it is, as a stage. Rounds change by getting faster, by asking for more, and by moving somewhere else, never by piling things on.
+// make: what a round of it is, as a stage. Rounds change by getting faster, by asking for more, and by moving
+// somewhere else, never by piling things on.
 const mirror = s => ({
   ...s,
   back: 1,
@@ -78,7 +82,8 @@ const mirror = s => ({
   conv: s.conv && Object.fromEntries(Object.entries(s.conv).map(([k, v]) => [k, -v])),
   warden: s.warden && s.warden.map(([k, x, d]) => [k, W - x, -d]),
 });
-// A tower level with somebody else's job in it. on: which buildings it visits, one a round, and every second visit is the other way around.
+// A tower level with somebody else's job in it. on: which buildings it visits, one a round, and every second
+// visit is the other way around.
 function tower(job, on, r, more = {}) {
   const n = on[(r - 1) % on.length],
     base = STAGES[n],
@@ -320,11 +325,12 @@ function newRun(id, saved) {
   G.beat = 0;
   Snd.sfx('coin');
   startStage();
+  // The page he just started from already said what to do. A surprise has to introduce itself.
   if (!gameNow().parts && G.round === 1 && !(gameNow().land && G.land === RANDOM)) {
     go('play');
     G.ready = 50;
     Snd.play(st.song, 1);
-  } // the page he just started from already said what to do. A surprise has to introduce itself
+  }
 }
 // Best round and best score are kept apart, because a good run can beat one and not the other.
 function keepBest(done = 0) {
@@ -453,7 +459,8 @@ function openShelf(i) {
     openSetup(REC[i]);
   }
 }
-// The card before a level has the same choice on it, on the Nice list and the climb. In a run of rounds it is settled at the start, or the bests would mean nothing.
+// The card before a level has the same choice on it, on the Nice list and the climb. In a run of rounds it is
+// settled at the start, or the bests would mean nothing.
 const cardRows = () => (G.game ? [] : ['tough', ...(st.ride === 'roll' && !st.flip ? ['hill'] : [])]);
 function stepCard() {
   const rows = cardRows();
@@ -479,14 +486,16 @@ function cardChange(row, d) {
 }
 
 // ---------- where to roll ----------
-// One picture for each landscape, opened from the page before Ball Run and from the card of the Big Hill. A run can also go through them in order. Either can be a surprise.
+// One picture for each landscape, opened from the page before Ball Run and from the card of the Big Hill. A
+// run can also go through them in order. Either can be a surprise.
 const another = l => (l + 1 + Math.floor(Math.random() * 4)) % 5; // any landscape but this one
+// Never the same one twice in a row, and the same again when a run is picked up later.
 const surprise = r => {
   const q = rnd(G.seed || 1);
   let l = Math.floor(q() * 5);
   for (let k = 1; k < r; k++) l = (l + 1 + Math.floor(q() * 4)) % 5;
   return l;
-}; // never the same one twice in a row, and the same again when a run is picked up later
+};
 function hillNow(again) {
   if (G.hill !== RANDOM) return G.hill;
   if (!again || !(G.roll >= 0)) G.roll = G.roll >= 0 ? another(G.roll) : Math.floor(Math.random() * 5);

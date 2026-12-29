@@ -1,4 +1,4 @@
-// Drawing, input wiring and the frame loop.
+// Draws the jail, the menus and the words on top, listens to the buttons, and runs the clock.
 const screen = document.getElementById('screen'),
   cx = screen.getContext('2d');
 cx.imageSmoothingEnabled = false;
@@ -19,6 +19,7 @@ const rim = art => {
     x.drawImage(s, i, j);
   return [c, x];
 };
+// Hot coal has a glowing edge, so he sees it on a dark night.
 {
   const a = SPR.coal,
     [c, x] = mk(a.width + 2, a.height + 2);
@@ -35,7 +36,7 @@ const rim = art => {
   x.globalCompositeOperation = 'source-over';
   x.drawImage(a, 1, 1);
   SPR.coal = SPL.coal = c;
-} // hot coal has a glowing edge, so he sees it on a dark night
+}
 const [keyRim, kr] = rim(ART.key),
   [keyLit, kl] = rim(ART.key),
   keyOff = paint(ART.key, { Y: '#44447a', y: '#34376e' });
@@ -118,7 +119,8 @@ function bars(x, x0, y0, w, h, gap) {
     }
 }
 
-// The bulb string is only for looks, until a plug is pulled. Then it goes dark and fills up again, and when it is full the lights are back.
+// The bulb string is only for looks, until a plug is pulled. Then it goes dark and fills up again, and when
+// it is full the lights are back.
 function lights() {
   const dark = G.dark > 0 && ['play', 'dying'].includes(G.state),
     on = dark ? Math.floor((1 - G.dark / DARKT) * 24) : 99;
@@ -234,7 +236,8 @@ function snow() {
   cx.fillStyle = '#fff';
   for (const s of flakes) cx.fillRect(Math.round(s.x), Math.round(s.y), s.s > 0.5 ? 2 : 1, s.s > 0.5 ? 2 : 1);
 }
-// The bottom line: what is happening to you and how long it lasts. When nothing is, it reads out the last duck's crime.
+// The bottom line: what is happening to you and how long it lasts. When nothing is, it reads out the last
+// duck's crime.
 function ticker() {
   cx.fillStyle = '#07060f';
   cx.fillRect(0, 279, W, 9);
@@ -621,6 +624,7 @@ function drawTower() {
   plugs.forEach(drawPlug);
   for (const g of gifts) put('present', g.x, g.y);
   for (const g of gates)
+    // The whole cupboard is barred, not just its edge.
     if (!g.broke) {
       const w = Math.floor((g.side > 0 ? 213 - g.x : g.x - 11) / 9) * 9;
       bars(cx, g.side > 0 ? g.x : g.x - w, g.y - 32, w, 32, 9);
@@ -632,7 +636,7 @@ function drawTower() {
         cx.fillRect(x - 8, g.y - 22, 16, 11);
         cx.drawImage(SPR.cake, x - 6, g.y - 21);
       }
-    } // the whole cupboard is barred, not just its edge
+    }
   if (warden) {
     const w = warden;
     if (!w.dead || w.y < 330)
@@ -1051,7 +1055,8 @@ function drawSelect() {
   });
   T8('PICK ONE, THEN JUMP', 112, 264, '#c6cbdc', 0.5);
 }
-// A level's opening card. It waits for you. The picture shows the job, the orange line says what makes it harder as you go, and the bars say how this level compares with the others.
+// A level's opening card. It waits for you. The picture shows the job, the orange line says what makes it
+// harder as you go, and the bars say how this level compares with the others.
 function drawCast() {
   const y = 158,
     bob = Math.round(Math.sin(G.t * 0.1) * 2),
@@ -1313,7 +1318,8 @@ function drawInitials() {
   T8('JUMP FOR THE NEXT ONE', 112, 226, '#c6cbdc', 0.5);
 }
 
-// The flying game is drawn smooth, so while it is on, or on the page before it, the screen has FINE times as many dots each way.
+// The flying game is drawn smooth, so while it is on, or on the page before it, the screen has FINE times as
+// many dots each way.
 let fine = 1;
 const smooth = () =>
   G.state === 'setup'
@@ -1511,6 +1517,7 @@ for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'])
     });
 }
 for (const k of ['jump', 'tongue', 'start'])
+  // A keyboard or a screen reader pressing the button.
   $(k).addEventListener('click', e => {
     if (e.detail === 0) {
       press(k);
@@ -1519,7 +1526,7 @@ for (const k of ['jump', 'tongue', 'start'])
         show();
       }, 80);
     }
-  }); // a keyboard or a screen reader pressing the button
+  });
 const tap = k => {
   press(k);
   setTimeout(() => release(k), 60);
@@ -1587,7 +1594,8 @@ screen.addEventListener('pointerdown', e => {
   }
   if (G.state !== 'play') tap('jump');
 });
-// touch-action alone is not enough: a busy iPad can zoom on a double tap before the page has answered, and then nothing zooms it back.
+// touch-action alone is not enough: a busy iPad can zoom on a double tap before the page has answered, and
+// then nothing zooms it back.
 document.addEventListener(
   'touchstart',
   e => {
@@ -1637,7 +1645,8 @@ function marquee() {
 }
 let fitFor = '',
   fitAt = 0;
-// Opened from an iPad's Home Screen, the height first includes the bar with the clock and settles a moment after loading, so labels() keeps checking it.
+// Opened from an iPad's Home Screen, the height first includes the bar with the clock and settles a moment
+// after loading, so labels() keeps checking it.
 function fit() {
   const cab = $('cab'),
     wide = innerWidth,
@@ -1646,7 +1655,8 @@ function fit() {
     land = wide > tall && (touch || tall <= 520),
     phone = !land && (touch || wide <= 500),
     dpr = devicePixelRatio || 1;
-  cab.style.minHeight = touch ? tall + 'px' : ''; // Safari keeps the old height if this is left to the stylesheet's 100%.
+  // Safari keeps the old height if this is left to the stylesheet's 100%.
+  cab.style.minHeight = touch ? tall + 'px' : '';
   const other = land
       ? 14
       : phone
@@ -1657,7 +1667,8 @@ function fit() {
   const snap = Math.floor(s * dpr) / dpr;
   if (snap / s > (phone || land ? 0.96 : 0.86)) s = snap;
   s = Math.max(0.9, s);
-  // The marquee grows with the screen, so at one window size only ever shrink, or the two can chase each other forever.
+  // The marquee grows with the screen, so at one window size only ever shrink, or the two can chase each
+  // other forever.
   const now = wide + 'x' + tall;
   if (now === fitFor) s = Math.min(s, fitAt);
   fitFor = now;
@@ -1711,7 +1722,8 @@ function frame(now) {
   draw();
   labels();
 }
-// The picture on the button shows what it does right now: his tongue, his pillow, the big shot, or the thing he is about to throw.
+// The picture on the button shows what it does right now: his tongue, his pillow, the big shot, or the thing
+// he is about to throw.
 let pic = null;
 function pictures(now, held) {
   const L = $('lickpic').getContext('2d'),

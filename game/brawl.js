@@ -1,8 +1,13 @@
-// The Naughty list is a pillow riot. A round is a street to clear, a one-on-one with whoever runs it, and a road to hop across (cross.js).
-// It is all happening up close, so everyone is drawn two or three times as big. Nobody gets hurt: it is pillows and feathers.
-// A scene is a whole different way to play. Each one has start, spot (a new life), step, draw, status and verb (the word on the Lick button).
+// The Naughty list is a pillow riot. A round is a street to clear, a one-on-one with whoever runs it, and a
+// road to hop across (cross.js).
+// It is all happening up close, so everyone is drawn two or three times as big. Nobody gets hurt: it is
+// pillows and feathers.
+// A scene is a whole different way to play. Each one has start, spot (a new life), step, draw, status and
+// verb (the word on the Lick button).
 const SCENES = {};
-let bw = null; // the scene being played. bw.me is Croak: x along the street, z how far forward on the floor, h how high off it.
+// The scene being played. bw.me is Croak: x along the street, z how far forward on the floor, h how high off
+// it.
+let bw = null;
 const quick = () => Math.min(1.9, pushy() * (0.9 + G.round * 0.07)); // how fast everybody is this round
 const HEARTS = 5,
   SWING = 17,
@@ -30,7 +35,8 @@ function drift() {
       b.vy = Math.min(0.5, b.vy + 0.03);
     }
 }
-// His pillow. Pressing again near the end of a swing goes straight into the next one, and the third one in a row sends them flying.
+// His pillow. Pressing again near the end of a swing goes straight into the next one, and the third one in a
+// row sends them flying.
 function swinging(m, free) {
   if (hit.tongue) m.buf = 11;
   else if (m.buf > 0) m.buf--;
@@ -90,7 +96,8 @@ function combo(x, y) {
 }
 
 // ---------- the street ----------
-// hp: hits he takes. wind: how long he holds his pillow up first. reach: how close he gets. far: throws things instead. runs: runs away.
+// hp: hits he takes. wind: how long he holds his pillow up first. reach: how close he gets. far: throws
+// things instead. runs: runs away.
 const FOES = {
   pip: { hp: 2, v: 0.8, wind: 40, reach: 28 },
   snow: { hp: 2, v: 0.6, wind: 44, far: 1 },
@@ -101,13 +108,14 @@ const FOES = {
   goose: { hp: 4, v: 0.7, wind: 36, reach: 32 },
   bill: { hp: 8, v: 0.55, wind: 52, reach: 110 },
 };
+// Who turns up, round by round.
 const CREW = [
   ['pip', 'pip', 'snow'],
   ['pip', 'snow', 'nog'],
   ['nog', 'card', 'pip', 'book'],
   ['nog', 'goose', 'snow', 'book'],
   ['goose', 'bill', 'card', 'nog', 'book'],
-]; // who turns up, round by round
+];
 const STREETS = [
     ['CELL BLOCK', 'deck'],
     ['MESS HALL', 'wish'],
@@ -120,6 +128,7 @@ function layStreet() {
   const r = G.round,
     q = rnd(r * 131 + 7),
     crew = CREW[Math.min(4, r - 1)],
+    // The crook with the cocoa is always in the second and fourth fight.
     waves = [2, 3, 3, 4].map((n, i) => {
       const list = [];
       for (let k = 0; k < n + (r > 1 ? 1 : 0) + (r > 4 ? 1 : 0); k++) {
@@ -133,7 +142,7 @@ function layStreet() {
       }
       if (i % 2) list[list.length - 1] = 'cook';
       return list;
-    }); // the crook with the cocoa is always in the second and fourth fight
+    });
   bw = {
     cam: 0,
     me: { x: 40, z: 50, h: 0, vh: 0, dir: 1, chain: 0, sw: 0 },
@@ -160,12 +169,13 @@ function layStreet() {
   if (r > 1) bw.drops.push({ k: 'cake', x: STOP * 3 + 160, z: 60 });
   seat();
 }
+// Where he is on the screen, for the pop-ups.
 function seat() {
   const b = bw;
   f.x = b.me.x - b.cam;
   f.y = BACKY + b.me.z - b.me.h;
   f.dir = b.me.dir;
-} // where he is on the screen, for the pop-ups
+}
 const spotOn = o => [o.x - bw.cam, BACKY + o.z - (o.h || 0)],
   bigness = k => SPR[k + '1'].height * 2;
 function sendIn(k, i) {
@@ -208,7 +218,8 @@ function streetHurt(why, dir) {
   pop(f.x, f.y - 42, b.hearts + (b.hearts > 1 ? ' HEARTS LEFT' : ' HEART LEFT'), '#ff4458');
   return true;
 }
-// n: how much it takes off him. big: it sends him flying. Somebody with one hit left is dizzy, and so is anybody hit from above. Dizzy ones can be licked up and thrown.
+// n: how much it takes off him. big: it sends him flying. Somebody with one hit left is dizzy, and so is
+// anybody hit from above. Dizzy ones can be licked up and thrown.
 function whack(d, n, dir, big, air) {
   const [x, y] = spotOn(d),
     top = y - bigness(d.k);
@@ -738,7 +749,8 @@ SCENES.street = {
 };
 
 // ---------- the duel ----------
-// One boss, one trick each. His card says how to beat the trick, and from the second time around he also knows somebody else's.
+// One boss, one trick each. His card says how to beat the trick, and from the second time around he also
+// knows somebody else's.
 const BOSSES = [
   {
     k: 'nog1',
@@ -875,10 +887,12 @@ function bossHurt(n, big) {
     G.shake = 10;
     return;
   }
+  // A hit in time stops his swing.
   if (w.does === 'wind' && w.act === 'swipe') {
     w.does = 'walk';
     w.rest = 40;
-  } // a hit in time stops his swing
+  }
+  // Three hits and he hops out of reach, then tries his trick.
   if (w.tired >= 3 && !(w.dizzy > 20)) {
     w.tired = 0;
     w.dizzy = 0;
@@ -887,7 +901,7 @@ function bossHurt(n, big) {
     w.from = w.x;
     w.to = w.x > b.me.x ? (w.x > 190 ? 44 : 196) : w.x < 34 ? 180 : 28;
     Snd.sfx('quack');
-  } // three hits and he hops out of reach, then tries his trick
+  }
 }
 function stepDuel() {
   const b = bw,
@@ -1220,7 +1234,8 @@ function lay(c, x, y, a, s) {
   cx.drawImage(c, Math.round((-c.width * s) / 2), Math.round((-c.height * s) / 2), c.width * s, c.height * s);
   cx.restore();
 }
-// Somebody with a pillow. pose: a number from 0 to 1 is how far through a swing he is, or 'up', 'block' or nothing.
+// Somebody with a pillow. pose: a number from 0 to 1 is how far through a swing he is, or 'up', 'block' or
+// nothing.
 function fighter(k, x, y, dir, s, pose, mine) {
   const c = PILLOWS[mine ? 'me' : 'foe'],
     h = SPR[k].height,

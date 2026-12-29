@@ -1,5 +1,6 @@
 // The endless climb. Floors are made up as you go, and the eggnog never stops rising.
-// Only nine floors exist at once. When the view has moved up a whole floor, everything slides down 40 and a new floor goes on top,
+// Only nine floors exist at once. When the view has moved up a whole floor, everything slides down 40 and a
+// new floor goes on top,
 // so every other rule can keep counting floors from the bottom of the screen.
 const ZONES = [
     ['CELL BLOCK', 'deck'],
@@ -118,7 +119,8 @@ function makeRow(n) {
   }
   return r;
 }
-// Ladders and bells between two floors. Every pair of floors gets at least one ladder, and it is never right above the one you came up.
+// Ladders and bells between two floors. Every pair of floors gets at least one ladder, and it is never right
+// above the one you came up.
 function link(lo, hi) {
   const ok = [];
   for (let x = 18; x <= 206; x += 2)
@@ -178,7 +180,9 @@ function addRow(n) {
       i,
     );
 }
-// Put a duck on a ledge that has room for it. There is never more than one dangerous one on a ledge unless it is the whole floor, and a guard on a short ledge has it to himself, so there is always a way across. Big Bill only ever gets a whole floor.
+// Put a duck on a ledge that has room for it. There is never more than one dangerous one on a ledge unless it
+// is the whole floor, and a guard on a short ledge has it to himself, so there is always a way across. Big
+// Bill only ever gets a whole floor.
 function crowd(k, [a, b], y) {
   const here = ducks.filter(d => !d.dead && d.y === y && d.x >= a && d.x <= b),
     w = b - a,
@@ -300,7 +304,8 @@ function stepClimb() {
       }
   if (f.y - 4 > G.nog || f.y + G.cam > 302) ouch('THE EGGNOG');
 }
-// A new life goes on the floor he was on, or the lowest one still on the screen, with the eggnog pushed well below it.
+// A new life goes on the floor he was on, or the lowest one still on the screen, with the eggnog pushed well
+// below it.
 function climbSpot() {
   spawnFrog(
     clamp(

@@ -1,14 +1,22 @@
-// What is different about each landscape of the ball run: what the ground does, what is in the way, and how tough it is.
+// What is different about each landscape of the ball run: what the ground does, what is in the way, and how
+// tough it is.
 // One rule each, and it never changes:
 //   Snow Hill    hills, hooks and cannons, and the snowball that chases him
-//   Candy Land   jelly bounces him by itself, and hold jump goes higher. Chocolate is sticky, so jump over it.
-//   Ice Cave     the ice cracks behind him, so keep rolling. Icicles shake before they drop, so roll past fast or wait. A fast hit smashes a wall.
-//   Toy Factory  the arrows show which way a belt pulls. A stamper turns red before it drops, and he waits for green.
+//   Candy Land   jelly bounces him by itself, and hold jump goes higher. Chocolate is sticky, so jump over
+//                it.
+//   Ice Cave     the ice cracks behind him, so keep rolling. Icicles shake before they drop, so roll past
+//                fast or wait. A fast hit smashes a wall.
+//   Toy Factory  the arrows show which way a belt pulls. A stamper turns red before it drops, and he waits
+//                for green.
 //   Giant Tree   swing from hook to hook, and ride leaves that go up and down
-// A round is put together out of the pieces below, a different mix every round. Every piece starts and ends on solid ground with room to get going, and a robot plays each one.
-// The letters are the same as in ride.js, plus: jelly and belt (what this piece of ground does, and how hard a belt pulls), goo chocolate (width),
-// ici an icicle (how high it hangs), press a stamper (how far into its beat it starts), lift a leaf (width, how far it moves, how long that takes). The shape "ice" is always ice.
-// A piece is [how tough it is from 1 to 3, what it is made of]. high: pieces with a letter on a hard way round.
+// A round is put together out of the pieces below, a different mix every round. Every piece starts and ends
+// on solid ground with room to get going, and a robot plays each one.
+// The letters are the same as in ride.js, plus: jelly and belt (what this piece of ground does, and how hard
+// a belt pulls), goo chocolate (width),
+// ici an icicle (how high it hangs), press a stamper (how far into its beat it starts), lift a leaf (width,
+// how far it moves, how long that takes). The shape "ice" is always ice.
+// A piece is [how tough it is from 1 to 3, what it is made of]. high: pieces with a letter on a hard way
+// round.
 const FLAG = ['flat', 60, 0, ['f', 30, 0]],
   LAST = ['flat', 300, 0, ['end', 110, 0]];
 const PIECES = [
@@ -372,7 +380,8 @@ const PIECES = [
     ],
   },
 ];
-// Snow Hill in a run is the hill from the Nice list, a few stretches at a time. A stretch is everything between two flags.
+// Snow Hill in a run is the hill from the Nice list, a few stretches at a time. A stretch is everything
+// between two flags.
 const STRETCH = (() => {
   const out = [[]];
   for (const p of COURSE) {

@@ -1,5 +1,6 @@
 // The five landscapes of the ball run. Each has its own look, and its own feel under the ball.
-// A look is three pictures that slide at different speeds (sky, far, near) and a way to paint one column of ground.
+// A look is three pictures that slide at different speeds (sky, far, near) and a way to paint one column of
+// ground.
 const LANDSONG = ['jingle', 'rest', 'wish', 'deck', 'bells'],
   TILE = 448;
 const landPics = [];
@@ -359,7 +360,8 @@ function landBack(l, cam) {
   cx.fillStyle = 'rgba(6,8,30,.22)';
   cx.fillRect(0, 24, W, H);
 }
-// One column of ground: wx is where it is along the course, seg the piece it belongs to. Jelly wobbles where he hit it, and the arrows on a belt go the way it pulls.
+// One column of ground: wx is where it is along the course, seg the piece it belongs to. Jelly wobbles where
+// he hit it, and the arrows on a belt go the way it pulls.
 function groundCol(l, x, wx, y, seg) {
   const L = LOOK[l];
   if (seg.hit > 0 && !calm) {
@@ -583,7 +585,8 @@ function spotOf(l) {
   }
   return spotArt[l];
 }
-// All of them is five strips. Random keeps changing its mind. plain leaves the question mark out where there is no room for it.
+// All of them is five strips. Random keeps changing its mind. plain leaves the question mark out where there
+// is no room for it.
 function spotPic(l, x, y, w, h, plain) {
   const sx = (SPOTW - w) >> 1,
     sy = SPOTH - h;
