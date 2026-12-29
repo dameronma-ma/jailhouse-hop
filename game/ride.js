@@ -255,7 +255,7 @@ function startRide() {
   Object.assign(ride, {
     kind: st.ride,
     back: st.ride === 'roll' ? 60 : 0,
-    start: st.ride === 'roll' ? 60 : 0,
+    start: 60,
     chain: 0,
     chainT: 0,
     cx: 0,
@@ -415,7 +415,6 @@ function letter(o) {
 function finishRide() {
   G.bonus = Math.max(500, Math.round(st.par - ride.sec / 60) * 50 + 500);
   G.paid = 0;
-  f.full = false;
   add(G.bonus);
   go('clear');
   Snd.play(null);
@@ -808,7 +807,6 @@ function layNight() {
     mints: [],
     gifts: [],
     flags: [],
-    lumps: [],
     len: 250,
   };
   stretch(r, 'mccdcFcgcCcpcFccCdcgcF' + ROUND);
@@ -819,8 +817,7 @@ function stretch(r, letters) {
     small = ['pip', 'snow', 'cook'];
   let x = r.len,
     n = r.n;
-  const duck = (k, dx, y) =>
-    r.ducks.push({ k, x: x + dx, y, y0: y, dir: -1, t: r.ducks.length * 9, float: 1 });
+  const duck = (k, dx, y) => r.ducks.push({ k, x: x + dx, y, y0: y, t: r.ducks.length * 9 });
   for (const c of letters) {
     const y = 90 + q() * 110,
       h = 50 + q() * 46,
@@ -832,7 +829,7 @@ function stretch(r, letters) {
       duck(small[(n + 1) % 3], 100, clamp(y + 34, 80, 210));
     }
     if (c === 'c' || c === 'C') {
-      r.chims.push({ x: x + 70, h: Math.round(h), t: 0 });
+      r.chims.push({ x: x + 70, h: Math.round(h) });
       for (let k = 0; k < 4; k++) r.mints.push({ x: x + 44 + k * 17, y: ROOF - h - 44 });
     }
     if (c === 'C')

@@ -228,7 +228,7 @@ A.STAGES.forEach((S, i) => {
     }
     A.f.full = { c: '#fff' };
     steps(5, tag + ' ornament');
-    if (!S.ride) A.f.full = true;
+    A.f.full = true;
     A.G.dark = 100;
     steps(120, tag + ' dark');
     if (A.plugs && A.plugs.length) (A.unplug(A.plugs[0]), steps(10, tag + ' plug'));

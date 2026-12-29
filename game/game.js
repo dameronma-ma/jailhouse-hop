@@ -258,7 +258,7 @@ function startStage(again) {
   plugs = (st.plugs || []).map(([fl, x]) => ({ x, y: FY[fl] }));
   if (st.warden) {
     const [fl, x, dir] = st.warden[0];
-    warden = { x, y: FY[fl], dir, t: 0, daze: 0, wind: 0, hits: 0, hurt: 0, n: 0 };
+    warden = { x, y: FY[fl], dir, t: 0, daze: 0, wind: 0, hits: 0, hurt: 0 };
   }
   G.roster.forEach((k, i) => {
     const fl = 1 + (i % 4);

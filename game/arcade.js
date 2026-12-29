@@ -850,9 +850,7 @@ function drawRoundCard() {
     T8(TOUGH[G.tough][0] + ' SPEED', 112, 164, TCOL[G.tough], 0.5);
     T8('SCORE ' + G.score, 112, 178, '#fcfcfc', 0.5);
   }
-  st.tip.forEach((t, i) =>
-    T8(t.replace('#', st.hits ? st.hits[1] : G.num), 112, 196 + i * 12, '#fcfcfc', 0.5),
-  );
+  st.tip.forEach((t, i) => T8(t.replace('#', G.num), 112, 196 + i * 12, '#fcfcfc', 0.5));
   if (st.grow) T8(st.grow, 112, 235, '#fc8c28', 0.5);
   if (b) T8('BEST: ROUND ' + b.r + ', ' + b.s, 112, 250, '#ff88e4', 0.5);
   if (G.t > CARD && ((G.t >> 4) % 3 || calm))

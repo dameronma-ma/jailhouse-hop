@@ -254,7 +254,7 @@ function deliver() {
       }
       c.fed = 1;
       r.fed++;
-      const left = st.hits[1] - r.fed;
+      const left = G.num - r.fed;
       add(400);
       G.shake = 4;
       Snd.sfx('gift');

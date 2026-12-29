@@ -221,7 +221,7 @@ function hud() {
 // How far along a ride he is. The marks are the flags.
 function trail() {
   if (swap('coal')) {
-    T8('COAL ' + ride.fed + '/' + st.hits[1], 68, 14, '#fcd840');
+    T8('COAL ' + ride.fed + '/' + G.num, 68, 14, '#fcd840');
     return;
   }
   cx.fillStyle = '#44447a';
@@ -1101,12 +1101,12 @@ function drawCast() {
     num('LICK 2', 164);
     put('pip' + run, 164, y, true);
     cx.drawImage(keyRim, 178, y - 18 + bob);
-  } else if (st.scene === 'sky') castOf('sky', y, bob);
+  } else if (st.scene === 'sky') castOf('sky', y);
   else if (st.ride === 'roll') return castOf('ball', y);
   else {
     const x = Math.min(112, G.t * 2);
     put(G.t % 16 < 8 && x < 112 ? 'frogRun1' : 'frog', x, y);
-    if (!st.ride && !G.climb) cx.drawImage(SPR.key, 146, y - 14 + bob);
+    if (!G.climb) cx.drawImage(SPR.key, 146, y - 14 + bob);
   }
   cx.fillStyle = '#5a6398';
   cx.fillRect(30, y, 164, 2);
@@ -1123,9 +1123,7 @@ function drawCard() {
   }
   T8(st.sec, 112, 98, st.flip ? '#fcfcfc' : '#fc8c28', 0.5);
   drawCast();
-  st.tip.forEach((s, i) =>
-    T8(s.replace('#', st.hits ? st.hits[hard() ? 1 : 0] : G.num), 112, 170 + i * 12, '#fcfcfc', 0.5),
-  );
+  st.tip.forEach((s, i) => T8(s.replace('#', G.num), 112, 170 + i * 12, '#fcfcfc', 0.5));
   if (st.grow) T8(st.grow, 112, 210, '#fc8c28', 0.5);
   cardRows().forEach((r, i) => {
     const on = (G.crow || 0) === i,
