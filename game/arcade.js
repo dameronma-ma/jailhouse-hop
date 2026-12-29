@@ -92,7 +92,7 @@ function tower(job, on, r, more = {}) {
       exit: base.exit,
       conv: base.conv,
       movers: base.movers,
-      vials: STAGES[job].vials,
+      vials: STAGES[job].bad.vials || STAGES[job].vials,
       geese: STAGES[job].bad.geese || STAGES[job].geese,
       ...more,
     };

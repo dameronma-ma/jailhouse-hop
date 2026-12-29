@@ -3,8 +3,13 @@
 ## Unreleased
 
 - The project now has a license: MIT, free to reuse with credit.
-- Removed the first version of the flight home, which nobody could reach anymore. The game plays the same.
-- The notes in the code are up to date, and [the guide](docs/how-it-works.md) says how to change a drawing, a carol, a level or a game.
+- Removed the first version of the flight home, which nobody could reach anymore.
+- [The guide](docs/how-it-works.md) says how to change a drawing, a carol, a level or a game. Most of the notes in the code are gone, because the names and the guide say it now.
+- Fixed: a cannon's dots now show where the shot really goes, on steep shots too.
+- Fixed: getting hit in the middle of a lick could freeze a duck and lock the street in Pillow Riot.
+- Fixed: Guard Duty no longer sends in bottles, because none of them worked on the warden.
+- Fixed: in Guard Duty, a hit could throw the warden up instead of down after midnight.
+- Fixed: a bottle touched in the moment he loses a life no longer shows its hint afterwards.
 - New checks for the sounds, the arrow pad, the buttons and the Rec Room.
 
 ## 1.0.0 (2026-12-28)

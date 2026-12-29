@@ -188,6 +188,7 @@ function streetHurt(why, dir) {
   m.stun = 20;
   m.push = dir * 2.4;
   m.sw = 0;
+  if (m.tongue) Object.assign(m.tongue.d, { held: 0, h: 0 });
   m.tongue = null;
   f.inv = 80;
   G.shake = 6;

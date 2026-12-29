@@ -218,6 +218,61 @@ function rules() {
     steps(24);
     return eq([dizzy, says, held, now, o.hp <= 0, !!f.full], [true, 'Lick', 'pip', 'Throw', true, false]);
   });
+  check('a hit in the middle of a lick lets the duck go', () => {
+    const d = alone('pip');
+    d.x = bw.me.x + 150;
+    f.pow = 'tinsel';
+    f.powT = 60;
+    tap('tongue');
+    steps(4);
+    const held = d.held;
+    streetHurt('X', 1);
+    steps(100);
+    bw.me.x = d.x - 26;
+    bw.me.dir = 1;
+    tap('tongue');
+    steps(8);
+    return eq([held, d.held, d.hp < 2], [1, 0, true]);
+  });
+  check('Guard Duty has no bottles, because none of them work on the warden', () => {
+    play('guard');
+    f.inv = 1e9;
+    let seen = 0;
+    for (let i = 0; i < 600; i++) {
+      step();
+      seen += vials.length;
+    }
+    return eq([bottles(), seen], [[], 0]);
+  });
+  check('a hit always knocks the warden down, even after midnight strikes while he is flying', () => {
+    play('guard');
+    Object.assign(warden, { x: 100, y: FY[4] });
+    f.inv = 1e9;
+    hitWarden();
+    steps(20);
+    G.time = 1;
+    steps(1);
+    const late = G.state;
+    steps(200);
+    f.inv = 1e9;
+    hitWarden();
+    steps(HURT);
+    return eq([late, warden.hurt, FY.indexOf(warden.y)], ['dying', 0, 0]);
+  });
+  check('a bottle touched as a card costs him a life does nothing', () => {
+    G.game = null;
+    G.naughty = G.climb = false;
+    G.stage = 0;
+    startStage();
+    go('play');
+    ducks = [];
+    f.inv = 0;
+    delete learned.hgh;
+    shots = [{ x: f.x, y: f.y - 5, vx: 0, t: 0, card: 1 }];
+    vials = [{ k: 'hgh', x: f.x, vx: 0, by: f.y - 10, y: 0, t: 0 }];
+    step();
+    return eq([G.state, G.lesson, f.pow], ['dying', null, null]);
+  });
   check('a guard blocks from the front, and a hit from above makes him dizzy', () => {
     const d = alone('goose', { stun: 0, cool: 1e9, side: 1 });
     d.x = bw.me.x + 26;

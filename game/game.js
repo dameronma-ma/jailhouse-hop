@@ -1569,6 +1569,7 @@ function stepWorld() {
     }
   }
   shots = shots.filter(s => !s.dead);
+  if (G.state !== 'play') return;
   if (!f.pow && !vials.length && bottles().length && --G.vialT <= 0) {
     G.vialT = R(430, 620);
     let k;
@@ -1724,7 +1725,7 @@ function respawn() {
     G.dark = G.lit ? 0 : DARKT;
   }
   if (swap('boss'))
-    Object.assign(warden, { x: st.warden[0][1], y: FY[0], up: 0, goal: null, hurt: 0, hop: 0 });
+    Object.assign(warden, { x: st.warden[0][1], y: FY[0], up: 0, goal: null, to: null, hurt: 0, hop: 0 });
   const fl = FY.indexOf(f.y),
     close = d =>
       Math.abs(d.y - f.y) < 26 || (d.climb && Math.abs(d.y - f.y) < 50 && Math.abs(d.x - f.x) < 60),
