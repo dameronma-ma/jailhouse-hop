@@ -1,10 +1,3 @@
-// The two games that scroll sideways.
-// "roll": Croak inside a giant glass ornament. Gumdrops, ice walls, cannons you aim, hooks for his tongue,
-// high roads and low roads.
-// "sleigh": the coal run. The arrows fly it, it stays where you leave it, and one button drops the coal (see
-// naughty.js).
-// Bits, pops and flung ducks are kept in screen positions
-// here, so they get nudged along whenever the view moves.
 let ride = null;
 const BALL = 12,
   SNOW = 40,
@@ -12,22 +5,7 @@ const BALL = 12,
   SHOTG = 0.12,
   FAST = 2.6;
 
-// ---------- the hill ----------
-// Left to right: [shape, width, how far it drops (minus is up), things...].
-// A thing is [what, how far along, how high above the ground, more].
-//   d    duck                         h     hook
-//   g    guard                        l     letter (which one)
-//   m    mints (how many)             w     ice wall
-//   p    present                      f     flag, where he starts again after a crash
-//   b    gumdrop                      snow  the snowball starts here
-//   top  a ledge (width)              stop  and ends here
-//   i    crumbling ice (pieces)       end   the way out
-//   c    cannon (where it points until you aim it)
-// The shape "thin" is solid ground until the third flag, and after that it is ice that breaks behind him.
-// What the other landscapes add is in course.js.
-// Every flag he passes makes the whole ride faster, so the end is always harder than the start.
 const COURSE = [
-  // rolling, jumping, and the first gumdrop: hold jump on it for the high ledge
   ['flat', 150, 0],
   ['hill', 110, 36, ['m', 14, 14, 5]],
   ['flat', 110, 0, ['d', 50, 0]],
@@ -41,7 +19,6 @@ const COURSE = [
   ['step', 0, -40],
   ['flat', 250, 0, ['top', 30, 54, 170], ['m', 50, 68, 4], ['l', 170, 76, 'H'], ['d', 120, 0]],
   ['flat', 60, 0, ['f', 30, 0]],
-  // ice walls, and a bridge that breaks behind him
   ['hill', 200, 90, ['d', 70, 0], ['d', 140, 0]],
   ['flat', 90, 0, ['w', 60, 0]],
   ['flat', 300, 0, ['p', 20, 0], ['d', 90, 0]],
@@ -52,7 +29,6 @@ const COURSE = [
   ['gap', 196, 0, ['i', 0, 0, 7], ['m', 20, 14, 8]],
   ['flat', 130, 0, ['g', 80, 0]],
   ['flat', 60, 0, ['f', 30, 0]],
-  // cannons: straight across, or up to the ledge. Then two in the air.
   ['hill', 80, 30, ['m', 10, 14, 3]],
   ['flat', 90, 0, ['c', 74, 11, 0.5]],
   ['gap', 150, 0],
@@ -70,7 +46,6 @@ const COURSE = [
   ],
   ['flat', 330, 0, ['d', 230, 0], ['p', 290, 0]],
   ['flat', 60, 0, ['f', 30, 0]],
-  // hooks: lick one and swing
   ['flat', 90, 0, ['m', 20, 14, 4]],
   ['gap', 190, 0, ['h', 80, 88]],
   ['flat', 240, 0, ['d', 100, 0]],
@@ -79,7 +54,6 @@ const COURSE = [
   ['gap', 90, -10, ['m', 14, 62, 4]],
   ['flat', 130, 0, ['g', 80, 0]],
   ['flat', 60, 0, ['f', 30, 0]],
-  // the snowball
   ['flat', 60, 0, ['snow', 20, 0]],
   ['hill', 220, 96, ['d', 60, 0], ['g', 120, 0], ['d', 180, 0]],
   ['hill', 70, -38],
@@ -100,7 +74,6 @@ const COURSE = [
   ['gap', 90, 0, ['m', 8, 50, 5]],
   ['flat', 100, 0, ['p', 60, 0]],
   ['flat', 60, 0, ['f', 30, 0]],
-  // everything at once
   ['flat', 120, 0, ['d', 40, 0], ['b', 96, 0]],
   [
     'gap',
@@ -241,7 +214,6 @@ function slope(x) {
   for (const s of ride.segs) if (x >= s.a && x <= s.b) return (s.yb - s.ya) / (s.b - s.a || 1);
   return 0;
 }
-// What is under him: the ground, or a ledge he is above. He can jump up through a ledge and land on it.
 function footing(x, y) {
   let g = land(x);
   for (const p of ride.tops)
@@ -249,7 +221,6 @@ function footing(x, y) {
   return g;
 }
 
-// ---------- starting, and starting again after a crash ----------
 function startRide() {
   ride = st.ride === 'roll' ? layCourse() : layNight();
   Object.assign(ride, {
@@ -315,7 +286,6 @@ function rideSpot() {
   view(true);
   stand();
 }
-// Pop-ups and banners look for the frog on the screen, so tell them where he is.
 function stand() {
   const r = ride;
   [f.x, f.y] = r.kind === 'roll' ? onScreen(r.b.x, r.b.y) : [r.s.x, r.s.y];
@@ -342,7 +312,6 @@ function rideStatus() {
     left: 1,
   };
 }
-// Everything already on screen slides along with the view.
 function view(jump) {
   const r = ride,
     x0 = r.cx,
@@ -363,7 +332,6 @@ function view(jump) {
 }
 const onScreen = (x, y) => [x - ride.cx, y - ride.cy];
 function flatten(d, dir) {
-  // every one in a row is worth more, like a fruitcake
   const r = ride,
     [x, y] = onScreen(d.x, d.y);
   d.dead = 1;
@@ -396,7 +364,6 @@ function ridePresent(o) {
   const [x, y] = onScreen(o.x, o.y);
   takeGift({ x, y });
 }
-// H, O and P, one on each high road. All three make an extra life.
 function letter(o) {
   const r = ride,
     [x, y] = onScreen(o.x, o.y);
@@ -445,9 +412,6 @@ function stepRide() {
   stepBits();
 }
 
-// ---------- the ornament ----------
-// How hard he can push the ball. Easy slows down everything
-// around him, not him, or the long jumps would come up short.
 const swift = () =>
   Math.min(st.course ? 1.18 : 1.3, Math.max(1, 0.5 + 0.5 * pushy()) * (1 + G.heat * 0.05 + extra() * 0.15));
 const hookNear = () => {
@@ -457,7 +421,6 @@ const hookNear = () => {
     h => h !== ride.lastHook && h.x > b.x - 14 && h.x - b.x < 86 && y - h.y > 6 && y - h.y < 112,
   );
 };
-// The dots in front of a cannon use the same sums as the shot, so he lands where they say.
 function flight(c, n = 110) {
   const p = [];
   let x = c.x,
@@ -493,7 +456,6 @@ function stepRoll() {
       burst(...onScreen((p.a + p.b) / 2, p.y + 4), ['#fcfcfc', '#8cc4f0'], 7, 1.2);
     }
   stepGround(r, b);
-  // in a cannon: up and down aim it, jump fires it, and the snowball waits
   if (r.can) {
     const c = r.can;
     b.x = c.x;
@@ -526,7 +488,6 @@ function stepRoll() {
   }
   const from = b.y;
   if (r.swing) {
-    // his tongue has a hook: over he goes, and off the far side
     const s = r.swing;
     s.t++;
     s.len += (62 - s.len) * 0.12;
@@ -549,12 +510,9 @@ function stepRoll() {
       -2,
       4.4 + G.heat * 0.1,
     );
-    /* holding the stick always gets him up a hill */ const under1 =
-        main !== null && Math.abs(main - b.y) < 6 && segAt(b.x),
+    const under1 = main !== null && Math.abs(main - b.y) < 6 && segAt(b.x),
       nx = b.x + b.vx + (under1 ? under1.belt : 0),
       g = footing(nx, b.y);
-    // a wall stops him, and past an edge he falls. Over the top
-    // of a hill he stays on the snow, so he can always jump.
     if (g !== null && g < b.y - 7) {
       b.vx = Math.min(0, b.vx);
       b.vy = 0;
@@ -609,10 +567,10 @@ function stepRoll() {
         Snd.sfx('tick');
       }
   const soon = b.on && b.vx > 0.8 && r.gums.some(g => g.x > b.x && g.x - b.x < 40 && Math.abs(g.y - b.y) < 8);
-  if (soon && b.buf > 0) b.buf = 9; // jump pressed just before a gumdrop is meant for the gumdrop
+  if (soon && b.buf > 0) b.buf = 9;
   if (b.buf > 0 && !soon && !r.swing && !b.shot && (b.on || b.air < 7)) {
     b.vy = Math.max(-4.8, Math.min(b.vy, 0) - 3.5);
-    /* a fast ramp helps a jump, but never enough to fly over the next landing */ b.on = false;
+    b.on = false;
     b.air = 99;
     b.up = 17;
     b.buf = 0;
@@ -623,7 +581,6 @@ function stepRoll() {
     b.vx = Math.max(0, b.vx);
   }
   b.roll += b.vx / BALL;
-  // the tongue: a hook if there is one close, or whoever is just ahead
   const h = !r.swing && hookNear();
   if (h && !b.on && h.x - b.x < 70) teach('hook');
   if (b.lick > 0 && h) {
@@ -659,7 +616,6 @@ function stepRoll() {
       }
     if (T.len <= 0) r.tongue = null;
   }
-  // a gumdrop always bounces him. Jump, held or pressed right around the bounce, makes it a big one.
   if (b.gum > 0) {
     b.gum--;
     if (b.buf > 0 && b.vy < 0) {
@@ -681,7 +637,7 @@ function stepRoll() {
       b.up = 0;
       b.buf = 0;
       b.vx = clamp(b.vx, 1.8, 3.2);
-      /* a gumdrop always sends him the same way, however fast he came */ r.lastHook = null;
+      r.lastHook = null;
       g.sq = 14;
       Snd.sfx('bell');
       if (big) {
@@ -700,7 +656,6 @@ function stepRoll() {
       Snd.sfx('gulp');
       teach('aim');
     }
-  // an ice wall: fast smashes it, slow cracks it
   for (const w of r.walls) {
     if (!w.broke && w.x > b.x && w.x - b.x < 80 && Math.abs(w.y - b.y) < 30) teach('wall');
     if (!w.broke && b.vx > 0 && b.x < w.x && b.x + BALL + 5 > w.x && b.y > w.y - 44 && b.y < w.y + 20) {
@@ -746,14 +701,11 @@ function stepRoll() {
   if (swap('snow') && melt()) return;
   const pit = r.holes.find(o => b.x >= o.a - 14 && b.x <= o.b + 14);
   if ((pit && b.y > pit.y + 110) || b.y > r.last + 700) {
-    // the second test is for a fall that misses every pit
     ouch('A LONG WAY DOWN', 'OUCH! THAT WAS');
     return;
   }
   chase();
 }
-// The snowball chases him down one stretch of the hill. It keeps rolling until the end of the stretch, and it
-// is never more than 205 behind him.
 function chase() {
   const r = ride,
     b = r.b;
@@ -787,13 +739,6 @@ function chase() {
   if (r.ball + SNOW + BALL - 8 > b.x) crash('A GIANT SNOWBALL', 'FLATTENED BY');
 }
 
-// ---------- the sleigh ----------
-// The same night every time, so it can be learned: an opening stretch, then ROUND (naughty.js) again and
-// again until every order is filled.
-// One letter is one piece of sky:
-// m mints, d ducks on balloons, c a chimney, C a chimney and a cloud, g a guard on balloons, p a present, F a
-// checkpoint.
-// Each checkpoint lowers the clouds and makes the guards swing wider.
 const ROOF = 262,
   CELL = 150;
 function layNight() {
@@ -854,7 +799,6 @@ function stepSleigh() {
     ly = (key.down ? 1 : 0) - (key.up ? 1 : 0),
     slow = lx && ly ? 0.76 : 1;
   r.x += r.v;
-  // It goes where the arrows point and stops when he lets go. Nothing pulls it down.
   s.vx += (lx * 1.9 * slow - s.vx) * 0.22;
   s.vy += (ly * 2 * slow - s.vy) * 0.22;
   s.x = clamp(s.x + s.vx, 20, 140);
@@ -867,7 +811,6 @@ function stepSleigh() {
     d.y = d.y0 + Math.sin(d.t * 0.05) * (d.sway || 5);
   }
   deliver();
-  // small ducks just bounce off, a guard does not
   for (const d of r.ducks)
     if (!d.dead && d.x - x < 24 && d.x - x > -16 && Math.abs(d.y - 9 - y) < (d.k === 'goose' ? 17 : 15)) {
       if (d.k !== 'goose') flatten(d, 1);
@@ -892,7 +835,6 @@ function stepSleigh() {
   r.clouds = r.clouds.filter(c => c.x > r.x - 60);
 }
 
-// ---------- drawing ----------
 function drawRide() {
   const r = ride,
     c = Math.round(r.cx),
@@ -923,7 +865,6 @@ function drawMint(x, y) {
   cx.fillRect(Math.round(x) + 1, Math.round(y) + 1, 2, 2);
 }
 function drawCannon(x, y, c, full) {
-  // The ones in the air hang from balloons.
   if (!c.used && c.y < (land(c.x) ?? 1e9) - 14) {
     const k = Math.round(Math.sin(G.t * 0.06 + c.x));
     for (const s of [-1, 1]) {
@@ -1385,7 +1326,6 @@ function drawNight(cam) {
     return;
   }
   if (r.safe > 0 && G.state === 'play' && (G.t >> 2) % 2) return;
-  // two Pipsqueaks with propeller hats pull it, so it is plain why it flies
   cx.fillStyle = '#b87444';
   for (let k = 0; k < 24; k++)
     cx.fillRect(x + 10 + k, y - 5 - Math.round(Math.sin((k / 24) * 3.1) * -1.5), 1, 1);

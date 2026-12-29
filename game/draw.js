@@ -1,4 +1,3 @@
-// Draws the jail, the menus and the words on top, listens to the buttons, and runs the clock.
 const screen = document.getElementById('screen'),
   cx = screen.getContext('2d');
 cx.imageSmoothingEnabled = false;
@@ -19,7 +18,6 @@ const rim = art => {
     x.drawImage(s, i, j);
   return [c, x];
 };
-// Hot coal has a glowing edge, so he sees it on a dark night.
 {
   const a = SPR.coal,
     [c, x] = mk(a.width + 2, a.height + 2);
@@ -45,7 +43,6 @@ kl.drawImage(paint(ART.key, { Y: '#fcfcfc', y: '#fcd840' }), 1, 1);
 const T8 = (...a) => text(cx, ...a);
 
 function candy(ctx, s, px, py, sc, a = '#fcfcfc', b = '#e8283c', edge = '#4c0c24') {
-  // candy-cane lettering
   const w = s.length * 8 * sc,
     [c, x] = mk(w, 8 * sc);
   text(x, s, 0, 0, a, 0, sc);
@@ -67,7 +64,6 @@ function candy(ctx, s, px, py, sc, a = '#fcfcfc', b = '#e8283c', edge = '#4c0c24
   ctx.drawImage(c, Math.round(px), py);
 }
 function bigFrog(x, cx0, cy, blink, look = 0) {
-  // hero portrait
   oval(x, cx0, cy + 30, 34, 20, '#fcfcfc');
   for (let j = 0; j < 5; j++) {
     x.fillStyle = '#44447a';
@@ -119,8 +115,6 @@ function bars(x, x0, y0, w, h, gap) {
     }
 }
 
-// The bulb string is only for looks, until a plug is pulled. Then it goes dark and fills up again, and when
-// it is full the lights are back.
 function lights() {
   const dark = G.dark > 0 && ['play', 'dying'].includes(G.state),
     on = dark ? Math.floor((1 - G.dark / DARKT) * 24) : 99;
@@ -218,7 +212,6 @@ function hud() {
       0.5,
     );
 }
-// How far along a ride he is. The marks are the flags.
 function trail() {
   if (swap('coal')) {
     T8('COAL ' + ride.fed + '/' + G.num, 68, 14, '#fcd840');
@@ -237,8 +230,6 @@ function snow() {
   cx.fillStyle = '#fff';
   for (const s of flakes) cx.fillRect(Math.round(s.x), Math.round(s.y), s.s > 0.5 ? 2 : 1, s.s > 0.5 ? 2 : 1);
 }
-// The bottom line: what is happening to you and how long it
-// lasts. When nothing is, it reads out the last duck's crime.
 function ticker() {
   cx.fillStyle = '#07060f';
   cx.fillRect(0, 279, W, 9);
@@ -362,7 +353,6 @@ function drawPlug(p) {
   const b = Math.round(Math.sin(G.t * 0.1) * 2);
   for (let k = 0; k < 4; k++) cx.fillRect(x - 3 + k, y - 27 + k + b, 7 - k * 2, 1);
 }
-// Pale and see-through means stunned: he cannot hurt you until the color comes back.
 const D8 = new Set(['goose', 'nog', 'card', 'bill', 'book']);
 for (const k of D8)
   for (const n of [1, 2])
@@ -467,7 +457,6 @@ function drawExit() {
   cx.fillRect(x - 17, y - 37, 34, 9);
   T8('EXIT', x, y - 36, G.hasKey ? '#fcfcfc' : '#fc8c9c', 0.5);
 }
-// The climb: each floor brings its own piece of wall, and the night sky stays still behind it.
 const night = [
   ['#0c1036', '#101644', '#151d54', '#1b2864', '#223474'],
   ['#170c34', '#200f42', '#2b1350', '#38195c', '#4a2168', '#5e2c70'],
@@ -481,14 +470,7 @@ const night = [
     x.fillRect(Math.floor(r() * W), Math.floor(r() * H), 1, 1);
   }
   if (i === 2) return c;
-  /* the flight draws its own moon, which grows as home gets near */ oval(
-    x,
-    i ? 60 : 170,
-    80,
-    22,
-    22,
-    '#a4acd0',
-  );
+  oval(x, i ? 60 : 170, 80, 22, 22, '#a4acd0');
   oval(x, i ? 57 : 167, 77, 19, 19, '#bcc2e0');
   oval(x, i ? 66 : 176, 72, 4, 3, '#a4acd0');
   oval(x, i ? 52 : 162, 86, 5, 4, '#a4acd0');
@@ -556,7 +538,6 @@ function drawNog(cam) {
     }
   }
 }
-// A red tint over the jail while the jobs are swapped.
 function redden() {
   if (!hard()) return;
   cx.fillStyle = 'rgba(150,0,24,.3)';
@@ -625,7 +606,6 @@ function drawTower() {
   plugs.forEach(drawPlug);
   for (const g of gifts) put('present', g.x, g.y);
   for (const g of gates)
-    // The whole cupboard is barred, not just its edge.
     if (!g.broke) {
       const w = Math.floor((g.side > 0 ? 213 - g.x : g.x - 11) / 9) * 9;
       bars(cx, g.side > 0 ? g.x : g.x - w, g.y - 32, w, 32, 9);
@@ -779,7 +759,6 @@ function drawTower() {
   }
   cx.restore();
 }
-// Words on top of the game, the same for the tower, the climb and the rides.
 function drawWords() {
   const cam = G.climb ? Math.round(G.cam) : 0;
   for (const p of pops) {
@@ -1055,8 +1034,6 @@ function drawSelect() {
   });
   T8('PICK ONE, THEN JUMP', 112, 264, '#c6cbdc', 0.5);
 }
-// A level's opening card. It waits for you. The picture shows the job, the orange line says what makes it
-// harder as you go, and the bars say how this level compares with the others.
 function drawCast() {
   const y = 158,
     bob = Math.round(Math.sin(G.t * 0.1) * 2),
@@ -1144,7 +1121,6 @@ function drawCard() {
     );
 }
 const openSky = backdrop(4);
-// The map: the way out, one stop per level. Used to pick where to start, and for the walk between levels.
 const STOPS = [
   [38, 222],
   [92, 206],
@@ -1316,8 +1292,6 @@ function drawInitials() {
   T8('JUMP FOR THE NEXT ONE', 112, 226, '#c6cbdc', 0.5);
 }
 
-// The flying game is drawn smooth. While it is on, and on the page before it, the screen has FINE times as
-// many dots each way.
 let fine = 1;
 const smooth = () =>
   G.state === 'setup'
@@ -1376,7 +1350,6 @@ function drawPause() {
   T8('UP AND DOWN, THEN JUMP', 112, 238, '#c6cbdc', 0.5);
 }
 
-// ---------- input ----------
 const KEYS = {
   ArrowLeft: 'left',
   ArrowRight: 'right',
@@ -1443,7 +1416,6 @@ function show() {
   for (const k of WAYS) $('go-' + k).classList.toggle('on', !!key[k]);
   for (const k of ['jump', 'tongue', 'start']) $(k).classList.toggle('on', !!key[k]);
 }
-// The arrow pad follows one thumb, the newest. It lights the arrow it is on.
 let thumb = null,
   ways = [];
 function steer(w) {
@@ -1473,7 +1445,6 @@ for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'])
       steer([]);
     }
   });
-// A thumb that misses Jump or Lick by a little presses the nearer one.
 const fingers = {},
   nearer = e =>
     ['jump', 'tongue']
@@ -1515,7 +1486,6 @@ for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'])
     });
 }
 for (const k of ['jump', 'tongue', 'start'])
-  // A keyboard or a screen reader pressing the button.
   $(k).addEventListener('click', e => {
     if (e.detail === 0) {
       press(k);
@@ -1620,7 +1590,6 @@ $('sound').addEventListener('click', () => {
 $('sound').textContent = Snd.muted ? 'Sound off' : 'Sound on';
 $('sound').setAttribute('aria-pressed', String(!Snd.muted));
 
-// ---------- page ----------
 function marquee() {
   const c = $('marquee'),
     x = c.getContext('2d');
@@ -1643,8 +1612,6 @@ function marquee() {
 }
 let fitFor = '',
   fitAt = 0;
-// Opened from an iPad's Home Screen, the height first includes the bar with the clock and settles a moment
-// after loading, so labels() keeps checking it.
 function fit() {
   const cab = $('cab'),
     wide = innerWidth,
@@ -1653,7 +1620,6 @@ function fit() {
     land = wide > tall && (touch || tall <= 520),
     phone = !land && (touch || wide <= 500),
     dpr = devicePixelRatio || 1;
-  // Safari keeps the old height if this is left to the stylesheet's 100%.
   cab.style.minHeight = touch ? tall + 'px' : '';
   const other = land
       ? 14
@@ -1665,8 +1631,6 @@ function fit() {
   const snap = Math.floor(s * dpr) / dpr;
   if (snap / s > (phone || land ? 0.96 : 0.86)) s = snap;
   s = Math.max(0.9, s);
-  // The marquee grows with the screen, which leaves less room for the screen. So while the window stays the
-  // same size, the screen may only shrink, or the two would keep changing each other.
   const now = wide + 'x' + tall;
   if (now === fitFor) s = Math.min(s, fitAt);
   fitFor = now;
@@ -1720,8 +1684,6 @@ function frame(now) {
   draw();
   labels();
 }
-// The picture on the button shows what it does right now: his tongue, his pillow, the big shot, or the thing
-// he is about to throw.
 let pic = null;
 function pictures(now, held) {
   const L = $('lickpic').getContext('2d'),
@@ -1784,7 +1746,6 @@ function labels() {
   if (b.textContent !== s) b.textContent = s;
   if ($('exit').disabled !== out) $('exit').disabled = out;
 }
-// Starts the game. Inside a Claude artifact, a page that is updated mid-game hands over the run it was in.
 function boot(d) {
   if (d && d.run) {
     Object.assign(G, { presents: 0, spat: 0, woke: 1 }, d.run);

@@ -1,8 +1,6 @@
-// Who is in the jail, what the bottles do, and the maps. Floors are numbered 0 (bottom) to 5 (top), and x
-// runs from 8 to 216.
 const W = 224,
   H = 288,
-  FY = [272, 232, 192, 152, 112, 72, 32, -8, -48]; // the last three are only used by the endless climb
+  FY = [272, 232, 192, 152, 112, 72, 32, -8, -48];
 const DUCKS = {
   pip: { name: 'PIPSQUEAK', crime: 'JAYWADDLING', pts: 100, spd: 0.42 },
   snow: { name: 'SNOWBILL', crime: 'SNOWBALLED A MALL SANTA', pts: 200, spd: 0.34 },
@@ -13,7 +11,6 @@ const DUCKS = {
   bill: { name: 'BIG BILL', crime: 'KNEECAPPED A GINGERBREAD MAN', pts: 1000, spd: 0.4, hp: 2, bad: 1 },
   goose: { name: 'THE GUARDS', crime: 'NONE. THEY JUST LOVE RULES.', pts: 1500, spd: 0.55, bad: 1 },
 };
-// Shown on the wanted posters.
 const NOTES = {
   pip: 'SMALL. ONLY BUMPS YOU.',
   snow: 'THROWS SNOWBALLS. ONLY BUMPS YOU.',
@@ -24,7 +21,6 @@ const NOTES = {
   bill: 'COSTS A LIFE. TAKES TWO LICKS.',
   goose: 'COST A LIFE. A LICK STUNS THEM.',
 };
-// tag: the word that floats next to the bottle. now: what just happened. on: the bottom line while it lasts.
 const TIDES = {
   hgh: {
     name: 'HO-HO-HGH',
@@ -60,7 +56,6 @@ const TIDES = {
   },
   bpc: { name: 'BPC-1225', tag: 'LIFE', now: 'EXTRA LIFE!', does: 'ONE EXTRA LIFE.' },
 };
-// Shown once each, the first time it happens. Up to 25 letters a line.
 const LESSONS = {
   dizzy: ['HE IS DIZZY', ['ONE MORE HIT AND HE IS', 'OUT. OR LICK HIM UP AND', 'THROW HIM AT THE OTHERS.']],
   shield: [
@@ -156,10 +151,6 @@ const LESSONS = {
     ],
   ],
 };
-// Every door opens with keys. What changes is who has them and how you get them.
-// art: which backdrop. need (nice, naughty): how many keys. In a tip, # is the number that matters. grow:
-// what makes it harder as you go.
-// bad: what changes when the jobs are swapped. flip names the swap (see naughty.js).
 const STAGES = [
   {
     name: 'CELL BLOCK',
@@ -455,7 +446,6 @@ const STAGES = [
   },
 ];
 
-// Painted backdrops, one per stage, drawn once.
 const SKINS = [
   { a: '#e83048', b: '#fbe9ee', edge: '#5e1026', top: '#ffffff', rail: '#8fa0d8', rung: '#c9d3f4' },
   { a: '#1f9c62', b: '#f2d35a', edge: '#0c3c2c', top: '#fff3b0', rail: '#d8a03c', rung: '#ffe08a' },

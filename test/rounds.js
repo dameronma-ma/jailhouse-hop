@@ -29,8 +29,6 @@ box.inside(() => {
           deaths = 0,
           hold = 0;
         for (; n < 60 * 240 && G.state !== 'clear' && G.state !== 'walk' && G.state !== 'over'; n++) {
-          // Every life starts the same way, so a robot that never waits can walk into the same guard forever.
-          // After a few tries it does what a person does, and waits a different moment each time.
           if (G.state === 'play' && hold > 0) hold--;
           else if (G.state === 'play') {
             st.ride ? Pilot[st.ride](st.ride === 'roll' ? 5 : 22, n) : Bot.think();

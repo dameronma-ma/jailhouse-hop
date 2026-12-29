@@ -1,8 +1,3 @@
-// The road, seen from above. One press is one hop, and Jump hops two. Traffic flattens you, and in the river
-// you ride the ice.
-// On the Naughty list it is the getaway: get across once. In the rec room he steals presents from the far
-// side and hops them home.
-// Row 0 is home, 1 to 5 the road, 6 the island, 7 to 11 the river, 12 the far side. A row is 16 high.
 const ROWH = 16,
   HOME = 0,
   ISLE = 6,
@@ -10,7 +5,7 @@ const ROWH = 16,
   rowY = r => 268 - r * ROWH,
   rowKind = r => (r === HOME || r === ISLE || r === FARSIDE ? 'bank' : r < ISLE ? 'road' : 'river');
 const CARS = { plow: 46, truck: 54, sled: 40, goosecar: 30, cart: 26 },
-  HOPT = 9; // how long each one is, and how long a hop takes
+  HOPT = 9;
 function layRoad() {
   const r = G.round,
     q = rnd(r * 977 + 3),
@@ -82,7 +77,6 @@ const laneOf = row => bw.lanes.find(l => l.row === row),
     const L = laneOf(row);
     return L && L.things.find(t => !(t.gone > 0) && x > t.x - 4 && x < t.x + t.w + 4);
   };
-// Riding ice, he moves with it. Anywhere else he is where he landed.
 function stepRoad() {
   const b = bw,
     m = b.me;
@@ -132,7 +126,6 @@ function stepRoad() {
       if (t.thin && !t.on) t.on = 1;
     }
   }
-  // which way: the newest press, or a held arrow after a short wait
   const ways = ['up', 'down', 'left', 'right'],
     now = ways.find(k => hit[k]) || (!(m.wait > 0) && !m.hop && ways.find(k => key[k]));
   if (now) m.next = now;
@@ -160,7 +153,6 @@ function stepRoad() {
   for (const o of b.sweets) if (!o.dead && o.row === m.row && Math.abs(o.x - m.x) < 11 && m.hop < 3) nab(o);
   b.sweets = b.sweets.filter(o => !o.dead);
   b.walkers = b.walkers.filter(o => !o.dead);
-  // Traffic. He is only in the air for the middle of a hop, so a long hop clears a whole lane.
   const kk = hopK(m),
     at =
       m.hop > 0
@@ -327,7 +319,6 @@ SCENES.cross = {
   },
 };
 
-// ---------- drawing ----------
 let roadArt = null;
 function roadBack() {
   if (roadArt) return roadArt;

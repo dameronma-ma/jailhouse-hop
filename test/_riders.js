@@ -1,6 +1,3 @@
-// Robot players for the flight, the riot and the road, using the same buttons a person has.
-// lag: how many steps late it sees things, so the numbers mean something for people too. A quick adult is
-// about 14, a child about 26.
 var Riders = (() => {
   const set = o => {
     for (const k of ['left', 'right', 'up', 'down', 'jump', 'tongue']) o[k] ? press(k) : release(k);
@@ -48,7 +45,6 @@ var Riders = (() => {
     wait = 0,
     lickT = 0,
     held = 0;
-  // The ball. It brakes for a red stamper, waits for a leaf, and jumps a bit early or late, like people do.
   const ball = (lag = 14) => {
     const r = ride,
       b = r.b,
@@ -229,7 +225,6 @@ var Riders = (() => {
     },
   };
 })();
-// The riot and the road. They look at what is on the screen, late, and press what a person would.
 {
   let late = [],
     tapped = 0;
@@ -362,8 +357,6 @@ var Riders = (() => {
     else if (!s.guard && s.h < 30 && tapEvery(9)) o.tongue = 1;
     Riders.set(o);
   };
-  // The road. It looks a few seconds ahead for a way through, then hops a bit late, like people do. If it
-  // finds no way, a person would not find one either.
   const STEP = 15,
     posAt = (q, v, t) => {
       let x = q.x + v * t;

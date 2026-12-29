@@ -1,7 +1,3 @@
-// Rounds, bests and saved runs. The Naughty list and every game in the rec room keep going, round after
-// round, until the lives run out.
-// All of it stays on this device.
-// How hard: one rule, how fast everybody is.
 const TOUGH = [
   ['EASY', 0.82, 'EVERYTHING IS SLOWER'],
   ['MEDIUM', 1, 'THE USUAL SPEED'],
@@ -41,7 +37,7 @@ const LANDS = [
   ],
   TOURS = [0, 2, 1, 3, 4],
   TOUR = 5,
-  RANDOM = 6; // TOUR: the five in order, one a round. RANDOM: a surprise every round
+  RANDOM = 6;
 const store = (k, v) => {
   try {
     if (v === undefined) {
@@ -61,13 +57,9 @@ let bests = store('croak-bests') || {},
   G.hill = s.hill >= 0 && s.hill <= RANDOM && s.hill !== TOUR ? s.hill : 0;
 }
 const choices = () => store('croak-choices', { tough: G.tough, land: G.land, hill: G.hill });
-const pushy = () => TOUGH[G.tough][1]; // the one number that How Hard changes
-// How much faster this round, or this night, is than the first.
+const pushy = () => TOUGH[G.tough][1];
 const extra = () => (G.game ? (G.round - 1) * 0.06 : G.loop * 0.08);
 
-// ---------- the games ----------
-// make: what a round of it is, as a stage. Rounds change by getting faster, by asking for more, and by moving
-// somewhere else, never by piling things on.
 const mirror = s => ({
   ...s,
   back: 1,
@@ -82,8 +74,6 @@ const mirror = s => ({
   conv: s.conv && Object.fromEntries(Object.entries(s.conv).map(([k, v]) => [k, -v])),
   warden: s.warden && s.warden.map(([k, x, d]) => [k, W - x, -d]),
 });
-// A tower level with somebody else's job in it. on: which buildings it visits, one a round, and every second
-// visit is the other way around.
 function tower(job, on, r, more = {}) {
   const n = on[(r - 1) % on.length],
     base = STAGES[n],
@@ -289,10 +279,8 @@ function roundStage() {
   return s ? { need: [0, 0], art: 0, ...SCENEST[s](G.round), scene: s } : gameNow().make(G.round);
 }
 
-// ---------- a run ----------
 const slot = (id = G.game) => id + (id === 'ball' ? G.land : '') + ':' + G.tough,
   bestOf = id => bests[slot(id)];
-// How far the best run of a game got, on any setting. Stars are for finishing round 3, 6 and 10.
 const farthest = id =>
     Object.keys(bests)
       .filter(k => k.replace(/\d*:\d$/, '') === id)
@@ -325,14 +313,12 @@ function newRun(id, saved) {
   G.beat = 0;
   Snd.sfx('coin');
   startStage();
-  // The page he just started from already said what to do. A surprise has to introduce itself.
   if (!gameNow().parts && G.round === 1 && !(gameNow().land && G.land === RANDOM)) {
     go('play');
     G.ready = 50;
     Snd.play(st.song, 1);
   }
 }
-// Best round and best score are kept apart, because a good run can beat one and not the other.
 function keepBest(done = 0) {
   if (!G.game || !(G.score > 0 || G.round > 1)) return false;
   const k = slot(),
@@ -386,7 +372,6 @@ function chase2() {
   }
 }
 
-// ---------- the pages before a game ----------
 const setupRows = () => {
   const s = runs[slot(G.at)];
   return ['tough', ...(GAMES[G.at].land ? ['land'] : []), ...(s ? ['go'] : []), 'new', 'back'];
@@ -459,8 +444,6 @@ function openShelf(i) {
     openSetup(REC[i]);
   }
 }
-// On the Nice list and the climb, the card before a level has the same choice on it. In a run of rounds he
-// picks once, at the start, so that the bests can be compared.
 const cardRows = () => (G.game ? [] : ['tough', ...(st.ride === 'roll' && !st.flip ? ['hill'] : [])]);
 function stepCard() {
   const rows = cardRows();
@@ -485,11 +468,7 @@ function cardChange(row, d) {
   Snd.sfx('tick');
 }
 
-// ---------- where to roll ----------
-// One picture for each landscape, opened from the page before Ball Run and from the card of the Big Hill. A
-// run can also go through them in order. Either can be a surprise.
-const another = l => (l + 1 + Math.floor(Math.random() * 4)) % 5; // any landscape but this one
-// Never the same one twice in a row. A run that is picked up later gets the same ones again.
+const another = l => (l + 1 + Math.floor(Math.random() * 4)) % 5;
 const surprise = r => {
   const q = rnd(G.seed || 1);
   let l = Math.floor(q() * 5);
@@ -511,7 +490,6 @@ function openSpots(from) {
   go('spots');
 }
 function closeSpots(l) {
-  // l is the one picked, or nothing for Back
   if (l !== undefined) {
     if (G.from === 'card') {
       G.hill = l;
@@ -525,7 +503,6 @@ function closeSpots(l) {
     startStage(true);
   } else openSetup(G.at);
 }
-// Where every picture is, and the Back button last: x, y, width, height.
 const spotBoxes = () => {
   const n = spotList().length;
   return [
@@ -553,7 +530,6 @@ function tapSpots(x, y) {
   }
 }
 
-// ---------- drawing the pages ----------
 const STARART = paint('...Y\n...Y\nYYYYYYY\n.YYYYY\n..YYY\n.YY.YY\n.Y...Y'),
   STAROFF = paint('...D\n...D\nDDDDDDD\n.DDDDD\n..DDD\n.DD.DD\n.D...D');
 SPR.snowy = SPL.snowy = (() => {
@@ -574,7 +550,6 @@ function arrows(x, y, w, on) {
     cx.fillRect(x + w + k - j, y + 4 - j, 1, j * 2 + 1);
   }
 }
-// A choice that says what it is and shows it can be changed: < MEDIUM >.
 function chooser(y, name, now, on, color = '#fcd840') {
   cx.fillStyle = on ? color : '#34376e';
   cx.fillRect(12, y, 200, 18);
@@ -629,7 +604,6 @@ function drawSetup() {
     T8(s, 112, y + 5, on ? c : '#7c829c', 0.5);
   });
 }
-// A small scene for each game, standing on a line at y.
 function castOf(id, y) {
   const run = 1 + ((G.t >> 3) % 2),
     bob = Math.round(Math.sin(G.t * 0.1) * 2);
@@ -746,7 +720,6 @@ function tapSetup(x, y) {
   if (r === 'tough') change(r, x < 150 ? -1 : 1);
   else pressRow(r);
 }
-// A choice that opens the pictures: a scrap of the landscape, its name, and an arrow.
 function picker(y, l, on) {
   cx.fillStyle = on ? '#58a8ff' : '#34376e';
   cx.fillRect(12, y, 200, 18);
@@ -805,7 +778,6 @@ function tapRec(x, y) {
   const i = Math.floor((y - 60) / 38) * 2 + (x > 112 ? 1 : 0);
   if (y >= 60 && i >= 0 && i < REC.length) openShelf(i);
 }
-// Before every round after the first, and before each part of the riot.
 function drawRoundCard() {
   const g = gameNow(),
     s = sceneNow(),

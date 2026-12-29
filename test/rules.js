@@ -552,7 +552,6 @@ check('the clock reads midnight when time runs out, then gives some back', () =>
   return same([...shown, g.G.time > g.G.total / 2], ['dying', 0, true]);
 });
 
-// Every effect has one cause, and the screen says so.
 check('five presents make an extra life, however you take them', () => {
   quiet(0);
   const l = g.G.lives;
@@ -731,7 +730,6 @@ check('near the foot of a ladder, left and right step straight off', () => {
   return same([on, g.f.lad, g.f.x < 150], [true, null, true]);
 });
 
-// Bugs found in review, one check each.
 const ball = (x, y, more) => {
   const b = { x, y, v: 0, c: '#fff', r: 0, vy: 0, ...more };
   g.balls.push(b);
@@ -1025,7 +1023,6 @@ check('every locked cupboard has a fruitcake on its floor, and another if that o
   return same(out, []);
 });
 
-// Each level has its own way out.
 check('every door needs keys, and the keys are on the level from the first second', () => {
   const out = [];
   for (const naughty of [false, true])
@@ -1151,7 +1148,6 @@ check('The Roof: the warden cannot be hit twice by one throw, or hurt you while 
   return same([w.hits, g.G.state], [1, 'play']);
 });
 
-// Getting around: the map, the walk between levels, and the two rides.
 check('the map starts you where you point', () => {
   g.go('select');
   g.G.pick = 0;
@@ -1169,7 +1165,6 @@ check('the map starts you where you point', () => {
   g.release('jump');
   return same([a, g.G.state, g.st.name], ['map', 'card', g.STAGES[3].name]);
 });
-// roll is the hill, sleigh is the coal run. The sky shooter has its own checks in arcade.js.
 const ride = kind => {
   if (kind === 'sleigh') {
     g.newGame(true);
@@ -1420,7 +1415,6 @@ check('Naughty is a different job on every level, and never puts more on the scr
   return same(out, []);
 });
 
-// Cards wait for a button, it gets harder, and the Naughty list swaps the jobs.
 check('a level card waits for you, for as long as you like, and only a press starts it', () => {
   const out = [];
   for (const naughty of [false, true])
@@ -1644,7 +1638,6 @@ check('bells are a rare treat in the climb: never two on the screen, and about o
   );
 });
 
-// Random mashing. The stage must stay winnable whatever the player does.
 const ks = ['left', 'right', 'up', 'down', 'jump', 'tongue'],
   bad = {},
   seen = {};
@@ -1698,8 +1691,6 @@ for (const naughty of [false, true])
           stuck = !f.ground && !f.lad && !f.zip ? stuck + 1 : 0;
           if (stuck > 200) note('Croak never lands', tag);
           for (const d of g.ducks) {
-            // When Croak is big, the small ones panic and dart
-            // about, so only a calm duck counts as flickering.
             if (f.pow === 'hgh') d.flips = [];
             if (d.dir !== d.was) {
               d.was = d.dir;

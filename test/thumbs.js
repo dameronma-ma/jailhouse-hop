@@ -1,5 +1,4 @@
-// node test/thumbs.js [adult|child]   Climbs every ladder with unsteady thumbs. A thumb cannot feel glass: it
-//   lands off center, drifts, and reacts late.
+// node test/thumbs.js [adult|child]   Climbs every ladder with unsteady thumbs.
 const { load } = require('./_game');
 const box = load();
 box.inside(() => {
@@ -52,8 +51,6 @@ const HANDS = {
   },
   DIR = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
 const goalOf = (A, n) => A.FY[n];
-// One try: walk to a ladder, climb it, and stand still on the next floor. clean = never fell off, never
-// walked away from the top, and done in 6 seconds.
 function climb(A, kind, hand, s, [fl, lx], from, down) {
   const H = HANDS[hand],
     goal = A.FY[down ? fl : fl + 1],
@@ -81,8 +78,6 @@ function climb(A, kind, hand, s, [fl, lx], from, down) {
     seen.push([A.f.x, A.f.y, !!A.f.lad]);
     const [x, y, lad] = seen[Math.max(0, seen.length - 1 - H.lag)],
       there = Math.abs(y - goal) < 1;
-    // Like a person, it judges how long to hold for the distance,
-    // lets go, looks, then tries the ladder or taps again.
     const v = down ? 'down' : 'up';
     let next = null;
     if (there) next = null;
@@ -113,7 +108,7 @@ function climb(A, kind, hand, s, [fl, lx], from, down) {
     const aim = want ? DIR[want].map((d, i) => d * reach + bias[i] + wob[i]) : null;
     if (aim)
       t = t ? t.map((v, i) => v + (aim[i] - v) * 0.3) : kind === 'arrows' ? aim : aim.map(v => v * 0.3);
-    else t = null; // a thumb lands on an arrow, but pushes a stick out from the middle
+    else t = null;
     now = want ? A.arrow(t[0], t[1], size, now) : [];
     for (const k in DIR) now.includes(k) ? A.press(k) : A.release(k);
     if (want) {

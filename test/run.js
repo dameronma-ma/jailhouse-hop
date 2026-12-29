@@ -1,6 +1,3 @@
-// npm test             The checks that take a few seconds.
-// npm run test:all     Those, plus robots playing the whole game. About half a minute.
-// npm test -- rules    Only the checks with "rules" in their name, with everything they say.
 const { execFile } = require('child_process');
 const os = require('os');
 const path = require('path');

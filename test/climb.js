@@ -3,7 +3,7 @@
 const { load, saved } = require('./_game');
 const games = +(process.argv[2] || 40),
   part = process.argv[3] || 'all',
-  want = p => part === 'all' || part === p; // parts: rules, mash, bot1, bot8, bot16
+  want = p => part === 'all' || part === p;
 const box = load({ saved: saved(), helpers: ['_bot.js'] });
 box.inside(() => {
   const begin = (from = 0) => {

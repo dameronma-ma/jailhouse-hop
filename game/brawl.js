@@ -1,19 +1,11 @@
-// The Naughty list is a pillow riot. A round is a street to clear, a one-on-one with whoever runs it, and a
-// road to hop across (cross.js).
-// Everyone is drawn two or three times as big as in the jail. Nobody gets hurt.
-// A scene is a game with its own rules and its own drawing. Each one has start, spot (a new life), step,
-// draw, status and verb (the word on the Lick button).
 const SCENES = {};
-// The scene being played. bw.me is Croak: x along the
-// street, z how far forward on the floor, h how high off it.
 let bw = null;
-const quick = () => Math.min(1.9, pushy() * (0.9 + G.round * 0.07)); // how fast everybody is this round
+const quick = () => Math.min(1.9, pushy() * (0.9 + G.round * 0.07));
 const HEARTS = 5,
   SWING = 17,
   BACKY = 172,
-  DEEP = 88; // BACKY: where the wall meets the floor. DEEP: how far the floor comes forward.
+  DEEP = 88;
 
-// ---------- what both fights share ----------
 function feathers(x, y, n, c = '#fcfcfc') {
   for (let i = 0; i < n; i++)
     bits.push({
@@ -34,8 +26,6 @@ function drift() {
       b.vy = Math.min(0.5, b.vy + 0.03);
     }
 }
-// His pillow. Pressing again near the end of a swing goes straight into the next one, and the third one in a
-// row sends them flying.
 function swinging(m, free) {
   if (hit.tongue) m.buf = 11;
   else if (m.buf > 0) m.buf--;
@@ -58,7 +48,7 @@ function swinging(m, free) {
   }
   return false;
 }
-const landing2 = m => m.sw > 3 && (m.air ? m.h > 0 || m.sw < 9 : m.sw < 9); // the part of a swing that counts
+const landing2 = m => m.sw > 3 && (m.air ? m.h > 0 || m.sw < 9 : m.sw < 9);
 function hop(m, free, v, g) {
   if (hit.jump) m.jb = 7;
   else if (m.jb > 0) m.jb--;
@@ -94,9 +84,6 @@ function combo(x, y) {
   }
 }
 
-// ---------- the street ----------
-// hp: hits he takes. wind: how long he holds his pillow up first. reach: how close he gets. far: throws
-// things instead. runs: runs away.
 const FOES = {
   pip: { hp: 2, v: 0.8, wind: 40, reach: 28 },
   snow: { hp: 2, v: 0.6, wind: 44, far: 1 },
@@ -107,7 +94,6 @@ const FOES = {
   goose: { hp: 4, v: 0.7, wind: 36, reach: 32 },
   bill: { hp: 8, v: 0.55, wind: 52, reach: 110 },
 };
-// Who turns up, round by round.
 const CREW = [
   ['pip', 'pip', 'snow'],
   ['pip', 'snow', 'nog'],
@@ -122,12 +108,11 @@ const STREETS = [
     ['THE TOWN', 'jingle'],
   ],
   theme = () => (G.round - 1) % 4;
-const STOP = 170; // how far apart the fights are
+const STOP = 170;
 function layStreet() {
   const r = G.round,
     q = rnd(r * 131 + 7),
     crew = CREW[Math.min(4, r - 1)],
-    // The crook with the cocoa is always in the second and fourth fight.
     waves = [2, 3, 3, 4].map((n, i) => {
       const list = [];
       for (let k = 0; k < n + (r > 1 ? 1 : 0) + (r > 4 ? 1 : 0); k++) {
@@ -168,7 +153,6 @@ function layStreet() {
   if (r > 1) bw.drops.push({ k: 'cake', x: STOP * 3 + 160, z: 60 });
   seat();
 }
-// Where he is on the screen, for the pop-ups.
 function seat() {
   const b = bw;
   f.x = b.me.x - b.cam;
@@ -217,8 +201,6 @@ function streetHurt(why, dir) {
   pop(f.x, f.y - 42, b.hearts + (b.hearts > 1 ? ' HEARTS LEFT' : ' HEART LEFT'), '#ff4458');
   return true;
 }
-// n: how much it takes off him. big: it sends him flying. Somebody with one hit left is dizzy, and so is
-// anybody hit from above. He can lick up a dizzy one and throw him.
 function whack(d, n, dir, big, air) {
   const [x, y] = spotOn(d),
     top = y - bigness(d.k);
@@ -262,7 +244,6 @@ function whack(d, n, dir, big, air) {
     d.x += dir * 4;
   }
 }
-// He is out of the fight: a puff of feathers, his points, and whatever he had on him.
 function out(d) {
   const b = bw,
     D = DUCKS[d.k],
@@ -282,7 +263,6 @@ function out(d) {
   tick(D.name + ': ' + D.crime);
   if (d.k === 'cook') b.drops.push({ k: 'cocoa', x: clamp(d.x, b.cam + 20, b.cam + W - 20), z: d.z });
 }
-// Who he could lick right now: a dizzy duck in front of him. With the long tongue, anybody.
 function lickable() {
   const m = bw.me,
     far = f.pow === 'tinsel';
@@ -326,7 +306,6 @@ function stepStreet() {
   if ((lr || ud) && !busy) m.walk = (m.walk || 0) + 1;
   else m.walk = 0;
   hop(m, free && !m.tongue, 4.1, 0.22);
-  // one button: lick a dizzy duck, throw whoever or whatever he is holding, or swing
   if (hit.tongue && free && !m.sw && !m.tongue && f.full) {
     const o = f.full;
     b.thrown.push({ ...o, x: m.x + m.dir * 14, z: m.z, h: 16 + m.h, v: m.dir * 4.6, t: 0, hits: 0 });
@@ -454,7 +433,6 @@ function stepStreet() {
   });
   if (G.state !== 'play') return;
   for (const k of ['foes', 'shots', 'drops', 'thrown']) b[k] = b[k].filter(o => !o.dead);
-  // The street stops moving when a fight starts, and opens again when it is won.
   const x0 = b.cam;
   if (!b.locked && b.at < b.waves.length && m.x > STOP * b.at + 96) {
     b.locked = true;
@@ -653,7 +631,6 @@ function stepFoe(d, i) {
   }
   d.dir = dx > 0 ? 1 : -1;
   const slot = b.foes.filter(o => o.side === d.side && b.foes.indexOf(o) < i).length;
-  // They take turns. Only a few come at him at once, and the rest wait at a distance.
   if (!d.turn && d.cool <= 0 && b.foes.filter(o => o.turn && !(o.dizzy > 0)).length < (G.round > 3 ? 2 : 1)) {
     d.turn = 1;
     d.late = 0;
@@ -747,9 +724,6 @@ SCENES.street = {
   },
 };
 
-// ---------- the duel ----------
-// One boss, one trick each. His card says how to beat the trick,
-// and from the second time around he also knows somebody else's.
 const BOSSES = [
   {
     k: 'nog1',
@@ -886,12 +860,10 @@ function bossHurt(n, big) {
     G.shake = 10;
     return;
   }
-  // A hit in time stops his swing.
   if (w.does === 'wind' && w.act === 'swipe') {
     w.does = 'walk';
     w.rest = 40;
   }
-  // Three hits and he hops out of reach, then tries his trick.
   if (w.tired >= 3 && !(w.dizzy > 20)) {
     w.tired = 0;
     w.dizzy = 0;
@@ -1109,7 +1081,6 @@ function stepBossDuel(b, w, m) {
     }
     return;
   }
-  // walking: closes in, then swings, or stands off and does his trick
   if (w.rest > 0) {
     w.rest--;
     const v = 0.85 * s,
@@ -1127,7 +1098,6 @@ function stepBossDuel(b, w, m) {
   w.moving = false;
   w.wind = Math.round((w.act === 'swipe' ? 34 : 44) / s);
 }
-// The last swing. Instead of finishing him off, you put him down for a nap.
 function goodNight(alone) {
   const b = bw,
     w = b.boss;
@@ -1180,7 +1150,6 @@ SCENES.duel = {
   },
 };
 
-// ---------- drawing ----------
 const PILLOW = art => {
   const c = paint(art);
   return c;
@@ -1233,8 +1202,6 @@ function lay(c, x, y, a, s) {
   cx.drawImage(c, Math.round((-c.width * s) / 2), Math.round((-c.height * s) / 2), c.width * s, c.height * s);
   cx.restore();
 }
-// Somebody with a pillow. pose: a number from 0 to 1 is how
-// far through a swing he is, or 'up', 'block' or nothing.
 function fighter(k, x, y, dir, s, pose, mine) {
   const c = PILLOWS[mine ? 'me' : 'foe'],
     h = SPR[k].height,
@@ -1302,7 +1269,6 @@ function plume() {
     } else cx.fillRect(Math.round(b.x), Math.round(b.y), 2, 2);
   }
 }
-// The four places. Each is one wide picture that repeats: 336 across, wall above, floor below.
 const SETS = [];
 const WIDE = 336;
 function setFor(i) {
@@ -1319,7 +1285,6 @@ function setFor(i) {
         x.fillRect(k - 1, y + 2 + Math.round(Math.abs(Math.sin((k / 42) * Math.PI)) * 5), 3, 4);
       }
     };
-  // The floor: boards or slabs that lean with the view.
   const F = [
     ['#8c2440', '#a83450', '#5e1026'],
     ['#1c6450', '#28806a', '#0c3c2c'],
@@ -1737,7 +1702,6 @@ function drawDuel() {
   drawSet(theme(), 40);
   cx.fillStyle = 'rgba(8,6,30,.42)';
   cx.fillRect(0, 24, W, BACKY - 24);
-  // the crowd, who jump when somebody gets hit
   for (let i = 0; i < 11; i++) {
     const k = ['pip', 'snow', 'cook', 'pip', 'goose', 'cook', 'snow', 'pip', 'nog', 'snow', 'pip'][i],
       j =
@@ -1752,7 +1716,6 @@ function drawDuel() {
   if (theme() > 1) snow();
   shade(w.x, GROUND, 30);
   shade(m.x, GROUND, 20);
-  // the boss
   {
     const y = GROUND - w.h,
       top = bossTop(w),
@@ -1788,7 +1751,6 @@ function drawDuel() {
       if (w.flash > 0) feathersOn(w.x, y, top);
     }
   }
-  // Croak
   if (G.state === 'dying') {
     const t = G.t;
     lay(
@@ -1831,7 +1793,6 @@ function drawDuel() {
   if (w.nap > 30) big('GOOD NIGHT!', 114, '#58a8ff', 2);
   cx.restore();
 }
-// He tips over, a bed rolls in under him, and the blanket goes up to his chin.
 function tuckedIn(w) {
   const t = Math.min(1, w.nap / 26),
     k = clamp((w.nap - 26) / 24, 0, 1),

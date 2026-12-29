@@ -1,7 +1,3 @@
-// node test/ledges.js   A guard on the next platform must always leave a safe moment to jump over.
-// No ledge may have a duck that shakes on the spot, blocks the landing for good, or stands still.
-// Waits at every ledge on every level with one enemy on the other side, and measures how often it turns and
-// how long the landing spot is ever clear.
 const { load } = require('./_game');
 const box = load();
 box.inside(() => {

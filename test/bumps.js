@@ -1,5 +1,3 @@
-// node test/bumps.js   Runs into every dangerous duck from every direction with nothing protecting the frog.
-// Overlapping bodies must always cost a life. Then checks that each protection says why it worked.
 const { load } = require('./_game');
 const box = load();
 box.inside(() => {

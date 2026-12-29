@@ -1,7 +1,3 @@
-// npm run build   Makes dist/, everything the website serves:
-//   the game, exactly as it is in game/
-//   sw.js, which keeps a copy on the device so it plays with no internet
-//   jailhouse-hop.html, the whole game in one file that opens with a double click
 const { createHash } = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -23,7 +19,6 @@ const register =
   "<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>";
 fs.writeFileSync(path.join(dist, 'index.html'), swap(page, '</body>', `${register}\n</body>`));
 
-// Only other websites use the picture for link previews, so a device does not need a copy of it.
 const files = fs.readdirSync(dist).filter(name => name !== 'social.png');
 const hash = createHash('sha256');
 for (const name of files) hash.update(name).update(fs.readFileSync(path.join(dist, name)));

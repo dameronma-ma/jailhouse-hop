@@ -1,5 +1,3 @@
-// npm start            Plays the game from game/, so an edit shows up when you reload the page.
-// npm run preview      Plays the finished website from dist/, offline copy included.
 const fs = require('fs');
 const http = require('http');
 const path = require('path');

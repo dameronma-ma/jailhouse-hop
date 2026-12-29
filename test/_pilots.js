@@ -1,5 +1,3 @@
-// Plays the hill and the coal run with the buttons a person
-// has, with some slop in the timing. high: go for the letters.
 window.Pilot = (() => {
   let hold = 0,
     wait = 0,

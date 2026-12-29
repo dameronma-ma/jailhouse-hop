@@ -1,30 +1,8 @@
-// What is different about each landscape of the ball run: what the ground does, and what is in the way.
-// One rule each, and it never changes:
-//   Snow Hill    hills, hooks and cannons, and the snowball that chases him
-//   Candy Land   jelly bounces him by itself, and holding jump goes higher. Chocolate is sticky, so jump it.
-//   Ice Cave     the ice cracks behind him, so keep rolling. Icicles shake before they drop, so roll past
-//                fast or wait. A fast hit smashes a wall.
-//   Toy Factory  the arrows show which way a belt pulls. A stamper turns red before it drops, and he waits
-//                for green.
-//   Giant Tree   swing from hook to hook, and ride leaves that go up and down
-// Every round is a different mix of the pieces below. Every piece starts and ends on solid ground with room
-// to get going, and a robot plays each one.
-// The things are the same as in ride.js, plus:
-//   jelly  this piece of ground bounces him
-//   belt   this piece of ground moves (how hard it pulls)
-//   goo    chocolate (width)
-//   ici    an icicle (how high it hangs)
-//   press  a stamper (how far into its beat it starts)
-//   lift   a leaf (width, how far it moves, how long that takes)
-// The shape "ice" is always ice.
-// A piece is [how tough it is from 1 to 3, what it is made of].
-// high: pieces with a letter on a hard way round.
 const FLAG = ['flat', 60, 0, ['f', 30, 0]],
   LAST = ['flat', 300, 0, ['end', 110, 0]];
 const PIECES = [
   null,
   {
-    // ice cave
     in: [['flat', 190, 0, ['d', 120, 0]]],
     main: [
       [
@@ -103,7 +81,6 @@ const PIECES = [
     ],
   },
   {
-    // candy land
     in: [['flat', 190, 0, ['d', 130, 0]]],
     main: [
       [
@@ -205,7 +182,6 @@ const PIECES = [
     ],
   },
   {
-    // toy factory
     in: [['flat', 190, 0, ['d', 130, 0]]],
     main: [
       [
@@ -287,7 +263,6 @@ const PIECES = [
     ],
   },
   {
-    // giant tree
     in: [['flat', 190, 0, ['d', 130, 0]]],
     main: [
       [
@@ -382,8 +357,6 @@ const PIECES = [
     ],
   },
 ];
-// Snow Hill in a run is the hill from the Nice list, a few
-// stretches at a time. A stretch is everything between two flags.
 const STRETCH = (() => {
   const out = [[]];
   for (const p of COURSE) {
@@ -392,7 +365,6 @@ const STRETCH = (() => {
   }
   return out;
 })();
-// round 0 is the one on the Nice list: the same every time, so it can be learned.
 function course(land, round) {
   const q = rnd(land * 97 + round * 31 + 5),
     out = [],
@@ -461,7 +433,7 @@ const BEAT = 170,
   RED = 86,
   DROP = 120,
   DOWN = 127,
-  RISE = 146; // a stamper: green until RED, then red, then down it comes
+  RISE = 146;
 const pressUp = p =>
   p.t < DROP
     ? 66
@@ -469,8 +441,7 @@ const pressUp = p =>
       ? 66 * (1 - ((p.t - DROP) / (DOWN - DROP)) ** 2)
       : p.t < RISE
         ? 0
-        : (66 * (p.t - RISE)) / (BEAT - RISE); // how high its foot is
-// Everything that moves by itself, before the ball does.
+        : (66 * (p.t - RISE)) / (BEAT - RISE);
 function stepGround(r, b) {
   const V = feelV();
   r.clock = (r.clock || 0) + V;
@@ -519,7 +490,6 @@ function stepGround(r, b) {
     }
   }
 }
-// What the ground and the things on it do to the ball, after it has moved. True if that was the end of him.
 function underfoot(r, b) {
   if (b.on && !r.swing) {
     const s = segAt(b.x);
@@ -580,7 +550,6 @@ function underfoot(r, b) {
       return crash('AN ICICLE', 'HIT BY');
   return false;
 }
-// ---------- drawing ----------
 function drawFeel(cam, cy) {
   const r = ride,
     seen = (x, w = 40) => x > cam - w && x < cam + W + w;

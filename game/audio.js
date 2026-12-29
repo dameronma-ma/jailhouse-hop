@@ -1,4 +1,4 @@
-// Chiptune player. Carols are all public domain. Notes are "NAME:length" in eighth notes; "-" is a rest.
+// Carols are all public domain.
 const SONGS = {
   jingle: {
     bpm: 200,

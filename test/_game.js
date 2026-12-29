@@ -1,4 +1,3 @@
-// Runs the real game files in Node, with a pretend browser around them. Every check starts here.
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -6,18 +5,14 @@ const vm = require('vm');
 const GAME = path.join(__dirname, '../game');
 const read = name => fs.readFileSync(path.join(GAME, name), 'utf8');
 
-// The files of the game and their order come from index.html, so there is only one list.
 const FILES = [...read('index.html').matchAll(/<script src="([\w.]+)"><\/script>/g)].map(m => m[1]);
 
-// Hints the game shows once. Marked as seen, so they do not pop up in the middle of a check.
 const SEEN = Object.fromEntries(
   'gift door bars combo cake pots orn lights rope gum wall aim hook hgh tinsel mistle reta'
     .split(' ')
     .map(k => [k, 1]),
 );
 
-// The random numbers are the same every run, so a failed check can be repeated. SEED=7 npm test uses
-// different ones.
 const SEED = Number(process.env.SEED || 1);
 function dice(seed) {
   let a = seed * 0x9e3779b9;
@@ -28,11 +23,9 @@ function dice(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-// Random numbers for a check that presses the buttons itself.
 const random = dice(SEED + 1000);
 const seededMath = () => Object.assign(Object.create(Math), { random: dice(SEED) });
 
-// A drawing surface that accepts everything and draws nothing.
 function blankContext() {
   const pixels = (a, b, w = a, h = b) => ({ data: new Uint8ClampedArray(4 * w * h), width: w, height: h });
   const answer = k => {
@@ -44,12 +37,6 @@ function blankContext() {
   return new Proxy({}, { get: (t, k) => (k in t ? t[k] : answer(k)), set: (t, k, v) => ((t[k] = v), true) });
 }
 
-// Loads the game and hands back the window it lives in.
-//   helpers  robot players from this folder to load next to it
-//   saved    what is already in the browser's storage
-//   window   anything the pretend browser should do differently
-//   screen   load draw.js too, which needs a stricter pretend browser than this one
-//   patch    change a file's code on the way in
 function load({ helpers = [], saved = {}, window = {}, screen = false, patch = (name, code) => code } = {}) {
   const ctx = blankContext();
   const box = {
@@ -74,7 +61,6 @@ function load({ helpers = [], saved = {}, window = {}, screen = false, patch = (
     vm.runInContext(patch(name, read(name)), box, { filename: path.join(GAME, name) });
   for (const name of helpers)
     vm.runInContext(fs.readFileSync(path.join(__dirname, name), 'utf8'), box, { filename: name });
-  // Runs a function inside the game, where it can see everything the game can see.
   box.inside = (fn, ...args) => vm.runInContext(`(${fn})(${args.map(a => JSON.stringify(a)).join()})`, box);
   return box;
 }

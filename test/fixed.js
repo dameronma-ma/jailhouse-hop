@@ -38,7 +38,6 @@ box.inside(() => {
     return d;
   };
   globalThis.T = {
-    // Mash at random, then hold one direction at a time and see whether he moves at all.
     frozen() {
       const bad = {};
       let tries = 0;
@@ -87,7 +86,6 @@ box.inside(() => {
                 }
                 release(k);
               }
-              // The warden took the sleigh while we waited, or midnight struck.
               if (G.state !== 'play') {
                 tries--;
                 continue;
@@ -106,8 +104,6 @@ box.inside(() => {
             }
       return [tries, bad];
     },
-    // Whole robot games. How often does a new life end because
-    // someone was standing on him when the blinking stopped?
     respawn() {
       let lives = 0,
         quick = 0,

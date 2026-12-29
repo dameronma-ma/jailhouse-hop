@@ -1,5 +1,3 @@
-// Keeps a copy of the whole game on the device, so it opens with no internet.
-// The build fills in VERSION and FILES. A new version is used the next time the game is opened.
 const VERSION = '{{version}}';
 const FILES = ['{{files}}'];
 const CACHE = `hop-${VERSION}`;

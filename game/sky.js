@@ -1,17 +1,8 @@
-// The flight home, seen from behind the sleigh. The arrows fly it. The green sight sits straight ahead of
-// him, locks onto whoever is close to it, and the sleigh does the shooting.
-// Two colors mean the same thing the whole way: green corners are his aim, and red corners show exactly
-// where something is about to hit, so he can leave.
-// Things far away are never drawn tiny. A flock flies in, stops at a comfortable size, and stays there until
-// he hits it or it flies off.
 const HZ = 138,
   REACH = 92,
-  LOCK = 32; // HZ: the horizon. REACH: how far ahead of him the sight is. LOCK: how close it has to get.
-// How fast everybody is.
+  LOCK = 32;
 const skyV = () =>
   Math.min(1.9, pushy() * (0.88 + (G.game ? (G.round - 1) * 0.07 : G.loop * 0.1) + G.heat * 0.06));
-// The toys got loose. hp: how many shots each one takes. act: what it does back. r: how big it is. joke: what
-// the bottom line says about it.
 const TOYS = {
   orn: { name: 'ORNAMENT', pts: 100, hp: 3, r: 15, joke: 'FELL OFF THE TREE' },
   plane: { name: 'TOY PLANE', pts: 200, hp: 4, r: 19, act: 'snowball', joke: 'FLYING WITH NO LICENSE' },
@@ -20,7 +11,6 @@ const TOYS = {
   robot: { name: 'TIN ROBOT', pts: 600, hp: 7, r: 20, act: 'gear', joke: 'BATTERIES NOT INCLUDED' },
   nut: { name: 'NUTCRACKER', pts: 1000, hp: 11, r: 24, act: 'dive', joke: 'HE CRACKED FIRST' },
 };
-// time: how long the red corners are up before it lands. r: how much room it takes.
 const INBOUND = {
   snowball: { time: 86, r: 17, why: 'A SNOWBALL' },
   gumdrop: { time: 78, r: 17, why: 'A GINGERBREAD SHIP' },
@@ -31,7 +21,6 @@ const INBOUND = {
   ram: { time: 90, r: 32, why: 'FROSTBITE' },
 };
 const PLACES = ['OVER THE TOWN', 'ABOVE THE CLOUDS', 'NORTHERN LIGHTS', 'OUT IN THE STARS'];
-// How a flock holds itself in the air: where number i of n is at time t.
 const FORM = {
   row: (i, n, t) => [
     112 + (i - (n - 1) / 2) * Math.min(40, 156 / n) + Math.sin(t * 0.018) * 16,
@@ -58,8 +47,6 @@ const FORM = {
     return [u - 38, 108 + (i % 2) * 28 + Math.sin(t * 0.03 + i) * 5];
   },
 };
-// The Nice list flight: three places, three flocks in each, and
-// a boss. Every place has a snow globe with a light gun inside.
 const FLIGHT = [
   { zone: 0 },
   { form: 'row', who: 'orn orn orn orn' },
@@ -78,8 +65,6 @@ const FLIGHT = [
   { form: 'vee', who: 'nut ginger nut ginger nut', gift: 1 },
   { boss: 3 },
 ];
-// In a run every round is one place: four flocks and a boss. Later rounds bring bigger flocks and tougher
-// toys, up to a point.
 function flightFor(r) {
   if (!G.game) return FLIGHT;
   const q = rnd(r * 313 + 9),
@@ -164,8 +149,7 @@ function seatSky() {
   f.x = bw.me.x;
   f.y = bw.me.y - 6;
 }
-const heart = m => m.y - 18; // heart: the middle of the sleigh
-// ---------- one step ----------
+const heart = m => m.y - 18;
 function stepSky() {
   const b = bw,
     m = b.me,
@@ -242,7 +226,6 @@ function skyHit(o) {
   ouch(o.why, o.k === 'dive' || o.k === 'ram' ? 'CRASHED INTO' : 'HIT BY');
   return true;
 }
-// ---------- who turns up ----------
 function nextFlock(b) {
   if (b.boss || b.won || b.foes.length || b.drops.some(o => o.wait) || b.gap-- > 0) return;
   const s = b.list[b.at++];
@@ -352,9 +335,6 @@ function stepFlyer(b, d, V) {
   if (d.does === 'wind' && --d.wind <= 0) launch(b, d);
   if (b.ft > 620 + d.i * 12) d.does = 'away';
 }
-// ---------- what they do back ----------
-// Only so many things are ever on their way to him: one at
-// first, two later. He always sees where, and always has time.
 function throwAt(b, k, x0, y0, x, y, more = {}) {
   const I = INBOUND[k];
   const o = { k, x0, y0, x, y, t: 0, time: I.time, r: I.r, why: I.why, ...more };
@@ -389,7 +369,6 @@ function attack(b, V) {
   d.wind = 32;
   b.cool = R(46, 90);
 }
-// ---------- his side ----------
 const aims = b => [
   ...b.foes.filter(d => ['in', 'hold', 'wind', 'dive'].includes(d.does) && d.e > 0.45),
   ...(b.boss && !b.boss.down && b.boss.e >= 1 ? b.boss.balls.filter(o => !o.gone) : []),
@@ -463,7 +442,6 @@ function down(b, d) {
     Snd.sfx('gift');
   }
 }
-// The Lick button. It works when the bar is full: one giant ornament that hits everybody he can see.
 function bigShot(b, m) {
   if ((hit.tongue || hit.jump) && !b.won) {
     if (b.big >= 1 && !b.mega) {
@@ -499,7 +477,6 @@ function bigShot(b, m) {
   }
   if (M.t > 44) b.mega = null;
 }
-// Mints, presents and spare lights come at him from the horizon. Fly through them.
 const nearness = o => 1 / (1 + Math.max(0, 1 - o.t / 130) * 6),
   dropAt = o => {
     if (o.x0 !== undefined) {
@@ -537,11 +514,6 @@ function stepDrop(b, o, m) {
     pop(m.x, m.y - 50, '1000', '#fcd840');
   }
 }
-// ---------- the boss ----------
-// Every boss is covered in lights. Shoot them all out and it goes down. trick: how it fights back, and each
-// one is different.
-// drops: one, then one on each side. nuts: three across, so go over or under. ram: slows you with snow, then
-// charges. chase: three quick ones, each aimed at where you are by then.
 const CHIEFS = [
   {
     k: 'mother',
@@ -799,10 +771,6 @@ SCENES.sky = {
   part: () => (bw.boss ? 'THE BOSS' : 'PART ' + Math.min(3, 1 + G.heat)),
 };
 
-// ---------- drawing ----------
-// This one game is drawn smooth instead of in big square dots: while it is on, the screen has four times as
-// many dots each way (see sharp in draw.js).
-// Every toy is painted once, large, and then stamped wherever it is needed at whatever size.
 const INK = '#1c1034',
   arts = {},
   FINE = 4;
@@ -1113,7 +1081,6 @@ const PAINT = {
     shape(x, 'M-5.4 -5 q-3 8 5.4 14 q8.4 -6 5.4 -14z', ballOf(x, 0, 0, 10, '#fffbd0', '#ffd83c', '#e08c14'));
     blob(x, -2, -1, 1.4, 2.6, 'rgba(255,255,255,.9)', null);
   },
-  // the sleigh from behind, with Croak in it: the same frog, hat and stripes as in the rest of the game
   ship(x) {
     for (const d of [-1, 1]) {
       x.strokeStyle = INK;
@@ -1169,7 +1136,6 @@ const PAINT = {
     shape(x, 'M-2.6 -7 h5.2 v11 h-5.2z', '#2fae62');
     blob(x, 0, -8, 3.2, 4, ballOf(x, 0, -8, 4, '#ffd8e0', '#ff4c60', '#a81434'));
   },
-  // the four bosses. Their lights are drawn on top, because those go out.
   mother(x) {
     shape(x, 'M-30 2 L-30 -20 L0 -44 L30 -20 L30 2z', fade(x, -44, 2, '#d89454', '#a8622c'));
     shape(x, 'M-38 -16 L0 -48 L38 -16 L33 -10 L0 -37 L-33 -10z', '#fff');
@@ -1299,7 +1265,6 @@ const PAINT = {
     blob(x, -15, -19, 3, 3, '#ff4458', null);
     blob(x, 20, -27, 7, 4, 'rgba(255,255,255,.18)', null);
   },
-  // along the way
   house(x, n) {
     const [a, b, c] = [
       ['#a8485c', '#7c3048', '#ffd878'],
@@ -1385,7 +1350,6 @@ function artOf(k, n = 0) {
   PAINT[k](x, n);
   return (arts[id] = { c, w, h, up });
 }
-// Stamp one at x, y. s: how big. a: turned how far.
 function stamp(k, x, y, s = 1, a = 0, n = 0, lean = 1) {
   const A = artOf(k, n);
   cx.save();
@@ -1399,7 +1363,6 @@ function stamp(k, x, y, s = 1, a = 0, n = 0, lean = 1) {
 function glow(x, y, r, n) {
   stamp('spark', x, y, r / 10, 0, n);
 }
-// Corners around something: green is his aim, red is where something will land.
 function corners(x, y, r, c, w = 2) {
   cx.strokeStyle = c;
   cx.lineWidth = w;
@@ -1505,7 +1468,6 @@ function drawWarning(o) {
   cx.globalAlpha = 1;
 }
 
-// The four places. Each has a sky that sits still, and a ground, clouds or stars that rush past.
 const skyArt = [];
 function skyPic(z) {
   if (skyArt[z]) return skyArt[z];
@@ -1635,7 +1597,6 @@ function skyPic(z) {
   }
   return (skyArt[z] = c);
 }
-// The ground: stripes that come at him, wider as they get close.
 function drawGround(z, vx) {
   const [a, c, edge] = z === 0 ? ['#d4dcf4', '#c0c8e8', '#3c3464'] : ['#8cd4e4', '#74c0d8', '#4c98bc'],
     at = d => HZ + 55 / (d + 0.33);

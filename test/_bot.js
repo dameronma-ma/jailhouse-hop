@@ -1,4 +1,3 @@
-// Plays with the same buttons a person has.
 window.Bot = (() => {
   const segI = (x, y) => st.segs.findIndex(([fl, a, b]) => FY[fl] === y && x > a - 4 && x < b + 4);
   function edges() {
@@ -109,7 +108,6 @@ window.Bot = (() => {
     const go = d => {
       o[d > 0 ? 'right' : 'left'] = 1;
     };
-    // the swapped levels
     const post = st.back ? 64 : 160;
     if (st.flip === 'boss' && !G.hasKey) {
       const up = f.y === FY[5];
@@ -155,7 +153,6 @@ window.Bot = (() => {
         }
       }
     }
-    // fight back
     for (const d of ducks)
       if (
         !d.born &&

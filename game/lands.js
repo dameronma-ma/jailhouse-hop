@@ -1,5 +1,3 @@
-// The five landscapes of the ball run. Each looks different and rolls differently (see course.js). The look
-// is three pictures that slide at different speeds (sky, far, near) and a way to paint one column of ground.
 const LANDSONG = ['jingle', 'rest', 'wish', 'deck', 'bells'],
   TILE = 448;
 const landPics = [];
@@ -54,7 +52,6 @@ function gear(x, cx0, cy, r, c, d) {
 const LOOK = [
   null,
   {
-    // the ice cave
     sky(x) {
       skyBands(x, ['#041c34', '#06294a', '#083a60', '#0c4c74', '#125e84'], 0, H);
       const r = rnd(4);
@@ -113,7 +110,6 @@ const LOOK = [
     ledge: ['#1c6090', '#84dcf4', '#f4fcfc'],
   },
   {
-    // candy land
     sky(x) {
       skyBands(x, ['#5c2c84', '#8c3c94', '#c0549c', '#e87ca4', '#fca8b0'], 0, H);
       const r = rnd(14);
@@ -179,7 +175,6 @@ const LOOK = [
     drip: 1,
   },
   {
-    // the toy factory
     sky(x) {
       x.fillStyle = '#33203c';
       x.fillRect(0, 0, W, H);
@@ -261,7 +256,6 @@ const LOOK = [
     belt: 1,
   },
   {
-    // the giant tree
     sky(x) {
       skyBands(x, ['#04201c', '#062c24', '#08382c', '#0a4434', '#0c503c'], 0, H);
       const r = rnd(44);
@@ -359,8 +353,6 @@ function landBack(l, cam) {
   cx.fillStyle = 'rgba(6,8,30,.22)';
   cx.fillRect(0, 24, W, H);
 }
-// One column of ground: wx is where it is along the course, seg the piece it belongs to. Jelly wobbles where
-// he hit it, and the arrows on a belt go the way it pulls.
 function groundCol(l, x, wx, y, seg) {
   const L = LOOK[l];
   if (seg.hit > 0 && !calm) {
@@ -436,8 +428,6 @@ function groundCol(l, x, wx, y, seg) {
   }
 }
 
-// ---------- little pictures of the landscapes ----------
-// Drawn once at twice the size, 328 by 84, then shrunk. The middle is what a small one shows.
 const spotArt = [],
   SPOTW = 164,
   SPOTH = 42;
@@ -462,7 +452,6 @@ function spotScene(l) {
       x.fillRect(a, y, b - a, 4);
     };
   if (l === 0) {
-    // the hill, the snowball, the moon
     x.drawImage(night[0], 0, -40);
     x.drawImage(night[0], W, -40);
     oval(x, 236, 22, 15, 15, '#c6cbdc');
@@ -584,8 +573,6 @@ function spotOf(l) {
   }
   return spotArt[l];
 }
-// The picture for a choice. The one for all five is five strips, and the one for Random keeps changing. plain
-// leaves out the question mark where there is no room for it.
 function spotPic(l, x, y, w, h, plain) {
   const sx = (SPOTW - w) >> 1,
     sy = SPOTH - h;

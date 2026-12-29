@@ -1,6 +1,3 @@
-// The endless climb. The game makes up the floors as you go, and the eggnog keeps rising. Only nine floors
-// exist at once. When the view has moved up a whole floor, everything slides down 40 and a new floor goes on
-// top, so every other rule can keep counting floors from the bottom of the screen.
 const ZONES = [
     ['CELL BLOCK', 'deck'],
     ['MESS HALL', 'wish'],
@@ -8,7 +5,7 @@ const ZONES = [
     ['THE ROOF', 'bells'],
   ],
   NROWS = 9,
-  ZONE = 5; // a new kind of floor every five
+  ZONE = 5;
 const zoneOf = n => Math.floor(n / ZONE) % 4,
   chance = p => Math.random() < p;
 let climbBoard = [
@@ -62,7 +59,6 @@ function fillClimb(from = 0) {
   syncRows();
 }
 
-// New bottles turn up one zone at a time. The regular levels do the same.
 const bottles = () =>
   G.climb
     ? [
@@ -72,7 +68,6 @@ const bottles = () =>
       ][Math.min(2, Math.floor(G.height / ZONE))]
     : st.vials;
 
-// ---------- making floors ----------
 const inRow = (r, x, m = 9) => r.segs.some(([a, b]) => x >= a + m && x <= b - m),
   closet = (r, x) => r.gate && (x - r.gate.x) * r.gate.side > -14;
 function makeRow(n) {
@@ -118,8 +113,6 @@ function makeRow(n) {
   }
   return r;
 }
-// Ladders and bells between two floors. Every pair of floors gets at least one ladder, and it is never right
-// above the one you came up.
 function link(lo, hi) {
   const ok = [];
   for (let x = 18; x <= 206; x += 2)
@@ -133,7 +126,6 @@ function link(lo, hi) {
     if (two.length) lo.lad.push(pick(two));
   }
   if (lo.n - G.rope >= 8 && chance(0.35)) {
-    // a bell is a rare treat: never two on the screen, and about one every ten floors
     const b = ok.filter(x => gap(x, lo.lad) >= 20 && gap(x, lo.from) >= 20);
     if (b.length) {
       lo.bells = [pick(b)];
@@ -179,9 +171,6 @@ function addRow(n) {
       i,
     );
 }
-// Put a duck on a ledge that has room for it. There is never more than one dangerous one on a ledge unless it
-// is the whole floor, and a guard on a short ledge has it to himself, so there is always a way across. Big
-// Bill only ever gets a whole floor.
 function crowd(k, [a, b], y) {
   const here = ducks.filter(d => !d.dead && d.y === y && d.x >= a && d.x <= b),
     w = b - a,
@@ -256,7 +245,6 @@ function slide() {
   syncRows();
 }
 
-// ---------- every step ----------
 const nogSpeed = () => pushy() * (0.065 + 0.235 * (1 - Math.exp(-G.height / 50)));
 function stepClimb() {
   const want = 164 - f.y;
@@ -280,14 +268,12 @@ function stepClimb() {
       G.height = r.n;
     }
   }
-  // ornaments roll down everywhere once you are past the first zone, and most of all on the roof
   if (r && G.height >= ZONE && !(G.dark > 0) && f.pow !== 'mistle' && --G.ballT <= 0) {
     G.ballT = (r.z === 3 ? R(170, 230) : R(380, 540)) / G.mult;
     const i = FY.findIndex(y => y + G.cam < 60),
       s = pick([-1, 1]);
     if (i > 0) roll(s > 0 ? 14 : 210, FY[i], s * 1.05 * G.mult);
   }
-  // the eggnog: never far below the screen, and pulling a plug stops it
   const edge = 292 - G.cam;
   if (G.wait > 0) G.wait--;
   else if (!(G.dark > 0)) G.nog -= nogSpeed() + Math.max(0, G.nog - edge) * 0.015;
@@ -303,8 +289,6 @@ function stepClimb() {
       }
   if (f.y - 4 > G.nog || f.y + G.cam > 302) ouch('THE EGGNOG');
 }
-// A new life goes on the floor he was on, or the lowest one
-// still on the screen, with the eggnog pushed well below it.
 function climbSpot() {
   spawnFrog(
     clamp(

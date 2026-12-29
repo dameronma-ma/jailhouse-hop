@@ -1,4 +1,3 @@
-// Pixel art. Each letter is a palette color, "." is see-through. All sprites face right.
 const PAL = {
   K: '#0b0a14',
   W: '#fcfcfc',
@@ -346,7 +345,6 @@ WWww
 .ww`,
 };
 const LEGS = {
-  // two walking frames per duck, added under the body
   small: ['...O..O\n...OO.OO', '..O....O\n..OO...OO'],
   big: ['....OO...OO\n....OOO..OOO', '...OO.....OO\n...OOO....OOO'],
   huge: ['......OOO...OOO\n......OOOO..OOOO', '.....OOO.....OOO\n.....OOOO....OOOO'],
@@ -388,7 +386,7 @@ const flipped = c => {
   return f;
 };
 const SPR = {},
-  SPL = {}; // facing right, facing left
+  SPL = {};
 for (const k in ART) {
   SPR[k] = paint(ART[k]);
   SPL[k] = flipped(SPR[k]);
@@ -396,7 +394,6 @@ for (const k in ART) {
 const VIALS = { hgh: '#ff5030', tinsel: '#c8d4ff', mistle: '#ff7ac0', reta: '#5cf060', bpc: '#ffe040' };
 for (const k in VIALS) SPR['vial_' + k] = paint(ART.vial, { X: VIALS[k] });
 
-// Text
 const glyphs = {};
 function glyphSheet(color) {
   if (glyphs[color]) return glyphs[color];
@@ -420,7 +417,6 @@ function text(x, s, px, py, color = '#fcfcfc', align = 0, scale = 1) {
     if (c >= 0 && c < 58) x.drawImage(sheet, c * 8, 0, 8, 8, px + i * 8 * scale, py, 8 * scale, 8 * scale);
   }
 }
-// Hard-edged ellipse, for the big drawings
 function oval(x, cx, cy, rx, ry, color) {
   x.fillStyle = color;
   for (let j = -ry; j <= ry; j++) {

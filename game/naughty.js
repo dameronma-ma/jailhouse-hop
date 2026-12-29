@@ -1,13 +1,6 @@
-// The same levels with the jobs swapped, so that Croak is the one causing trouble. Six of the Rec Room games
-// are these, and so is every night after the first.
-// Nothing extra is ever thrown at him here. stages.js names the swap for each level, and the rest of the game
-// asks swap('hunt') and so on.
-// Everything a swap does is below, in level order.
 const PILE = 64,
   LAMPS = [900, 1300];
 
-// ---------- hunt: he is big the whole time, and they run ----------
-// They run from him along the floor, and up or down a ladder if they reach one. In a corner they are caught.
 function runaway(d, dx, ad, same, m) {
   const v = Math.min(1.24, DUCKS[d.k].spd * 1.5 * m),
     fl = FY.indexOf(d.y);
@@ -30,9 +23,7 @@ function runaway(d, dx, ad, same, m) {
   }
 }
 
-// ---------- food: hold a fruitcake and the small ones follow it ----------
 const enough = () => Math.min(5, 2 + G.keys + (G.game && G.round > 2 ? 1 : 0));
-// Knock enough of them down with one throw and you get a key.
 function mess(d, c) {
   if (c.paid || G.hasKey || c.hits < enough()) return;
   c.paid = 1;
@@ -78,12 +69,10 @@ function follow(d, m) {
     walk(d, v);
   }
 }
-// How many a throw would hit right now.
 const lineUp = () =>
   ducks.filter(d => !d.dead && !d.caught && !d.born && Math.abs(d.y - f.y) < 3 && (d.x - f.x) * f.dir > 0)
     .length;
 
-// ---------- dark: the lights are off, so nobody sees him. Every key he steals turns them on ----------
 function nightWatch() {
   if (G.lit > 0 && --G.lit === 0) {
     Snd.sfx('dark');
@@ -119,7 +108,6 @@ function hush(p) {
   pop(f.x, f.y - 26, 'DARK AGAIN. SAFE', '#58a8ff');
 }
 
-// ---------- boss: he has the high ground and the ornaments, and the warden has to climb ----------
 function stepPile(free) {
   if (G.pile > 0) G.pile--;
   else if (!f.full) f.full = { c: pick(BAUBLE) };
@@ -143,7 +131,6 @@ function raider() {
     w.x -= 0.6;
     return;
   }
-  // a hit sends him tumbling two floors down
   if (w.hurt > 0) {
     if (!w.to) w.to = [clamp(w.x, 44, 180), FY[Math.max(0, FY.findIndex(y => y <= w.from[1] + 2) - 2)]];
     const k = clamp(1 - --w.hurt / 60, 0, 1);
@@ -177,7 +164,6 @@ function raider() {
         return;
       }
     } else w.x += w.dir * v;
-    // the more often he is hit, the more often he sees one coming and jumps over it
     const b = balls.find(
       b =>
         !b.dead &&
@@ -201,7 +187,6 @@ function raider() {
   if (touching(w, 7, 29)) die('WARDEN HONK');
 }
 
-// ---------- snow: he is the snowball. Ducks make it bigger, and it is always melting ----------
 const MELT = 60 * 12;
 function melt() {
   const r = ride;
@@ -217,8 +202,6 @@ const grow = d => {
   ride.big = Math.min(1, ride.big + (d.k === 'goose' ? 0.4 : 0.26));
 };
 
-// ---------- coal: he makes the deliveries tonight ----------
-// Coal keeps the speed of the sleigh, so against the roofs it falls forward. The dots show that path.
 const FALL = 4,
   ROUND = 'CdCmcCgCdcCpCF';
 const landing = (c, y) => ride.x + ride.s.x + ((ROOF - c.h - y) / FALL) * ride.v,
@@ -280,7 +263,6 @@ function deliver() {
   }
 }
 
-// ---------- what the bottom line says ----------
 function swapStatus() {
   const how = (a, b) => (keysUsed ? a : b),
     late = G.time / G.total;

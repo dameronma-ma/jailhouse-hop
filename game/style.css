@@ -1,8 +1,6 @@
 :root {
   color-scheme: dark;
 }
-/* Every part of the page may scroll and never zooms. It has to be on everything:
-   sideways, #panel is display:contents, so a touch-action on it covers nothing. */
 * {
   box-sizing: border-box;
   min-width: 0;
@@ -117,8 +115,6 @@ button:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 3px;
 }
-/* The pad and the two buttons also catch a thumb that lands near them, so nobody has to look down to
-   find them. */
 #pad {
   position: relative;
   width: var(--st);
@@ -480,7 +476,6 @@ aside {
     margin-bottom: 30px;
   }
 }
-/* Tablets: controls at the two edges, where the thumbs are. */
 @media (hover: none) and (min-width: 501px) and (min-height: 521px) {
   #start,
   #exit,

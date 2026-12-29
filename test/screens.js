@@ -1,6 +1,3 @@
-// node test/screens.js   Draws every screen of the game with the real drawing code and a strict pretend
-//   canvas, then plays with real taps, keys and the Exit button.
-// The other checks never run draw.js, so a level drawn with no floors would get past all of them.
 const { FILES, load, random, read } = require('./_game');
 let drawn = null,
   words = null,
@@ -373,7 +370,6 @@ say(
     .map(([k, v]) => `"${k}" on ${[...v].slice(0, 3).join(', ')}`)
     .join('\n        '),
 );
-// Real taps.
 const run = () => {
     while (timers.length) timers.shift()();
   },
@@ -524,7 +520,6 @@ say(
     [opened, [...seen]].join(' '),
   );
 }
-// The arrow pad and the buttons, in the places an iPad has them.
 {
   const place = (id, left, top, width, height) =>
       (els[id].getBoundingClientRect = () => ({ left, top, width, height })),
@@ -585,7 +580,6 @@ say(
     [stopped, quiet, els.sound.textContent].join(' '),
   );
 }
-// The clock. frame() asks to be called again, the way a browser does it.
 {
   const tick = t => frames.splice(0).forEach(fn => fn(t));
   A.newGame(false);
