@@ -104,16 +104,6 @@ const LESSONS = {
     ],
   ],
   pots: ['CLANG!', ['YOU KNOCKED HIS POT OFF.', 'NOW LICK HIM AGAIN TO EAT', 'HIM AND GET THE KEY.']],
-  boss: [
-    'WARDEN HONK IS BACK',
-    [
-      'HE THROWS ORNAMENTS. LICK',
-      'ONE TO CATCH IT. LICK',
-      'AGAIN TO THROW IT AT HIM.',
-      'EVERY HIT POPS A BALLOON.',
-      'POP THEM ALL TO GET HOME.',
-    ],
-  ],
   orn: [
     'HERE COMES AN ORNAMENT',
     ['LICK IT TO CATCH IT.', 'LICK AGAIN TO THROW IT.', 'IF IT HITS YOU, YOU LOSE', 'A LIFE.'],
@@ -453,7 +443,6 @@ const STAGES = [
     song: 'bells',
     par: 100,
     need: [0, 0],
-    hits: [3, 3],
     bad: {
       flip: 'coal',
       scene: undefined,

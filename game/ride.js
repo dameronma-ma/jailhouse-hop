@@ -320,7 +320,6 @@ function stand() {
   const r = ride;
   [f.x, f.y] = r.kind === 'roll' ? onScreen(r.b.x, r.b.y) : [r.s.x, r.s.y];
 }
-const rideDone = () => clamp((ride.b.x - ride.start) / (ride.len - ride.start), 0, 1);
 const near = () => (ride.ball === null ? 999 : ride.b.x - ride.ball - SNOW - BALL);
 function rideTense() {
   return ride.kind === 'roll' && (near() < 60 || (swap('snow') && ride.big < 0.25));

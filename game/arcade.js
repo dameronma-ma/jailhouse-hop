@@ -701,14 +701,18 @@ function ringOf(x, y, r, a) {
     cx.fillRect(Math.round(x + Math.cos(t + a) * r) - 1, Math.round(y + Math.sin(t + a) * r) - 1, 2, 2);
   }
 }
+const recBoxes = () => [
+  ...REC.map((_, i) => [10 + (i % 2) * 104, 60 + (i >> 1) * 38, 100, 35]),
+  [62, 253, 100, 16],
+];
 function drawRec() {
   wall();
   T8('THE REC ROOM', 112, 34, '#5cf0d0', 0.5);
   cx.drawImage(STARART, 60, 47);
   T8(allStars() + ' OF ' + REC.length * 3 + ' STARS', 72, 47, '#fcd840');
+  const boxes = recBoxes();
   REC.forEach((id, i) => {
-    const x = 10 + (i % 2) * 104,
-      y = 60 + (i >> 1) * 38,
+    const [x, y] = boxes[i],
       on = G.shelf === i,
       g = GAMES[id];
     cx.fillStyle = on ? '#5cf0d0' : '#34376e';

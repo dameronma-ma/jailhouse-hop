@@ -230,7 +230,8 @@ function trail() {
     cx.fillStyle = q.up ? '#54e868' : '#7c829c';
     cx.fillRect(Math.round(66 + (104 * (q.x - ride.start)) / (ride.len - ride.start)), 14, 2, 7);
   }
-  cx.drawImage(SPR.tiny, Math.round(63 + 104 * rideDone()), 11);
+  const done = clamp((ride.b.x - ride.start) / (ride.len - ride.start), 0, 1);
+  cx.drawImage(SPR.tiny, Math.round(63 + 104 * done), 11);
 }
 function snow() {
   cx.fillStyle = '#fff';
@@ -854,7 +855,6 @@ function drawLesson(y) {
         orn: '#fc8c28',
         lights: '#58a8ff',
         pots: '#c6cbdc',
-        boss: '#ff4458',
         wall: '#a9dcff',
         aim: '#fc8c28',
       }[G.lesson.k] ||

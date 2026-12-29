@@ -124,6 +124,7 @@ box.inside(() => {
     openSpots,
     spotList,
     spotBoxes,
+    recBoxes,
     keepBest,
     dropRun,
     get rec() {
@@ -382,6 +383,9 @@ const run = () => {
     run();
     A.step();
   },
+  wait = k => {
+    for (let i = 0; i < k; i++) A.step();
+  },
   exit = () => els.exit.on.click.forEach(fn => fn({})),
   type = code => {
     win.keydown.forEach(fn => fn({ code, key: code.slice(-1), target: {}, preventDefault() {} }));
@@ -391,7 +395,7 @@ const run = () => {
   };
 A.G.woke = 0;
 A.go('attract');
-for (let i = 0; i < 30; i++) A.step();
+wait(30);
 look('asleep');
 touch(112, 150);
 touch(112, 150);
@@ -400,7 +404,7 @@ say(
   A.G.woke && A.G.state === 'attract',
   A.G.state,
 );
-for (let i = 0; i < 40; i++) A.step();
+wait(40);
 touch(112, 150);
 const first = A.G.state;
 touch(112, 160);
@@ -409,11 +413,11 @@ say(
   first === 'select' && A.G.state === 'select',
   first + ' then ' + A.G.state,
 );
-for (let i = 0; i < 40; i++) A.step();
+wait(40);
 touch(112, 90);
 const m1 = A.G.state,
   p = A.STOPS[3] || [0, 0];
-for (let i = 0; i < 20; i++) A.step();
+wait(20);
 touch(p[0], p[1] - 10);
 const n1 = A.G.node;
 touch(p[0], p[1] - 10);
@@ -423,7 +427,7 @@ say(
   [m1, n1, A.G.state, A.G.stage].join(' '),
 );
 A.go('play');
-for (let i = 0; i < 5; i++) A.step();
+wait(5);
 exit();
 const asked = A.paused && A.G.menu === 2;
 exit();
@@ -435,16 +439,16 @@ say(
 {
   A.G.land = 0;
   A.openSetup('ball');
-  for (let i = 0; i < 20; i++) A.step();
+  wait(20);
   const row = 272 - 4 * 19 + 19 + 9;
   touch(150, row);
   const a = A.G.state;
-  for (let i = 0; i < 20; i++) A.step();
+  wait(20);
   const got = [];
   for (let k = 0; k < A.spotBoxes().length; k++) {
     A.G.land = 0;
     A.openSpots('setup');
-    for (let i = 0; i < 20; i++) A.step();
+    wait(20);
     const [x, y, , h] = A.spotBoxes()[k];
     touch(x + 8, y + h - 6);
     got.push(A.G.state + A.G.land);
@@ -454,14 +458,14 @@ say(
   const back = A.G.state;
   A.G.game = null;
   A.newGame(false, false, 2);
-  for (let i = 0; i < 80; i++) A.step();
+  wait(80);
   touch(150, 222 + 20 + 9);
   const c = A.G.state;
-  for (let i = 0; i < 20; i++) A.step();
+  wait(20);
   const [x, y] = A.spotBoxes()[4];
   touch(x + 20, y + 20);
   const d = [A.G.state, A.st.name];
-  for (let i = 0; i < 80; i++) A.step();
+  wait(80);
   touch(112, 150);
   const e = A.G.state;
   A.G.hill = 0;
@@ -478,7 +482,7 @@ say(
 }
 A.newGame(false);
 A.go('play');
-for (let i = 0; i < 5; i++) A.step();
+wait(5);
 win.blur.forEach(fn => fn());
 exit();
 say(
@@ -500,40 +504,24 @@ say(
   JSON.stringify(A.board.slice(0, 2)),
 );
 {
-  const wait = () => {
-      for (let i = 0; i < 20; i++) A.step();
-    },
-    opened = [];
-  A.REC.forEach((id, i) => {
-    A.go('rec');
-    wait();
-    touch(i % 2 ? 165 : 60, 60 + 38 * Math.floor(i / 2) + 19);
-    opened.push(A.G.state === 'setup' && A.G.at);
-  });
-  A.go('rec');
-  wait();
-  touch(112, 262);
-  const out = A.G.state,
-    seen = new Set();
-  A.go('rec');
-  A.G.shelf = 0;
-  for (const k of [
-    'ArrowRight',
-    'ArrowDown',
-    'ArrowLeft',
-    'ArrowDown',
-    'ArrowRight',
-    'ArrowDown',
-    'ArrowLeft',
-  ])
-    (seen.add(A.G.shelf), type(k));
-  for (const k of ['ArrowDown', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'ArrowLeft'])
-    (seen.add(A.G.shelf), type(k));
-  seen.add(A.G.shelf);
+  const opened = A.recBoxes().map(([x, y, w, h]) => {
+      A.go('rec');
+      wait(20);
+      touch(x + w / 2, y + h / 2);
+      return A.G.state === 'setup' ? A.G.at : A.G.state;
+    }),
+    seen = new Set([0]);
+  for (const shelf of seen)
+    for (const k of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) {
+      A.go('rec');
+      A.G.shelf = shelf;
+      type(k);
+      seen.add(A.G.shelf);
+    }
   say(
     'a finger opens every game in the Rec Room, and the arrows reach them all',
-    opened.join() === A.REC.join() && out === 'select' && seen.size === A.REC.length + 1,
-    [opened, out, [...seen]].join(' '),
+    opened.join() === [...A.REC, 'select'].join() && seen.size === A.REC.length + 1,
+    [opened, [...seen]].join(' '),
   );
 }
 // The arrow pad and the buttons, in the places an iPad has them.

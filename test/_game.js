@@ -11,7 +11,7 @@ const FILES = [...read('index.html').matchAll(/<script src="([\w.]+)"><\/script>
 
 // Hints the game shows once. Marked as seen, so they do not pop up in the middle of a check.
 const SEEN = Object.fromEntries(
-  'gift door bars combo cake pots boss orn lights rope gum wall aim hook hgh tinsel mistle reta'
+  'gift door bars combo cake pots orn lights rope gum wall aim hook hgh tinsel mistle reta'
     .split(' ')
     .map(k => [k, 1]),
 );

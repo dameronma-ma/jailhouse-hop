@@ -69,14 +69,15 @@ const { Snd, SONGS } = box.inside(() => ({ Snd, SONGS }));
 
 let failed = false;
 const check = (name, fn) => {
-  let wrong;
+  let r;
   try {
-    wrong = fn();
+    r = fn();
   } catch (e) {
-    wrong = 'threw ' + e.message;
+    r = 'threw ' + e.message;
   }
-  if (wrong) failed = true;
-  console.log((wrong ? 'FAIL  ' : 'pass  ') + name + (wrong ? '\n        ' + wrong : ''));
+  const ok = r === true;
+  if (!ok) failed = true;
+  console.log((ok ? 'pass  ' : 'FAIL  ') + name + (ok ? '' : '\n        ' + r));
 };
 
 check('a sound made before the browser allows any is played as soon as it does', () => {
@@ -84,26 +85,25 @@ check('a sound made before the browser allows any is played as soon as it does',
   Snd.sfx('coin');
   if (notes.length) return 'it played too early';
   ac.wake();
-  return notes.length ? '' : 'it never played';
+  return notes.length > 0 || 'it never played';
 });
 
 const code = FILES.map(read).join('\n');
 const asked = new Set(
-  [...code.matchAll(/\bsfx\(([^;]*?)\)/g)].flatMap(m =>
-    [...m[1].matchAll(/[?:(]? ?'(\w+)'/g)].map(q => q[1]),
+  [...code.matchAll(/\bsfx\(([^;]*?)\)/g)].flatMap(call =>
+    [...call[1].matchAll(/(?:^|[?:] )'(\w+)'/g)].map(m => m[1]),
   ),
 );
-const made = [...read('audio.js').matchAll(/^ {4}(\w+): \(\) =>/gm)].map(m => m[1]);
 check('every sound the game asks for can be heard', () => {
-  const silent = made.filter(name => {
+  const silent = Snd.names.filter(name => {
     notes.length = 0;
     Snd.sfx(name);
     return !notes.length;
   });
-  const missing = [...asked].filter(name => !made.includes(name) && !['goose', 'bpc'].includes(name));
-  return [...silent, ...missing].join(', ');
+  const missing = [...asked].filter(name => !Snd.names.includes(name));
+  return [...silent, ...missing].join(', ') || true;
 });
-check('no sound is left over', () => made.filter(name => !asked.has(name)).join(', '));
+check('no sound is left over', () => Snd.names.filter(name => !asked.has(name)).join(', ') || true);
 
 const TICK = 0.04;
 for (const [name, song] of Object.entries(SONGS))
@@ -121,7 +121,7 @@ for (const [name, song] of Object.entries(SONGS))
     const melody = notes.filter(n => n.kind === 'melody');
     const holes = melody.slice(1).filter((n, i) => n.t - melody[i].end > beat * 2);
     if (melody.length < 10) return 'only ' + melody.length + ' notes';
-    return holes.length ? holes.length + ' long silences' : '';
+    return !holes.length || holes.length + ' long silences';
   });
 
 check('Sound off is silent, and is remembered', () => {
@@ -133,6 +133,6 @@ check('Sound off is silent, and is remembered', () => {
   Snd.toggle();
   if (!(loud > 0) || off !== 0 || master.gain.value !== loud)
     return [loud, off, master.gain.value].join(', ');
-  return kept === '1' && saved['croak-muted'] === '0' ? '' : 'it was not remembered';
+  return (kept === '1' && saved['croak-muted'] === '0') || 'it was not remembered';
 });
 process.exit(failed ? 1 : 0);

@@ -303,6 +303,7 @@ const Snd = (() => {
     },
   };
   return {
+    names: Object.keys(fx),
     init,
     play,
     sfx(n) {
