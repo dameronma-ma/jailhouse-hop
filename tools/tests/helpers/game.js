@@ -37,7 +37,14 @@ function blankContext() {
   return new Proxy({}, { get: (t, k) => (k in t ? t[k] : answer(k)), set: (t, k, v) => ((t[k] = v), true) });
 }
 
-function load({ helpers = [], saved = {}, window = {}, screen = false, patch = (name, code) => code } = {}) {
+function load({
+  helpers = [],
+  saved = {},
+  window = {},
+  screen = false,
+  patch = (name, code) => code,
+  after = () => {},
+} = {}) {
   const ctx = blankContext();
   const box = {
     console,
@@ -57,11 +64,13 @@ function load({ helpers = [], saved = {}, window = {}, screen = false, patch = (
   };
   box.window = box;
   vm.createContext(box);
-  for (const name of FILES.filter(n => screen || n !== 'engine/draw.js'))
+  box.inside = (fn, ...args) => vm.runInContext(`(${fn})(${args.map(a => JSON.stringify(a)).join()})`, box);
+  for (const name of FILES.filter(n => screen || n !== 'engine/draw.js')) {
     vm.runInContext(patch(name, read(name)), box, { filename: path.join(GAME, name) });
+    after(name, box);
+  }
   for (const name of helpers)
     vm.runInContext(fs.readFileSync(path.join(__dirname, name), 'utf8'), box, { filename: name });
-  box.inside = (fn, ...args) => vm.runInContext(`(${fn})(${args.map(a => JSON.stringify(a)).join()})`, box);
   return box;
 }
 

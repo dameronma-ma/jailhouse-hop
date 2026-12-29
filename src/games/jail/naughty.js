@@ -187,84 +187,6 @@ function raider() {
   if (touching(w, 7, 29)) die('WARDEN HONK');
 }
 
-const MELT = 60 * 12,
-  MELTMAX = 1.4,
-  meltSpeed = () => Math.min(MELTMAX, (1 + G.heat * 0.05 + speedGain() * 0.7) * (0.4 + 0.6 * toughSpeed()));
-function melt() {
-  const r = ride;
-  r.big -= meltSpeed() / MELT;
-  if (r.big <= 0) {
-    r.big = 0;
-    ouch('YOU MELTED AWAY', 'NOT ENOUGH DUCKS.');
-    return true;
-  }
-  return false;
-}
-const grow = d => {
-  ride.big = Math.min(1, ride.big + (d.k === 'goose' ? 0.4 : 0.26));
-};
-
-const FALL = 4,
-  ROUND = 'CdCmcCgCdcCpCF';
-const landing = (c, y) => ride.x + ride.s.x + ((ROOF - c.h - y) / FALL) * ride.v,
-  target = () =>
-    ride.chims.find(
-      c => !c.fed && c.x > ride.x && ride.s.y < ROOF - c.h - 4 && Math.abs(landing(c, ride.s.y) - c.x) < 12,
-    );
-function deliver() {
-  const r = ride,
-    s = r.s;
-  if (r.wait > 0) r.wait--;
-  if (hit.tongue && !(r.wait > 0) && !r.won) {
-    r.lumps.push({ x: r.x + s.x, y: s.y, v: r.v, t: 0 });
-    r.wait = 20;
-    Snd.sfx('throw');
-  }
-  for (const o of r.lumps) {
-    o.t++;
-    o.x += o.v;
-    o.y += FALL;
-    const [px] = onScreen(o.x, 0);
-    for (const d of r.ducks)
-      if (!d.dead && Math.abs(d.x - o.x) < 12 && o.y > d.y - 24 && o.y < d.y + 4) flatten(d, 1);
-    const c = r.chims.find(c => Math.abs(c.x - o.x) < 13 && o.y >= ROOF - c.h - 4);
-    if (c) {
-      o.dead = 1;
-      const top = ROOF - c.h;
-      if (o.y > top + 10 || c.fed) {
-        burst(px, o.y - 4, ['#44447a', '#7c829c'], 7, 1.2);
-        Snd.sfx('bonk');
-        if (c.fed) pop(px, top - 12, 'ALREADY FULL', '#c6cbdc');
-        continue;
-      }
-      c.fed = 1;
-      r.fed++;
-      const left = G.num - r.fed;
-      add(400);
-      G.shake = 4;
-      Snd.sfx('gift');
-      Snd.sfx('quack');
-      burst(px, top - 6, ['#44447a', '#0b0a14', '#c6cbdc'], 14, 1.8);
-      flung.push({ k: 'pip', x: px, y: top - 6, vx: R(-1, 1), vy: -3.8, t: 0 });
-      pop(px, top - 26, left > 0 ? left + ' TO GO' : 'THE LAST ONE!', '#fcd840');
-      if (left <= 0) {
-        r.won = 1;
-        say('ALL DELIVERED', 'NEXT STOP, HOME', '#54e868');
-      }
-    } else if (o.y > ROOF) {
-      o.dead = 1;
-      burst(px, ROOF - 2, ['#44447a', '#fcfcfc'], 7, 1.2);
-      Snd.sfx('pop');
-    }
-  }
-  r.lumps = r.lumps.filter(o => !o.dead);
-  if (r.x > r.len - 500) stretch(r, ROUND);
-  if (r.won) {
-    r.safe = 9;
-    r.won++;
-  }
-}
-
 function swapStatus() {
   const how = (a, b) => (keysUsed ? a : b),
     late = G.time / G.total;
@@ -299,3 +221,127 @@ function swapStatus() {
         };
   return null;
 }
+
+const mirror = s => ({
+  ...s,
+  back: 1,
+  segs: s.segs.map(([k, a, b]) => [k, W - b, W - a]),
+  lad: s.lad.map(([k, x]) => [k, W - x]),
+  bells: s.bells.map(([k, x]) => [k, W - x]),
+  gates: s.gates.map(([k, x, d]) => [k, W - x, -d]),
+  gifts: s.gifts.map(([k, x]) => [k, W - x]),
+  plugs: s.plugs && s.plugs.map(([k, x]) => [k, W - x]),
+  exit: [s.exit[0], W - s.exit[1]],
+  movers: s.movers && s.movers.map(([k, a, b, w, v]) => [k, W - b, W - a, w, v]),
+  conv: s.conv && Object.fromEntries(Object.entries(s.conv).map(([k, v]) => [k, -v])),
+  warden: s.warden && s.warden.map(([k, x, d]) => [k, W - x, -d]),
+});
+function tower(job, on, r, more = {}) {
+  const n = on[(r - 1) % on.length],
+    base = STAGES[n],
+    s = {
+      ...base,
+      plugs: 0,
+      potters: 0,
+      pockets: 0,
+      warden: 0,
+      hits: 0,
+      ...STAGES[job].bad,
+      art: base.art,
+      segs: base.segs,
+      lad: base.lad,
+      bells: base.bells,
+      exit: base.exit,
+      conv: base.conv,
+      movers: base.movers,
+      vials: STAGES[job].bad.vials || STAGES[job].vials,
+      geese: STAGES[job].bad.geese || STAGES[job].geese,
+      ...more,
+    };
+  G.stage = n;
+  const t = Math.floor((r - 1) / on.length) % 2 ? mirror(s) : s;
+  t.plat = platforms(t, t.art);
+  return t;
+}
+REC[4] = 'hunt';
+GAMES.hunt = {
+  name: 'MONSTER HUNT',
+  says: 'YOU ARE BIG. THEY RUN',
+  bad: 1,
+  tip: ['YOU ARE BIG. THEY RUN.', 'CATCH THEM ALL BEFORE', 'MIDNIGHT.'],
+  cast: ['jacked', 'cook1'],
+  make: r => {
+    const n = Math.min(16, 7 + r);
+    return tower(0, [0, 1, 3, 4], r, { need: [n, n] });
+  },
+  pic(y, run) {
+    put('jacked', 72, y);
+    put('nog' + run, 112, y);
+    put('cook' + run, 138, y);
+    put('pip' + run, 162, y);
+  },
+};
+
+REC[5] = 'food';
+GAMES.food = {
+  name: 'FOOD FIGHT',
+  says: 'LINE THEM UP. THROW',
+  bad: 1,
+  tip: ['HOLD A FRUITCAKE AND THEY', 'FOLLOW YOU. LINE THEM UP', 'AND THROW IT.'],
+  cast: ['cake', 'snow1'],
+  make: r =>
+    tower(1, [1, 0], r, {
+      conv: { 1: 0.5, 3: -0.5 },
+      grow: r > 2 ? 'HIT 3, THEN 4, THEN 5' : 'HIT 2, THEN 3, THEN 4',
+    }),
+  pic(y, run) {
+    put('frog', 56, y);
+    cx.drawImage(SPR.cake, 62, y - 13);
+    ['pip', 'snow', 'cook', 'pip'].forEach((k, i) => put(k + run, 92 + i * 22, y, true));
+  },
+};
+
+REC[6] = 'dark';
+GAMES.dark = {
+  name: 'LIGHTS OUT',
+  says: 'THE DARK IS YOURS',
+  bad: 1,
+  tip: ['YOU ARE SAFE IN THE DARK.', 'STEAL A KEY: LIGHTS ON.', 'PULL A PLUG: DARK AGAIN.'],
+  cast: ['frog', 'goose1'],
+  make: r =>
+    tower(3, [3, 0, 1], r, {
+      pockets: 1,
+      plugs: STAGES[3].plugs,
+      keyFloors: STAGES[3].keyFloors,
+      conv: 0,
+      naughty: [
+        ['pip', 'snow', 'nog'],
+        ['pip', 'nog', 'nog'],
+        ['snow', 'nog', 'card'],
+      ][Math.min(2, Math.floor((r - 1) / 2))],
+    }),
+  pic(y, run, bob) {
+    put('frog', 70, y);
+    drawPlug({ x: 104, y });
+    put('goose' + run, 146, y);
+    cx.drawImage(keyRim, 140, y - 36 + bob);
+  },
+};
+
+REC[7] = 'guard';
+GAMES.guard = {
+  name: 'GUARD DUTY',
+  says: 'KEEP THE SLEIGH',
+  bad: 1,
+  tip: ['THE WARDEN WANTS HIS', 'SLEIGH BACK. ROLL YOUR', 'ORNAMENTS AT HIM.'],
+  cast: ['warden', 'sleigh'],
+  make: r => {
+    const n = Math.min(9, 4 + r);
+    return tower(4, [4], r, { warden: STAGES[4].bad.warden, bells: [], hits: [n, n] });
+  },
+  pic(y) {
+    put('frog', 60, y);
+    bauble(104 + (G.t % 30), y - 5, '#44c23c', 5, G.t * 0.1);
+    put('warden', 160, y, true);
+  },
+};

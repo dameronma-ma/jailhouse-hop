@@ -1,6 +1,13 @@
 const { execFile } = require('child_process');
 const os = require('os');
 const path = require('path');
+const { load } = require('./helpers/game');
+
+const { mashed, won } = load().inside(() => ({
+  mashed: [...new Set([...GAMES.riot.parts, ...REC])],
+  won: REC.filter(id => GAMES[id].bad),
+}));
+const groups = Array.from({ length: Math.ceil(mashed.length / 4) }, (_, i) => mashed.slice(i * 4, i * 4 + 4));
 
 const QUICK = [
   ['rules.js', 'rules'],
@@ -8,15 +15,14 @@ const QUICK = [
   ['rules.js', 'naughty'],
   ['screens.js'],
   ['sounds.js'],
+  ['folders.js'],
   ['bumps.js'],
   ['ledges.js'],
   ['thumbs.js', 'adult'],
   ['thumbs.js', 'child'],
   ['arcade.js', 'rules'],
-  ['arcade.js', 'street,duel,cross'],
-  ['arcade.js', 'sky,ball,snow,coal'],
-  ['arcade.js', 'hunt,food,dark,guard'],
-  ['rounds.js', 'hunt,food,dark,guard,snow,coal', '4', '2'],
+  ...groups.map(games => ['arcade.js', games.join()]),
+  ['rounds.js', won.join(), '4', '2'],
 ];
 const SLOW = [
   ['climb.js', '40', 'rules'],

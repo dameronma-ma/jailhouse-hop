@@ -1,4 +1,3 @@
-let ride = null;
 const BALL = 12,
   SNOW = 40,
   SHOT = 5.6,
@@ -834,6 +833,16 @@ function stepSleigh() {
   if (r.won > 100) finishRide();
 }
 
+function flagTrail() {
+  cx.fillStyle = '#44447a';
+  cx.fillRect(66, 19, 104, 2);
+  for (const q of ride.flags) {
+    cx.fillStyle = q.up ? '#54e868' : '#7c829c';
+    cx.fillRect(Math.round(66 + (104 * (q.x - ride.start)) / (ride.len - ride.start)), 14, 2, 7);
+  }
+  const done = clamp((ride.b.x - ride.start) / (ride.len - ride.start), 0, 1);
+  cx.drawImage(SPR.tiny, Math.round(63 + 104 * done), 11);
+}
 function drawRide() {
   const r = ride,
     c = Math.round(r.cx),
@@ -855,13 +864,6 @@ function drawRide() {
     cx.fillRect(Math.round(b.x), Math.round(b.y), 2, 2);
   }
   cx.restore();
-}
-function drawMint(x, y) {
-  oval(cx, x, y, 3, 3, '#fcfcfc');
-  cx.fillStyle = '#e8283c';
-  cx.fillRect(Math.round(x) - 3, Math.round(y) - 1, 3, 2);
-  cx.fillRect(Math.round(x) + 1, Math.round(y) - 3, 2, 2);
-  cx.fillRect(Math.round(x) + 1, Math.round(y) + 1, 2, 2);
 }
 function drawCannon(x, y, c, full) {
   if (!c.used && c.y < (land(c.x) ?? 1e9) - 14) {
@@ -1345,3 +1347,19 @@ function drawNight(cam) {
     cx.fillRect(x - 14 - i * 6 - (G.t % 6), Math.round(y - 3 + Math.sin(G.t * 0.2 + i) * 3), 2, 2);
   }
 }
+
+const RIDE = {
+  start: startRide,
+  step: stepRide,
+  draw: drawRide,
+  tense: rideTense,
+  spot: rideSpot,
+  status: rideStatus,
+};
+SCENES.roll = { ...RIDE, hud: flagTrail };
+SCENES.sleigh = {
+  ...RIDE,
+  hud: () => T8('COAL ' + ride.fed + '/' + G.num, 68, 14, '#fcd840'),
+  verb: () => 'Drop',
+  flies: true,
+};

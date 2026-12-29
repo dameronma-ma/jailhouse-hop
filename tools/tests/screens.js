@@ -1,4 +1,4 @@
-const { FILES, load, random, read } = require('./helpers/game');
+const { load, random } = require('./helpers/game');
 let drawn = null,
   words = null,
   n = 0;
@@ -146,7 +146,6 @@ box.inside(() => {
     STAGES,
     LESSONS,
     STOPS: typeof STOPS === 'undefined' ? [] : STOPS,
-    plat,
     learned,
     key,
     Snd,
@@ -216,12 +215,12 @@ A.STAGES.forEach((S, i) => {
     steps(20, tag);
     if (S.segs) {
       const ids = look(tag),
-        mine = A.plat[i].id,
-        other = A.plat.filter((p, j) => p && j !== i).map(p => p.id);
+        mine = S.plat.id,
+        other = A.STAGES.filter(s => s.plat && s !== S).map(s => s.plat.id);
       if (!ids.includes(mine) || other.some(o => ids.includes(o))) wrong.push(tag);
     }
     for (const p of ['hgh', 'tinsel', 'mistle', 'reta']) {
-      if (S.ride) break;
+      if (S.ride || S.scene) break;
       A.power(p);
       steps(20, tag + ' ' + p);
     }
@@ -280,7 +279,7 @@ for (const h of [0, 1, 2]) {
 }
 A.G.help = 0;
 A.pause(false);
-for (const id of process.env.ONLY ? process.env.ONLY.split(',') : ['riot', ...A.REC]) {
+for (const id of process.env.ONLY ? process.env.ONLY.split(',') : Object.keys(A.GAMES)) {
   for (const tough of [0, 1, 2])
     for (let l = 0; l < (A.GAMES[id].land ? 7 : 1); l++) {
       A.G.tough = tough;
@@ -672,15 +671,5 @@ say(
     [resumed, once, again, sky].join() === '0,1,1,777770',
     [resumed, once, again, sky].join(),
   );
-}
-{
-  const at = {},
-    twice = [];
-  for (const name of FILES)
-    for (const [, fn] of read(name).matchAll(/^(?:async )?function\*? (\w+)/gm)) {
-      if (at[fn]) twice.push(fn + ' in ' + at[fn] + ' and ' + name);
-      at[fn] = name;
-    }
-  say('no two files use the same name', !twice.length, twice.join(', '));
 }
 process.exit(fail);

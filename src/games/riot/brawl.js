@@ -1,5 +1,3 @@
-const SCENES = {};
-let bw = null;
 const roundSpeed = () => Math.min(1.9, toughSpeed() * (0.9 + G.round * 0.07));
 const HEARTS = 5,
   SWING = 17,
@@ -674,6 +672,20 @@ function robbed(d) {
   tick('THE BOOKIE TOOK YOUR POINTS! GET HIM!');
 }
 SCENES.street = {
+  card: r => ({
+    shelf: 'riot',
+    name: STREETS[(r - 1) % 4][0],
+    sec: 'THE PILLOW RIOT',
+    verb: 'Swing',
+    tip: [
+      (keysUsed ? 'X SWINGS.' : 'TAP SWING.') + ' HIT THEM',
+      'UNTIL THEY ARE DIZZY, THEN',
+      'LICK ONE UP AND THROW HIM.',
+    ],
+    grow: r > 1 ? 'FASTER THAN LAST TIME' : 'EVERY FIGHT IS FASTER',
+    song: STREETS[(r - 1) % 4][1],
+    win: 'STREET CLEARED!',
+  }),
   start: layStreet,
   step: stepStreet,
   draw: drawStreet,
@@ -1121,6 +1133,19 @@ function goodNight(alone) {
   if (b.clean) say('NOT ONE HIT ON YOU', '5000 BONUS', '#ff88e4');
 }
 SCENES.duel = {
+  card(r) {
+    const b = bossOf(r),
+      t = TRICKS[b.trick];
+    return {
+      name: b.name,
+      sec: tricksOf(r).length > 1 ? 'HE LEARNED A NEW TRICK' : 'THE BIG ONE',
+      tip: [t[0], t[1], (keysUsed ? 'X SWINGS.' : 'TAP SWING.') + ' DOWN BLOCKS.'],
+      poster: () => drawPoster(b),
+      verb: 'Swing',
+      song: 'rest',
+      win: 'SOUND ASLEEP!',
+    };
+  },
   start: layDuel,
   step: stepDuel,
   draw: drawDuel,
@@ -1257,14 +1282,6 @@ function shade(x, y, w) {
     [2, 0.7],
   ])
     cx.fillRect(Math.round(x - w * j), Math.round(y + i), Math.round(w * 2 * j), 1);
-}
-function stars(x, y, r) {
-  for (let i = 0; i < 3; i++) {
-    const a = G.t * 0.13 + i * 2.1;
-    cx.fillStyle = '#fcd840';
-    cx.fillRect(Math.round(x + Math.cos(a) * r) - 1, Math.round(y + Math.sin(a) * 3), 4, 1);
-    cx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * 3) - 1, 2, 3);
-  }
 }
 function plume() {
   for (const b of bits) {
@@ -1871,3 +1888,81 @@ function bars2(y) {
   cx.fillStyle = '#d8b048';
   for (let k = 4; k < W; k += 54) cx.fillRect(k, y - 12, 5, 16);
 }
+
+function drawPoster(b) {
+  const q = SPR[b.k],
+    y = 158;
+  cx.fillStyle = '#20264e';
+  cx.fillRect(30, 86, 164, 72);
+  cx.fillStyle = '#981030';
+  for (let i = 0; i < 8; i++) cx.fillRect(30 + i * 21, 86, 10, 72);
+  cx.fillStyle = 'rgba(8,6,24,.55)';
+  cx.fillRect(30, 86, 164, 72);
+  cx.save();
+  cx.beginPath();
+  cx.rect(30, 86, 164, 72);
+  cx.clip();
+  cx.drawImage(
+    SPL[b.k],
+    112 - q.width,
+    y -
+      Math.max(62, q.height * 2) +
+      Math.round(Math.sin(G.t * 0.08)) +
+      (q.height * 2 < 62 ? 62 - q.height * 2 : 0),
+    q.width * 2,
+    q.height * 2,
+  );
+  cx.restore();
+  b.says.forEach((t, i) => T8(t, 112, 168 + i * 11, '#f6e6c4', 0.5));
+}
+ICONS.swing = L => {
+  put('frog', 8, 21, false, L);
+  L.drawImage(PILLOWS.me, 14, 6);
+};
+Object.assign(LESSONS, {
+  dizzy: ['HE IS DIZZY', ['ONE MORE HIT AND HE IS', 'OUT. OR LICK HIM UP AND', 'THROW HIM AT THE OTHERS.']],
+  shield: [
+    'HE BLOCKED IT',
+    ['GUARDS HIDE BEHIND THEIR', 'PILLOWS. JUMP AND SWING,', 'OR SWING 3 TIMES FAST.'],
+  ],
+  cocoa: ['HOT COCOA', ['IT GIVES YOU TWO HEARTS.', 'THE COOKIE CROOK ALWAYS', 'HAS SOME. GO GET HIM.']],
+});
+
+DOORS[1] = {
+  name: 'NAUGHTY LIST',
+  extra: '3 LIVES',
+  says: 'START A PILLOW RIOT.',
+  color: '#ff4458',
+  cast: ['pip1', 'goose1', 'bill1'],
+  game: 'riot',
+  open() {
+    Snd.sfx('coin');
+    openSetup('riot');
+  },
+};
+GAMES.riot = {
+  name: 'PILLOW RIOT',
+  says: 'FIGHT, BOSS, GETAWAY',
+  parts: ['street', 'duel', 'cross'],
+  tip: ['CLEAR THE STREET, BEAT', 'THE BOSS, THEN HOP AWAY.', 'IT NEVER ENDS.'],
+  pic(y, run) {
+    fighter(['frogRun1', 'frog', 'frogRun2', 'frog'][(G.t >> 3) % 4], 62, y, 1, 1, (G.t % 40) / 24, true);
+    fighter('pip' + run, 96, y, -1, 1, undefined);
+    fighter('goose1', 126, y, -1, 1, 'block');
+    put('bill' + run, 164, y, true);
+  },
+};
+
+REC[3] = 'duel';
+GAMES.duel = {
+  name: 'BOSS FIGHTS',
+  says: 'ONE ON ONE, WITH PILLOWS',
+  scene: 'duel',
+  tip: ['A NEW BOSS EVERY ROUND.', 'EACH ONE HAS A TRICK.', 'PUT THEM DOWN FOR A NAP.'],
+  cast: ['warden', 'bill1'],
+  pic(y) {
+    fighter('frog', 74, y, 1, 1, (G.t % 50) / 30, true);
+    T8('VS', 108, y - 18, '#fcd840', 0.5);
+    fighter('warden', 146, y, -1, 1, 'up');
+  },
+};

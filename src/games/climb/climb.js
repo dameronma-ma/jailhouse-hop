@@ -8,21 +8,6 @@ const ZONES = [
   ZONEROWS = 5;
 const zoneOf = n => Math.floor(n / ZONEROWS) % 4,
   chance = p => Math.random() < p;
-let climbBoard = [
-  ['NOG', 40],
-  ['HNK', 30],
-  ['QAK', 24],
-  ['ELF', 16],
-  ['BIL', 10],
-  ['PIP', 5],
-];
-try {
-  const s = JSON.parse(localStorage.getItem('croak-climb'));
-  if (Array.isArray(s) && s.length)
-    climbBoard = s
-      .filter(r => Array.isArray(r) && typeof r[0] === 'string' && Number.isFinite(r[1]))
-      .slice(0, 6);
-} catch {}
 
 function climbStage() {
   return {
@@ -58,15 +43,6 @@ function fillClimb(from = 0) {
   for (let i = 0; i < NROWS; i++) addRow(from + i);
   syncRows();
 }
-
-const bottles = () =>
-  G.climb
-    ? [
-        ['hgh', 'reta'],
-        ['hgh', 'reta', 'tinsel'],
-        ['hgh', 'reta', 'tinsel', 'mistle'],
-      ][Math.min(2, Math.floor(G.height / ZONEROWS))]
-    : st.vials;
 
 const inRow = (r, x, m = 9) => r.segs.some(([a, b]) => x >= a + m && x <= b - m),
   closet = (r, x) => r.gate && (x - r.gate.x) * r.gate.side > -14;
@@ -305,3 +281,102 @@ function climbSpot() {
   G.wait = 100;
   G.nog = Math.max(G.nog, f.y + 76);
 }
+
+function drawWalls(cam) {
+  G.rows.forEach((r, i) => {
+    const y = FY[i] - 40 + cam;
+    if (y < -40 || y >= H) return;
+    if (r.z < 2) cx.drawImage(back[r.z], 0, FY[r.n % 6] - 40, W, 40, 0, y, W, 40);
+    else {
+      const top = Math.max(0, y),
+        h = Math.min(H, y + 40) - top;
+      if (h > 0) cx.drawImage(night[r.z - 2], 0, top, W, h, 0, top, W, h);
+    }
+  });
+}
+function rowArt(r) {
+  if (r.art) return r.art;
+  const [c, x] = mk(W, 48),
+    s = SKINS[r.z];
+  for (const l of r.lad) {
+    x.fillStyle = s.rung;
+    for (let y = 2; y < 40; y += 5) x.fillRect(l - 5, y, 11, 2);
+    x.fillStyle = s.rail;
+    x.fillRect(l - 6, 0, 2, 40);
+    x.fillRect(l + 5, 0, 2, 40);
+  }
+  for (const [a, b] of r.segs) beam(x, a, 40, b - a, s, r.z);
+  x.fillStyle = s.rung;
+  for (const l of r.from) {
+    x.fillRect(l - 4, 42, 9, 1);
+    x.fillRect(l - 4, 45, 9, 1);
+  }
+  if (r.n % 5 === 0 && r.n) {
+    const t = 'FLOOR ' + r.n,
+      w = t.length * 8 + 3;
+    x.fillStyle = '#0b0a14';
+    x.fillRect(9, 25, w + 2, 12);
+    x.fillStyle = '#fcd840';
+    x.fillRect(10, 26, w, 10);
+    text(x, t, 12, 27, '#0b0a14');
+  }
+  return (r.art = c);
+}
+function drawNog(cam) {
+  const y0 = Math.round(G.nog),
+    end = H - cam;
+  if (y0 > end + 4) return;
+  const t = calm ? 0 : G.t;
+  for (let x = 0; x < W; x += 2) {
+    const y = y0 + Math.round(Math.sin(x * 0.09 + t * 0.05) * 1.6 + Math.sin(x * 0.21 - t * 0.03));
+    cx.fillStyle = '#f6e6c4';
+    cx.fillRect(x, y, 2, Math.max(0, end - y));
+    cx.fillStyle = '#fcfcfc';
+    cx.fillRect(x, y, 2, 3);
+    cx.fillStyle = '#e4c890';
+    cx.fillRect(x, y + 3, 2, 1);
+  }
+  for (let k = 0; k < 16; k++) {
+    const y = y0 + 8 + ((k * 13) % 44);
+    if (y < end) {
+      cx.fillStyle = k % 3 ? '#b87444' : '#fcfcfc';
+      cx.fillRect((k * 53 + (t >> 3)) % W, y, k % 3 ? 1 : 2, k % 3 ? 1 : 2);
+    }
+  }
+}
+function climbStatus() {
+  const d = G.nog - f.y,
+    n = Math.floor(d / 40);
+  return {
+    s: n < 1 ? 'EGGNOG! CLIMB!' : 'EGGNOG ' + n + (n > 1 ? ' FLOORS' : ' FLOOR') + ' DOWN',
+    c: n < 1 ? '#a83018' : '#6c5a34',
+    left: clamp(1 - d / 200, 0.03, 1),
+  };
+}
+SCENES.climb = {
+  stage: climbStage,
+  fill: fillClimb,
+  step: stepClimb,
+  spot: climbSpot,
+  status: climbStatus,
+  walls: drawWalls,
+  row: rowArt,
+  nog: drawNog,
+  bottles: () =>
+    [
+      ['hgh', 'reta'],
+      ['hgh', 'reta', 'tinsel'],
+      ['hgh', 'reta', 'tinsel', 'mistle'],
+    ][Math.min(2, Math.floor(G.height / ZONEROWS))],
+};
+DOORS[2] = {
+  name: 'ENDLESS CLIMB',
+  extra: '3 LIVES',
+  says: 'OUTRUN THE EGGNOG.',
+  color: '#fcd840',
+  cast: ['frogRun1', 'goose1', 'nog1'],
+  open() {
+    G.height = 0;
+    newGame(false, true);
+  },
+};

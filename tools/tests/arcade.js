@@ -43,7 +43,7 @@ function rules() {
       sceneDone(0);
       for (let i = 0; i < 200 && G.state === 'clear'; i++) step();
     },
-    all = ['riot', ...REC];
+    all = Object.keys(GAMES);
   check('every game starts, plays and has a name that fits', () => {
     const bad = [];
     for (const id of all)
@@ -885,14 +885,15 @@ function mash() {
   };
   for (const s of WHAT.split(','))
     for (let run = 0; run < 14; run++) {
-      const id = ['street', 'duel', 'cross'].includes(s) ? 'riot' : s,
+      const part = GAMES.riot.parts.indexOf(s),
+        id = part < 0 ? s : 'riot',
         r = 1 + (run % 7);
       G.tough = run % 3;
       G.land = run % 7;
       for (const k in key) key[k] = 0;
       newRun(id);
       G.round = r;
-      if (id === 'riot') G.part = ['street', 'duel', 'cross'].indexOf(s);
+      G.part = Math.max(0, part);
       startStage();
       G.lives = 1e6;
       for (let i = 0; i < 7000; i++) {

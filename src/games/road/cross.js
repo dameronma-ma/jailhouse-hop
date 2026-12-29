@@ -280,6 +280,15 @@ function nab(o) {
   }
 }
 SCENES.cross = {
+  card: () => ({
+    shelf: 'cross',
+    name: 'HOP THE ROAD',
+    sec: G.game === 'cross' ? 'BRING THE PRESENTS HOME' : 'THE GETAWAY',
+    tip: ['ONE PRESS IS ONE HOP.', 'JUMP HOPS TWO. RIDE THE', 'ICE OVER THE RIVER.'],
+    grow: G.game === 'cross' ? 'FASTER AFTER EVERY TRIP' : 'FASTER EVERY ROUND',
+    song: 'wish',
+    win: G.game === 'cross' ? 'ALL HOME!' : 'CLEAN GETAWAY!',
+  }),
   start: layRoad,
   step: stepRoad,
   draw: drawRoad,
@@ -557,3 +566,17 @@ function drawHopper() {
   if (!up) lick2();
   if (b.has) cx.drawImage(SPR.present, Math.round(x - 5), Math.round(y - 25));
 }
+
+REC[2] = 'cross';
+GAMES.cross = {
+  name: 'HOP THE ROAD',
+  says: 'DO NOT GET FLATTENED',
+  scene: 'cross',
+  tip: ['ONE PRESS IS ONE HOP.', 'JUMP HOPS TWO. BRING THE', 'PRESENTS HOME.'],
+  cast: ['frogJump', 'present'],
+  pic(y, run, bob) {
+    put('frogJump', 60, y - 4 - Math.abs(bob) * 3);
+    drawCar({ k: 'truck', w: 54, x: 88 }, y, -1);
+    put('present', 172, y);
+  },
+};

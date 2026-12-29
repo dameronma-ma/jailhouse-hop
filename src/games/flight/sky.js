@@ -1,4 +1,5 @@
-const HORIZON = 138,
+const FINE = 4,
+  HORIZON = 138,
   SIGHTAHEAD = 92,
   LOCKRANGE = 32;
 const skySpeed = () =>
@@ -95,6 +96,7 @@ function flightFor(r) {
 }
 function skyStage(r) {
   return {
+    shelf: 'sky',
     name: 'SKY SHOOTER',
     sec: PLACES[(r - 1) % 4],
     win: 'ALL CLEAR!',
@@ -718,6 +720,9 @@ function popOne(b, o) {
   say('IT IS GOING DOWN', G.game ? '3000 POINTS' : 'NEXT STOP, HOME', '#54e868');
 }
 SCENES.sky = {
+  card: skyStage,
+  fine: FINE,
+  flies: true,
   start: laySky,
   step: stepSky,
   draw: drawSky,
@@ -772,8 +777,7 @@ SCENES.sky = {
 };
 
 const INK = '#1c1034',
-  arts = {},
-  FINE = 4;
+  arts = {};
 const blob = (x, a, b, rx, ry, c, edge = INK, w = 1.3) => {
   x.beginPath();
   x.ellipse(a, b, rx, ry, 0, 0, 7);
@@ -1875,3 +1879,53 @@ BRBBGBBYBBPBBB
 BBWBWBWBWBWBBB
 .BBBBBBBBBBBB
 ....bbbbbb`);
+
+ICONS['big shot'] = L => {
+  for (let k = 0; k < 8; k++) {
+    L.fillStyle = k % 2 ? '#fcd840' : '#ff88e4';
+    for (let q = 4; q < 11; q++)
+      L.fillRect(
+        Math.round(13 + Math.cos(k * 0.785) * q * 1.2),
+        Math.round(10 + Math.sin(k * 0.785) * q * 0.95),
+        2,
+        2,
+      );
+  }
+  oval(L, 14, 11, 4, 4, '#fcfcfc');
+};
+Object.assign(LESSONS, {
+  red: ['RED CORNERS', ['SOMETHING IS ABOUT TO HIT', 'RIGHT THERE. FLY OUT OF', 'THE RED CORNERS.']],
+  big: [
+    'YOUR BIG SHOT IS READY',
+    ['EVERY TOY YOU SHOOT FILLS', 'THE PINK BAR. PRESS THE', 'PINK BUTTON TO HIT', 'EVERYTHING YOU CAN SEE.'],
+  ],
+  chief: ['A BIG ONE', ['PUT THE SIGHT ON THE', 'LIGHTS. SHOOT THEM ALL', 'OUT TO BRING IT DOWN.']],
+});
+
+level(5, {
+  name: 'SILENT FLIGHT',
+  scene: 'sky',
+  pic: y => castOf('sky', y),
+  sec: 'THE TOYS GOT LOOSE',
+  win: 'HOME FREE!',
+  tip: ['PUT THE SIGHT ON A TOY.', 'THE SLEIGH SHOOTS FOR YOU.', 'FLY OUT OF RED CORNERS.'],
+  grow: 'EVERY PLACE IS FASTER',
+  song: 'bells',
+  need: [0, 0],
+});
+
+REC[0] = 'sky';
+GAMES.sky = {
+  name: 'SKY SHOOTER',
+  says: 'THE TOYS GOT LOOSE',
+  scene: 'sky',
+  tip: ['PUT THE SIGHT ON A TOY.', 'THE SLEIGH SHOOTS FOR YOU.', 'FLY OUT OF RED CORNERS.'],
+  cast: ['sleigh', 'toy'],
+  pic(y, run, bob) {
+    stamp('ginger', 112, y - 24 + bob, 1.1);
+    stamp('orn', 158, y - 22 - bob, 1, 0, 0);
+    stamp('robot', 188, y - 22 + bob, 1);
+    corners(158, y - 22 - bob, 18, '#4cff7c', 2);
+    drawShip(52, y - 4, G.t, 0.8);
+  },
+};

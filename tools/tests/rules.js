@@ -778,7 +778,7 @@ check('there is no coal rolling around and no spotlight on any level, on either 
   const out = [];
   for (const naughty of [false, true])
     g.STAGES.forEach((S, s) => {
-      if (S.ride) return;
+      if (!S.segs) return;
       quiet(s, naughty);
       g.G.lives = 99;
       for (let i = 0; i < 1500; i++) {
@@ -797,7 +797,7 @@ check('there is no coal rolling around and no spotlight on any level, on either 
 check('a lick down a ladder stops at the floor', () => {
   const out = [];
   g.STAGES.forEach((S, s) => {
-    if (S.ride) return;
+    if (!S.segs) return;
     for (const [fl, x] of S.lad)
       for (const long of [false, true]) {
         if (fl === 0 || S.lad.some(l => l[0] === fl - 1 && Math.abs(l[1] - x) < 12)) continue;
@@ -1027,7 +1027,7 @@ check('every door needs keys, and the keys are on the level from the first secon
   const out = [];
   for (const naughty of [false, true])
     g.STAGES.forEach((S, s) => {
-      if (S.ride) return;
+      if (!S.segs) return;
       g.newGame(naughty);
       g.G.stage = s;
       g.startStage();
@@ -1168,13 +1168,13 @@ check('the map starts you where you point', () => {
 const ride = kind => {
   if (kind === 'sleigh') {
     g.newGame(true);
-    g.G.stage = g.STAGES.findIndex(s => s.ride === kind);
+    g.G.stage = g.STAGES.findIndex(s => (s.ride || s.bad.ride) === kind);
     g.startStage();
   } else
     g.newGame(
       false,
       false,
-      g.STAGES.findIndex(s => s.ride === kind),
+      g.STAGES.findIndex(s => (s.ride || s.bad.ride) === kind),
     );
   g.go('play');
   return g.ride;
@@ -1274,7 +1274,7 @@ check('a cannon never fires by itself, and the snowball waits for it', () => {
 check('ornaments can be caught and thrown on every level, and in the climb', () => {
   const out = [];
   g.STAGES.forEach((S, s) => {
-    if (S.ride) return;
+    if (!S.segs) return;
     quiet(s);
     at(60, 0);
     g.f.dir = 1;
@@ -1354,7 +1354,7 @@ check(
     for (let run = 0; run < 30; run++)
       for (const naughty of [false, true])
         g.STAGES.forEach((S, s) => {
-          if (S.ride) return;
+          if (!S.segs) return;
           g.newGame(naughty);
           g.G.stage = s;
           g.startStage();
@@ -1421,7 +1421,7 @@ check('Naughty is a different job on every level, and never puts more on the scr
     if (S.bad.sec === S.sec) out.push(S.name + ' does not say so');
     const nice = S.scene ? 99 : most(s, false),
       bad = most(s, true);
-    if (bad > nice + (S.ride ? 0 : 1)) out.push(`${S.name}: nice ${nice}, naughty ${bad}`);
+    if (bad > nice + (S.segs ? 1 : 0)) out.push(`${S.name}: nice ${nice}, naughty ${bad}`);
   });
   return same(out, []);
 });

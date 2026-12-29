@@ -8,7 +8,8 @@ const press = k => {
   release = k => {
     key[k] = 0;
   };
-const flying = () => G.state === 'play' && (st.ride === 'sleigh' || st.scene === 'sky');
+const sceneOn = () => SCENES[st.scene || st.ride],
+  flying = () => G.state === 'play' && !!sceneOn() && !!sceneOn().flies;
 function wayTo(dx, dy, size, was = []) {
   const x = Math.abs(dx),
     y = Math.abs(dy),
@@ -35,8 +36,6 @@ const R = (a, b) => a + Math.random() * (b - a),
   clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const BULB = ['#ff4458', '#54e868', '#ffdc48', '#58a8ff', '#ff88e4'],
   BULBOFF = ['#5a1c34', '#1c5034', '#5c4c24', '#24406c', '#5c2c5c'];
-const back = [0, 1, 2, 3].map(backdrop),
-  plat = STAGES.map(s => s.segs && platforms(s, s.art));
 
 let flykeys = [],
   G = {
@@ -67,7 +66,9 @@ let flykeys = [],
   plugs = [];
 let f = null,
   warden = null,
-  st = STAGES[0],
+  st = {},
+  bw = null,
+  ride = null,
   paused = false,
   keysUsed = !matchMedia('(hover:none)').matches;
 const STRING = [
@@ -126,6 +127,21 @@ try {
   const s = JSON.parse(localStorage.getItem('croak-scores'));
   if (Array.isArray(s) && s.length)
     board = s.filter(r => Array.isArray(r) && typeof r[0] === 'string' && Number.isFinite(r[1])).slice(0, 6);
+} catch {}
+let climbBoard = [
+  ['NOG', 40],
+  ['HNK', 30],
+  ['QAK', 24],
+  ['ELF', 16],
+  ['BIL', 10],
+  ['PIP', 5],
+];
+try {
+  const s = JSON.parse(localStorage.getItem('croak-climb'));
+  if (Array.isArray(s) && s.length)
+    climbBoard = s
+      .filter(r => Array.isArray(r) && typeof r[0] === 'string' && Number.isFinite(r[1]))
+      .slice(0, 6);
 } catch {}
 const ranks = () => {
   const b = G.climb ? climbBoard : board,
@@ -190,18 +206,12 @@ function startStage(again) {
   if (G.game) st = roundStage();
   const h = playsNaughty() ? 1 : 0;
   if (!G.game) {
-    st = G.climb ? climbStage() : h ? { ...STAGES[G.stage], ...STAGES[G.stage].bad } : STAGES[G.stage];
-    const l = st.ride === 'roll' && !st.flip ? hillNow(again) : 0;
-    if (l)
-      st = {
-        ...st,
-        name: LANDS[l][0],
-        sec: LANDS[l][1],
-        tip: LANDS[l][3],
-        land: l,
-        course: course(l, 0),
-        song: LANDSONG[l],
-      };
+    st = G.climb
+      ? SCENES.climb.stage()
+      : h
+        ? { ...STAGES[G.stage], ...STAGES[G.stage].bad }
+        : STAGES[G.stage];
+    if (st.remake) st = st.remake(again);
   }
   G.heat = 0;
   pace();
@@ -244,9 +254,10 @@ function startStage(again) {
   warden = null;
   ride = null;
   f = null;
-  if (st.scene) SCENES[st.scene].start();
-  else if (st.ride) startRide();
-  if (st.scene || st.ride) return showCard(again);
+  if (sceneOn()) {
+    sceneOn().start();
+    return showCard(again);
+  }
   G.roster = h ? st.naughty : st.nice;
   G.geese = st.geese[h];
   gifts = st.gifts.map(([fl, x]) => ({ x, y: FY[fl] }));
@@ -279,7 +290,7 @@ function startStage(again) {
       .filter(d => !['cook', 'book', 'goose'].includes(d.k))
       .slice(0, G.need)
       .forEach(carry);
-  if (G.climb) fillClimb(G.height || 0);
+  if (G.climb) SCENES.climb.fill(G.height || 0);
   G.floor = 0;
   spawnFrog(0);
   showCard(again);
@@ -451,15 +462,13 @@ function tick(s) {
 }
 function songNow() {
   const beat = 1 + Math.min(0.24, G.heat * 0.05);
-  return st.scene
-    ? [st.song, SCENES[st.scene].tense() ? 1.35 : beat]
-    : st.ride
-      ? [st.song, rideTense() ? 1.35 : beat]
-      : f.pow === 'hgh' && !swap('hunt')
-        ? ['jingle', 1.45]
-        : G.dark > 0
-          ? [st.song, 0.8]
-          : [st.song, (G.climb ? G.nog - f.y < 34 : G.time < G.total / 6) ? 1.35 : beat];
+  return sceneOn()
+    ? [st.song, sceneOn().tense() ? 1.35 : beat]
+    : f.pow === 'hgh' && !swap('hunt')
+      ? ['jingle', 1.45]
+      : G.dark > 0
+        ? [st.song, 0.8]
+        : [st.song, (G.climb ? G.nog - f.y < 34 : G.time < G.total / 6) ? 1.35 : beat];
 }
 
 function aim() {
@@ -712,7 +721,7 @@ function knock(g) {
   pop(g.x, g.y - 36, 'LOCKED!', '#fcd840');
 }
 function bellUp(fl, x) {
-  let up = G.climb ? Math.min(3, NROWS - 2 - fl) : 1;
+  let up = G.climb ? Math.min(3, G.rows.length - 2 - fl) : 1;
   while (up > 1 && !floorAt(x, FY[fl + up] - 1, FY[fl + up] + 1, 1)) up--;
   return Math.max(1, up);
 }
@@ -998,6 +1007,7 @@ function bowl(d, c) {
   }
   duckGone(d, true);
 }
+const bottles = () => (G.climb ? SCENES.climb.bottles() : st.vials);
 function power(k) {
   const T = TIDES[k];
   Snd.sfx(k === 'bpc' ? 'life' : 'power');
@@ -1712,17 +1722,12 @@ function stepBits() {
 
 function respawn() {
   G.gave = false;
-  if (st.scene) {
-    SCENES[st.scene].spot();
+  if (sceneOn()) {
+    sceneOn().spot();
     G.ready = 60;
     return;
   }
-  if (st.ride) {
-    rideSpot();
-    G.ready = 60;
-    return;
-  }
-  if (G.climb) climbSpot();
+  if (G.climb) SCENES.climb.spot();
   else {
     const t = Math.max(G.time, Math.round(G.total * (G.time > 0 ? 0.4 : 0.6)));
     G.gave = t > G.time;
@@ -1761,8 +1766,7 @@ function respawn() {
   for (const d of ducks) if (d.k === 'goose') d.cool = Math.max(d.cool, 240);
 }
 function status() {
-  if (st.scene) return SCENES[st.scene].status();
-  if (st.ride) return rideStatus();
+  if (sceneOn()) return sceneOn().status();
   if (st.flip) {
     const s = swapStatus();
     if (s) return s;
@@ -1782,26 +1786,10 @@ function status() {
     return { s: 'PLUG: LICK FOR LIGHTS OUT', c: '#24508c', left: 1 };
   if (f.ground && st.bells.some(([fl, x]) => FY[fl] === f.y && Math.abs(x - f.x) < 14))
     return { s: 'BELL ROPE: JUMP TO GRAB IT', c: '#7c5c10', left: 1 };
-  if (G.climb) {
-    const d = G.nog - f.y,
-      n = Math.floor(d / 40);
-    return {
-      s: n < 1 ? 'EGGNOG! CLIMB!' : 'EGGNOG ' + n + (n > 1 ? ' FLOORS' : ' FLOOR') + ' DOWN',
-      c: n < 1 ? '#a83018' : '#6c5a34',
-      left: clamp(1 - d / 200, 0.03, 1),
-    };
-  }
-  return null;
+  return G.climb ? SCENES.climb.status() : null;
 }
 function chosen() {
-  if (G.pick === 2) {
-    G.height = 0;
-    newGame(false, true);
-    return;
-  }
-  Snd.sfx('coin');
-  if (G.pick === 1) openSetup('riot');
-  else go(G.pick ? 'rec' : 'map');
+  DOORS[G.pick].open();
 }
 function anyKey() {
   return hit.jump || hit.tongue || hit.start;
@@ -1816,7 +1804,8 @@ function step() {
       s.x = R(0, W);
     }
   }
-  switch (G.state) {
+  const was = G.state;
+  switch (was) {
     case 'attract':
       // No iPad lets a page make a sound before it is touched, so the first touch wakes him and starts the
       // music, and the next one plays.
@@ -1872,9 +1861,6 @@ function step() {
     case 'setup':
       stepSetup();
       break;
-    case 'spots':
-      stepSpots();
-      break;
     case 'walk':
       if (G.t > 110 || (G.t > 25 && anyKey())) startStage();
       break;
@@ -1907,20 +1893,15 @@ function step() {
         return;
       }
       chase2();
-      if (st.scene) {
-        const S = SCENES[st.scene];
+      const S = sceneOn();
+      if (S) {
         S.step();
         if (G.state === 'play' && !(S.hush && S.hush())) Snd.play(...songNow());
         break;
       }
-      if (st.ride) {
-        stepRide();
-        if (G.state === 'play') Snd.play(...songNow());
-        break;
-      }
       stepFrog();
       stepWorld();
-      if (G.climb && G.state === 'play') stepClimb();
+      if (G.climb && G.state === 'play') SCENES.climb.step();
       stepBits();
       if (G.state !== 'play') break;
       if (G.comboT > 0) G.comboT--;
@@ -2057,6 +2038,7 @@ function step() {
       break;
     }
   }
+  if (PAGES[was]) PAGES[was].step();
   for (const k in hit) delete hit[k];
 }
 const boardKey = () => (G.climb ? 'croak-climb' : 'croak-scores');
@@ -2120,7 +2102,7 @@ function stepPause() {
 }
 function leave() {
   if (G.state === 'attract') return;
-  if (G.state === 'spots') return closeSpots();
+  if (PAGES[G.state]) return PAGES[G.state].leave();
   if (running() && !(paused && G.menu === 2 && !G.help)) {
     pause(true);
     G.menu = 2;

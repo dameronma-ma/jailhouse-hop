@@ -143,6 +143,8 @@ function lights() {
     }
   });
 }
+const doorNow = () =>
+  G.game || G.state === 'rec' ? DOORS.find(d => d.game === G.game) || DOORS[3] : DOORS[G.climb ? 2 : 0];
 function hud() {
   cx.fillStyle = '#07060f';
   cx.fillRect(0, 0, W, 24);
@@ -164,7 +166,7 @@ function hud() {
       const S = SCENES[st.scene];
       T8(G.game ? 'ROUND ' + G.round : G.state !== 'card' && bw && S.part ? S.part() : '', 68, 14, '#5cf0d0');
       if (G.state !== 'card' && bw && S.hud) S.hud();
-    } else if (st.ride) trail();
+    } else if (st.ride) SCENES[st.ride].hud();
     else {
       const gone = Math.min(60, Math.floor((1 - G.time / G.total) * 60)),
         late = gone >= 50;
@@ -195,36 +197,16 @@ function hud() {
     }
   } else
     T8(
-      G.state === 'attract' || G.state === 'select'
+      G.state === 'attract' ||
+        G.state === 'select' ||
+        (!G.game && G.state !== 'rec' && G.naughty === undefined)
         ? '1 COIN 1 FROG'
-        : G.game || G.state === 'rec'
-          ? G.game === 'riot'
-            ? 'NAUGHTY LIST'
-            : 'THE REC ROOM'
-          : G.naughty === undefined
-            ? '1 COIN 1 FROG'
-            : G.climb
-              ? 'ENDLESS CLIMB'
-              : 'NICE LIST',
+        : doorNow().name,
       112,
       14,
       '#7c829c',
       0.5,
     );
-}
-function trail() {
-  if (swap('coal')) {
-    T8('COAL ' + ride.fed + '/' + G.num, 68, 14, '#fcd840');
-    return;
-  }
-  cx.fillStyle = '#44447a';
-  cx.fillRect(66, 19, 104, 2);
-  for (const q of ride.flags) {
-    cx.fillStyle = q.up ? '#54e868' : '#7c829c';
-    cx.fillRect(Math.round(66 + (104 * (q.x - ride.start)) / (ride.len - ride.start)), 14, 2, 7);
-  }
-  const done = clamp((ride.b.x - ride.start) / (ride.len - ride.start), 0, 1);
-  cx.drawImage(SPR.tiny, Math.round(63 + 104 * done), 11);
 }
 function snow() {
   cx.fillStyle = '#fff';
@@ -457,85 +439,19 @@ function drawExit() {
   cx.fillRect(x - 17, y - 37, 34, 9);
   T8('EXIT', x, y - 36, G.hasKey ? '#fcfcfc' : '#fc8c9c', 0.5);
 }
-const night = [
-  ['#0c1036', '#101644', '#151d54', '#1b2864', '#223474'],
-  ['#170c34', '#200f42', '#2b1350', '#38195c', '#4a2168', '#5e2c70'],
-  ['#170c34', '#200f42', '#2b1350', '#38195c', '#4a2168', '#5e2c70'],
-].map((cols, i) => {
-  const [c, x] = mk(W, H),
-    r = rnd(31 + i);
-  skyBands(x, cols, 0, H);
-  for (let k = 0; k < 80; k++) {
-    x.fillStyle = k % 5 ? '#6a70a8' : '#c8ccec';
-    x.fillRect(Math.floor(r() * W), Math.floor(r() * H), 1, 1);
-  }
-  if (i === 2) return c;
-  oval(x, i ? 60 : 170, 80, 22, 22, '#a4acd0');
-  oval(x, i ? 57 : 167, 77, 19, 19, '#bcc2e0');
-  oval(x, i ? 66 : 176, 72, 4, 3, '#a4acd0');
-  oval(x, i ? 52 : 162, 86, 5, 4, '#a4acd0');
-  return c;
-});
-function drawWalls(cam) {
-  G.rows.forEach((r, i) => {
-    const y = FY[i] - 40 + cam;
-    if (y < -40 || y >= H) return;
-    if (r.z < 2) cx.drawImage(back[r.z], 0, FY[r.n % 6] - 40, W, 40, 0, y, W, 40);
-    else {
-      const top = Math.max(0, y),
-        h = Math.min(H, y + 40) - top;
-      if (h > 0) cx.drawImage(night[r.z - 2], 0, top, W, h, 0, top, W, h);
-    }
-  });
+function drawMint(x, y) {
+  oval(cx, x, y, 3, 3, '#fcfcfc');
+  cx.fillStyle = '#e8283c';
+  cx.fillRect(Math.round(x) - 3, Math.round(y) - 1, 3, 2);
+  cx.fillRect(Math.round(x) + 1, Math.round(y) - 3, 2, 2);
+  cx.fillRect(Math.round(x) + 1, Math.round(y) + 1, 2, 2);
 }
-function rowArt(r) {
-  if (r.art) return r.art;
-  const [c, x] = mk(W, 48),
-    s = SKINS[r.z];
-  for (const l of r.lad) {
-    x.fillStyle = s.rung;
-    for (let y = 2; y < 40; y += 5) x.fillRect(l - 5, y, 11, 2);
-    x.fillStyle = s.rail;
-    x.fillRect(l - 6, 0, 2, 40);
-    x.fillRect(l + 5, 0, 2, 40);
-  }
-  for (const [a, b] of r.segs) beam(x, a, 40, b - a, s, r.z);
-  x.fillStyle = s.rung;
-  for (const l of r.from) {
-    x.fillRect(l - 4, 42, 9, 1);
-    x.fillRect(l - 4, 45, 9, 1);
-  }
-  if (r.n % 5 === 0 && r.n) {
-    const t = 'FLOOR ' + r.n,
-      w = t.length * 8 + 3;
-    x.fillStyle = '#0b0a14';
-    x.fillRect(9, 25, w + 2, 12);
-    x.fillStyle = '#fcd840';
-    x.fillRect(10, 26, w, 10);
-    text(x, t, 12, 27, '#0b0a14');
-  }
-  return (r.art = c);
-}
-function drawNog(cam) {
-  const y0 = Math.round(G.nog),
-    end = H - cam;
-  if (y0 > end + 4) return;
-  const t = calm ? 0 : G.t;
-  for (let x = 0; x < W; x += 2) {
-    const y = y0 + Math.round(Math.sin(x * 0.09 + t * 0.05) * 1.6 + Math.sin(x * 0.21 - t * 0.03));
-    cx.fillStyle = '#f6e6c4';
-    cx.fillRect(x, y, 2, Math.max(0, end - y));
-    cx.fillStyle = '#fcfcfc';
-    cx.fillRect(x, y, 2, 3);
-    cx.fillStyle = '#e4c890';
-    cx.fillRect(x, y + 3, 2, 1);
-  }
-  for (let k = 0; k < 16; k++) {
-    const y = y0 + 8 + ((k * 13) % 44);
-    if (y < end) {
-      cx.fillStyle = k % 3 ? '#b87444' : '#fcfcfc';
-      cx.fillRect((k * 53 + (t >> 3)) % W, y, k % 3 ? 1 : 2, k % 3 ? 1 : 2);
-    }
+function stars(x, y, r) {
+  for (let i = 0; i < 3; i++) {
+    const a = G.t * 0.13 + i * 2.1;
+    cx.fillStyle = '#fcd840';
+    cx.fillRect(Math.round(x + Math.cos(a) * r) - 1, Math.round(y + Math.sin(a) * 3), 4, 1);
+    cx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * 3) - 1, 2, 3);
   }
 }
 function redden() {
@@ -544,7 +460,7 @@ function redden() {
   cx.fillRect(0, 0, W, H);
 }
 function drawPlay() {
-  st.scene ? SCENES[st.scene].draw() : st.ride ? drawRide() : drawTower();
+  sceneOn() ? sceneOn().draw() : drawTower();
   drawWords();
 }
 function drawTower() {
@@ -555,14 +471,14 @@ function drawTower() {
   cx.save();
   cx.translate(sx, 0);
   if (G.climb) {
-    drawWalls(cam);
+    SCENES.climb.walls(cam);
     cx.translate(0, cam);
   } else {
     cx.drawImage(back[i], 0, 0);
     redden();
   }
-  if (G.climb) G.rows.forEach((r, k) => cx.drawImage(rowArt(r), 0, FY[k] - 40));
-  else cx.drawImage(st.plat || plat[G.stage], 0, 0);
+  if (G.climb) G.rows.forEach((r, k) => cx.drawImage(SCENES.climb.row(r), 0, FY[k] - 40));
+  else cx.drawImage(st.plat, 0, 0);
   if (st.conv)
     for (const fl in st.conv) {
       const y = FY[fl],
@@ -706,7 +622,7 @@ function drawTower() {
     cx.drawImage(c, -8, -8);
     cx.restore();
   }
-  if (G.climb) drawNog(cam);
+  if (G.climb) SCENES.climb.nog(cam);
   for (const q of flung) {
     const s = SPR[q.k + '1'];
     cx.save();
@@ -822,21 +738,9 @@ function box(x, y, w, h, c) {
   cx.fillRect(x + 2, y + 2, w - 4, h - 4);
 }
 function drawLesson(y) {
-  const [title, text] = LESSONS[G.lesson.k],
+  const [title, text, tint] = LESSONS[G.lesson.k],
     lines = typeof text === 'function' ? text() : text,
-    c =
-      VIALS[G.lesson.k] ||
-      {
-        gift: '#5cf0d0',
-        bars: '#fc8c9c',
-        cake: '#fc8c28',
-        orn: '#fc8c28',
-        lights: '#58a8ff',
-        pots: '#c6cbdc',
-        wall: '#a9dcff',
-        aim: '#fc8c28',
-      }[G.lesson.k] ||
-      '#fcd840',
+    c = VIALS[G.lesson.k] || tint || '#fcd840',
     h = 38 + lines.length * 11;
   cx.fillStyle = 'rgba(7,6,15,.45)';
   cx.fillRect(0, 24, W, 264);
@@ -998,33 +902,22 @@ function drawBoard(rows = board, name = 'REPEAT OFFENDERS', say = n => String(n)
 function drawSelect() {
   wall();
   T8('PICK YOUR ESCAPE', 112, 46, '#fcfcfc', 0.5);
-  [
-    ['NICE LIST', '5 LIVES', 'BREAK OUT OF JAIL.', '#54e868', ['pip1', 'snow1', 'cook1']],
-    ['NAUGHTY LIST', '3 LIVES', 'START A PILLOW RIOT.', '#ff4458', ['pip1', 'goose1', 'bill1']],
-    ['ENDLESS CLIMB', '3 LIVES', 'OUTRUN THE EGGNOG.', '#fcd840', ['frogRun1', 'goose1', 'nog1']],
-    [
-      'THE REC ROOM',
-      allStars() + ' STARS',
-      REC.length + ' LITTLE GAMES.',
-      '#5cf0d0',
-      ['frogJump', 'snowy', 'sleigh'],
-    ],
-  ].forEach((o, i) => {
+  DOORS.forEach((o, i) => {
     const y = 60 + i * 50,
       on = G.pick === i;
-    cx.fillStyle = on ? o[3] : '#34376e';
+    cx.fillStyle = on ? o.color : '#34376e';
     cx.fillRect(16, y, 192, 47);
     cx.fillStyle = on ? '#181438' : '#0e0c20';
     cx.fillRect(18, y + 2, 188, 43);
-    T8(o[0], 24, y + 6, on ? o[3] : '#7c829c');
-    T8(o[2], 24, y + 17, on ? '#fcfcfc' : '#7c829c');
-    T8(o[1], 24, y + 32, on ? '#fcd840' : '#7c829c');
+    T8(o.name, 24, y + 6, on ? o.color : '#7c829c');
+    T8(told(o.says), 24, y + 17, on ? '#fcfcfc' : '#7c829c');
+    T8(told(o.extra), 24, y + 32, on ? '#fcd840' : '#7c829c');
     cx.globalAlpha = on ? 1 : 0.45;
     cx.save();
     cx.beginPath();
     cx.rect(100, y + 25, 106, 20);
     cx.clip();
-    o[4].forEach((k, j) => {
+    o.cast.forEach((k, j) => {
       const q = on && (G.t >> 3) % 2 && SPR[k.replace('1', '2')] ? k.replace('1', '2') : k;
       put(q, 128 + j * 30, y + 45 + Math.max(0, SPR[k].height - 19), false);
     });
@@ -1036,49 +929,9 @@ function drawSelect() {
 function drawCast() {
   const y = 158,
     bob = Math.round(Math.sin(G.t * 0.1) * 2),
-    run = 1 + ((G.t >> 3) % 2),
-    num = (s, x) => T8(s, x, y - 38, '#fcd840', 0.5);
-  if (swap('hunt')) {
-    put('jacked', 66, y);
-    put('nog' + run, 108, y);
-    put('cook' + run, 134, y);
-    put('pip' + run, 158, y);
-  } else if (swap('food')) {
-    put('frog', 56, y);
-    cx.drawImage(SPR.cake, 62, y - 13);
-    ['pip', 'snow', 'cook', 'pip'].forEach((k, i) => put(k + run, 92 + i * 22, y, true));
-  } else if (swap('snow')) {
-    drawSnow(80, y, 19, G.t * 0.06);
-    put('pip' + run, 122, y);
-    put('snow' + run, 144, y);
-  } else if (swap('dark')) {
-    put('frog', 70, y);
-    drawPlug({ x: 104, y });
-    put('goose' + run, 146, y);
-    cx.drawImage(keyRim, 140, y - 36 + bob);
-  } else if (swap('boss')) {
-    put('frog', 60, y);
-    bauble(70, y - 7, '#e8283c');
-    bauble(104 + (G.t % 30), y - 5, '#44c23c', 5, G.t * 0.1);
-    put('warden', 160, y, true);
-  } else if (swap('coal')) {
-    put('sleigh', 78, y - 24);
-    put('frog', 77, y - 28);
-    drawLump(112, y - 16 + bob, 0);
-    cx.fillStyle = '#a84050';
-    cx.fillRect(138, y - 20, 18, 20);
-    cx.fillStyle = '#fcfcfc';
-    cx.fillRect(136, y - 23, 22, 4);
-  } else if (st.potters) {
-    put('frog', 46, y);
-    num('LICK 1', 94);
-    put('pip' + run, 94, y, true);
-    cx.drawImage(SPR.pot1, 81, y - 34 + Math.min(16, 0 + (G.t % 90 < 45 ? 16 : 6)));
-    num('LICK 2', 164);
-    put('pip' + run, 164, y, true);
-    cx.drawImage(keyRim, 178, y - 18 + bob);
-  } else if (st.scene === 'sky') castOf('sky', y);
-  else if (st.ride === 'roll') return castOf('ball', y);
+    run = 1 + ((G.t >> 3) % 2);
+  if (st.shelf) return castOf(st.shelf, y);
+  if (st.pic) st.pic(y, run, bob);
   else {
     const x = Math.min(112, G.t * 2);
     put(G.t % 16 < 8 && x < 112 ? 'frogRun1' : 'frog', x, y);
@@ -1101,18 +954,11 @@ function drawCard() {
   drawCast();
   st.tip.forEach((s, i) => T8(s.replace('#', G.num), 112, 170 + i * 12, '#fcfcfc', 0.5));
   if (st.grow) T8(st.grow, 112, 210, '#fc8c28', 0.5);
-  cardRows().forEach((r, i) => {
-    const on = (G.crow || 0) === i,
-      y = 222 + i * 20;
-    r === 'tough' ? chooser(y, 'HOW HARD', TOUGH[G.tough][0], on, TCOL[G.tough]) : picker(y, G.hill, on);
-  });
+  cardRows().forEach((r, i) => ROWS[r].draw(222 + i * 20, (G.crow || 0) === i));
   if (G.t > CARDWAIT && ((G.t >> 4) % 3 || calm))
     T8(
-      cardRows()[G.crow || 0] === 'hill'
-        ? 'PRESS JUMP TO PICK A PLACE'
-        : keysUsed
-          ? 'PRESS ENTER TO START'
-          : 'TAP TO START',
+      (ROWS[cardRows()[G.crow || 0]] || ROWS.tough).hint ||
+        (keysUsed ? 'PRESS ENTER TO START' : 'TAP TO START'),
       112,
       264,
       '#fcd840',
@@ -1204,7 +1050,8 @@ function drawMap() {
   T8(S.sec, 112, 257, '#fcfcfc', 0.5);
   if (G.state === 'map') {
     T8('START HERE? PRESS JUMP', 112, 268, '#54e868', 0.5);
-    T8(G.pick === 1 ? 'NAUGHTY LIST' : 'NICE LIST', 112, 40, G.pick === 1 ? '#ff4458' : '#54e868', 0.5);
+    const door = DOORS[G.pick === 1 ? 1 : 0];
+    T8(door.name, 112, 40, door.color, 0.5);
     T8('WHERE DO YOU START?', 112, 52, '#fcfcfc', 0.5);
   }
 }
@@ -1292,10 +1139,13 @@ function drawInitials() {
 }
 
 let fine = 1;
-const smooth = () =>
-  G.state === 'setup'
-    ? G.at === 'sky'
-    : ['card', 'play', 'dying', 'clear'].includes(G.state) && st.scene === 'sky';
+const fineNow = () => {
+  const S =
+    G.state === 'setup'
+      ? SCENES[GAMES[G.at].scene]
+      : ['card', 'play', 'dying', 'clear'].includes(G.state) && SCENES[st.scene];
+  return (S && S.fine) || 1;
+};
 function sharp(n) {
   if (n === fine) return;
   fine = n;
@@ -1305,17 +1155,16 @@ function sharp(n) {
   cx.imageSmoothingEnabled = false;
 }
 function draw() {
-  sharp(smooth() ? FINE : 1);
+  sharp(fineNow());
   cx.setTransform(fine, 0, 0, fine, 0, 0);
   cx.fillStyle = '#07060f';
   cx.fillRect(0, 0, W, H);
-  ({
+  const pages = {
     attract: [drawTitle, drawWanted, drawWorks, drawTides, drawBoard, drawHeights][G.page],
     select: drawSelect,
     map: drawMap,
     rec: drawRec,
     setup: drawSetup,
-    spots: drawSpots,
     walk: drawMap,
     card: drawCard,
     play: drawPlay,
@@ -1324,7 +1173,8 @@ function draw() {
     escape: drawEscape,
     over: drawOver,
     initials: drawInitials,
-  })[G.state]();
+  };
+  (pages[G.state] || PAGES[G.state].draw)();
   if (['play', 'dying', 'clear'].includes(G.state)) ticker();
   hud();
   lights();
@@ -1545,8 +1395,8 @@ screen.addEventListener('pointerdown', e => {
     if (G.t > 12) tapRec(x, y);
     return;
   }
-  if (G.state === 'spots') {
-    if (G.t > 12) tapSpots(x, y);
+  if (PAGES[G.state]) {
+    if (G.t > 12) PAGES[G.state].tap(x, y);
     return;
   }
   if (G.state === 'card') {
@@ -1701,24 +1551,9 @@ function pictures(now, held) {
   put('frogJump', 14, 17, false, J);
   J.fillStyle = '#17662a';
   J.fillRect(8, 20, 12, 2);
-  if (now === 'big shot') {
-    for (let k = 0; k < 8; k++) {
-      L.fillStyle = k % 2 ? '#fcd840' : '#ff88e4';
-      for (let q = 4; q < 11; q++)
-        L.fillRect(
-          Math.round(13 + Math.cos(k * 0.785) * q * 1.2),
-          Math.round(10 + Math.sin(k * 0.785) * q * 0.95),
-          2,
-          2,
-        );
-    }
-    oval(L, 14, 11, 4, 4, '#fcfcfc');
-    return;
-  }
+  if (ICONS[now]) return ICONS[now](L);
   put('frog', now === 'lick' ? 9 : 8, 21, false, L);
-  if (now === 'swing') L.drawImage(PILLOWS.me, 14, 6);
-  else if (now === 'drop') L.drawImage(SPR.coal, 15, 12);
-  else if (now === 'lick') {
+  if (now === 'lick') {
     L.fillStyle = '#c02850';
     L.fillRect(15, 14, 10, 3);
     L.fillStyle = '#fc7c9c';
@@ -1733,18 +1568,17 @@ function pictures(now, held) {
 }
 function labels() {
   if (innerWidth + 'x' + innerHeight !== fitFor) fit();
-  const on = G.state === 'play' && f,
+  const S = sceneOn(),
+    on = G.state === 'play' && f,
     held = on && f.full,
     s =
       G.state === 'card' && st.scene
         ? st.verb || 'Lick'
-        : on && st.scene
-          ? SCENES[st.scene].verb()
-          : st.ride === 'sleigh' && (on || G.state === 'card')
-            ? 'Drop'
-            : held
-              ? 'Throw'
-              : 'Lick',
+        : S && S.verb && (on || G.state === 'card')
+          ? S.verb()
+          : held
+            ? 'Throw'
+            : 'Lick',
     now = s === 'Throw' ? held.c || held.duck || 'cake' : s.toLowerCase(),
     b = $('lickword'),
     out = G.state === 'attract';
