@@ -1,0 +1,35 @@
+{
+  "name": "jailhouse-hop",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "A Christmas Eve arcade game. You are a frog. You are in jail. Hop.",
+  "keywords": [
+    "arcade",
+    "canvas",
+    "christmas",
+    "chiptune",
+    "game",
+    "pixel-art",
+    "pwa",
+    "retro"
+  ],
+  "homepage": "https://dameronma-ma.github.io/jailhouse-hop/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dameronma-ma/jailhouse-hop.git"
+  },
+  "bugs": "https://github.com/dameronma-ma/jailhouse-hop/issues",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "build": "node scripts/build.js",
+    "preview": "node scripts/build.js && node scripts/serve.js dist",
+    "test": "node test/run.js",
+    "test:all": "node test/run.js --all",
+    "format": "npx --yes prettier@3.10.3 --write .",
+    "format:check": "npx --yes prettier@3.10.3 --check ."
+  }
+}
