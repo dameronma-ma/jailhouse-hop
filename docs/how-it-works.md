@@ -62,7 +62,7 @@ The carols are text in `audio.js`. Each note is followed by its length in eighth
 
 ### A level
 
-The levels are the entries of `STAGES` in `stages.js`. The jail has six floors, numbered from 0 at the bottom, and positions across run from 8 to 216.
+The levels are the entries of `STAGES` in `stages.js`. The jail has six floors, numbered from 0 at the bottom, and positions across run from 8 to 216. In a `tip`, `#` stands for the number of keys or hits he needs.
 
 | Part                      | What it says                                                         |
 | ------------------------- | -------------------------------------------------------------------- |
@@ -80,13 +80,43 @@ The levels are the entries of `STAGES` in `stages.js`. The jail has six floors, 
 
 ### The hill and the ball games
 
-The Big Hill is a list of pieces of ground, from left to right, in `ride.js`. The comment above the list explains the letters. The other landscapes use the pieces in `course.js`.
+The Big Hill is a list of pieces of ground, from left to right, in `ride.js`. The other landscapes use the pieces in `course.js`, and every round is a different mix of them.
+
+A piece is `[shape, width, drop, things...]`. A minus drop goes up. The shapes are `flat`, `hill`, `step`, `gap`, `ice` and `thin`. Thin ground is solid until the third flag, and after that it is ice that breaks behind him.
+
+A thing is `[what, how far along, how high above the ground, more]`.
+
+| What    | What it is                                                           | More                                           |
+| ------- | -------------------------------------------------------------------- | ---------------------------------------------- |
+| `d`     | A duck                                                               |                                                |
+| `g`     | A guard                                                              |                                                |
+| `m`     | Mints                                                                | How many                                       |
+| `p`     | A present                                                            |                                                |
+| `b`     | A gumdrop, which bounces him                                         |                                                |
+| `l`     | One of the letters H, O and P                                        | Which one                                      |
+| `h`     | A hook for his tongue                                                |                                                |
+| `c`     | A cannon                                                             | Where it points until he aims it               |
+| `w`     | An ice wall                                                          |                                                |
+| `top`   | A ledge                                                              | Its width                                      |
+| `i`     | Crumbling ice                                                        | How many pieces                                |
+| `f`     | A flag, where he starts again after a crash                          |                                                |
+| `snow`  | The giant snowball starts here                                       |                                                |
+| `stop`  | The snowball ends here                                               |                                                |
+| `end`   | The way out                                                          |                                                |
+| `jelly` | This piece of ground bounces him                                     |                                                |
+| `belt`  | This piece of ground moves. The number after it is how hard it pulls |                                                |
+| `goo`   | Sticky chocolate                                                     | Its width                                      |
+| `ici`   | An icicle                                                            | How high it hangs                              |
+| `press` | A stamper                                                            | How far into its beat it starts                |
+| `lift`  | A leaf that goes up and down                                         | Its width, how far it moves, how long it takes |
+
+In `course.js` each piece starts with a number from 1 to 3 for how tough it is. The pieces under `high` have a letter on a hard way round. Every piece has to start and end on solid ground, with room to get going.
 
 ### A game in the Rec Room
 
 The Rec Room holds ten games, so a new one takes the place of an old one.
 
-1. In `arcade.js`, add an entry to `GAMES`. `cast` is the two characters on its shelf, and `make` returns a level for each round. A game with its own rules has a `scene` instead of `make`, with its own `step` and `draw`. `cross.js` is the shortest example.
+1. In `arcade.js`, add an entry to `GAMES`. `cast` is the two characters on its shelf, and `make` returns a level for each round. A game with its own rules has a `scene` instead of `make`. A scene has `start`, `spot` (put him back after he loses a life), `step`, `draw`, `status` (the bottom line), `verb` (the word on the Lick button) and `tense` (whether the music speeds up). `cross.js` is the shortest example.
 2. Put its name in `REC`.
 3. Draw its picture in `castOf()`.
 4. Put its name in the lists in `test/run.js`, so the robots play it.
