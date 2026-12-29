@@ -3,6 +3,9 @@
 ## Unreleased
 
 - The project now has a license: MIT, free to reuse with credit.
+- A spring clean. The first version of the flight home was still in the code, though nobody could reach it, and is gone. The game plays exactly the same.
+- The notes in the code are up to date, and [the guide](docs/how-it-works.md) says how to change a drawing, a carol, a level or a game.
+- New checks for the sounds, the arrow pad, the buttons and the Rec Room.
 
 ## 1.0.0 (2026-12-28)
 

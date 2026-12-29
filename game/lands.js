@@ -1,6 +1,6 @@
 // The five landscapes of the ball run. Each has its own look, and its own feel under the ball.
-// A look is three pictures that slide at different speeds (sky, far, near) and a way to paint one column of
-// ground.
+// A look is three pictures that slide at different speeds
+// (sky, far, near) and a way to paint one column of ground.
 const LANDSONG = ['jingle', 'rest', 'wish', 'deck', 'bells'],
   TILE = 448;
 const landPics = [];

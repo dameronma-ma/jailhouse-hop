@@ -6,6 +6,7 @@ let drawn = null,
   words = null,
   n = 0;
 const timers = [],
+  frames = [],
   els = {},
   win = {};
 const canvas = id => {
@@ -75,7 +76,7 @@ const window = {
   innerHeight: 844,
   devicePixelRatio: 2,
   matchMedia: () => ({ matches: false }),
-  requestAnimationFrame() {},
+  requestAnimationFrame: fn => frames.push(fn),
   ResizeObserver: class {
     observe() {}
   },
@@ -148,6 +149,7 @@ box.inside(() => {
     plat,
     learned,
     key,
+    Snd,
     step,
     draw,
     go,
@@ -497,6 +499,124 @@ say(
   A.board.some(b => b[0] === 'CAT' && b[1] === 88888),
   JSON.stringify(A.board.slice(0, 2)),
 );
+{
+  const wait = () => {
+      for (let i = 0; i < 20; i++) A.step();
+    },
+    opened = [];
+  A.REC.forEach((id, i) => {
+    A.go('rec');
+    wait();
+    touch(i % 2 ? 165 : 60, 60 + 38 * Math.floor(i / 2) + 19);
+    opened.push(A.G.state === 'setup' && A.G.at);
+  });
+  A.go('rec');
+  wait();
+  touch(112, 262);
+  const out = A.G.state,
+    seen = new Set();
+  A.go('rec');
+  A.G.shelf = 0;
+  for (const k of [
+    'ArrowRight',
+    'ArrowDown',
+    'ArrowLeft',
+    'ArrowDown',
+    'ArrowRight',
+    'ArrowDown',
+    'ArrowLeft',
+  ])
+    (seen.add(A.G.shelf), type(k));
+  for (const k of ['ArrowDown', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'ArrowLeft'])
+    (seen.add(A.G.shelf), type(k));
+  seen.add(A.G.shelf);
+  say(
+    'a finger opens every game in the Rec Room, and the arrows reach them all',
+    opened.join() === A.REC.join() && out === 'select' && seen.size === A.REC.length + 1,
+    [opened, out, [...seen]].join(' '),
+  );
+}
+// The arrow pad and the buttons, in the places an iPad has them.
+{
+  const place = (id, left, top, width, height) =>
+      (els[id].getBoundingClientRect = () => ({ left, top, width, height })),
+    finger = (id, what, pointerId, clientX, clientY) =>
+      els[id].on['pointer' + what].forEach(fn => fn({ pointerId, clientX, clientY, preventDefault() {} })),
+    down = () =>
+      Object.keys(A.key)
+        .filter(k => A.key[k])
+        .join();
+  place('pad', 0, 600, 200, 200);
+  place('tongue', 220, 700, 70, 70);
+  place('jump', 300, 640, 70, 70);
+  A.newGame(false);
+  A.go('play');
+  const pad = [];
+  for (const [what, x, y] of [
+    ['down', 180, 700],
+    ['move', 100, 620],
+    ['move', 20, 700],
+    ['move', 100, 780],
+    ['up', 100, 780],
+  ]) {
+    finger('pad', what, 1, x, y);
+    pad.push(down());
+  }
+  say(
+    'one thumb on the arrow pad holds one arrow at a time',
+    pad.join('|') === 'right|up|left|down|',
+    pad.join('|'),
+  );
+  const both = [];
+  finger('pad', 'down', 1, 180, 700);
+  finger('btns', 'down', 2, 296, 690);
+  both.push(down());
+  finger('btns', 'down', 3, 226, 780);
+  both.push(down());
+  finger('btns', 'up', 2, 0, 0);
+  both.push(down());
+  finger('pad', 'up', 1, 0, 0);
+  finger('btns', 'up', 3, 0, 0);
+  both.push(down());
+  say(
+    'he can run, jump and lick at once, and a near miss presses the nearer button',
+    both.join('|') === 'right,jump|right,jump,tongue|right,tongue|',
+    both.join('|'),
+  );
+  finger('start', 'down', 4, 0, 0);
+  A.step();
+  finger('start', 'up', 4, 0, 0);
+  const stopped = A.paused;
+  A.pause(false);
+  type('KeyM');
+  const quiet = A.Snd.muted && els.sound.textContent;
+  els.sound.on.click.forEach(fn => fn({}));
+  say(
+    'Start pauses, and the M key and the Sound button do the same thing',
+    stopped && quiet === 'Sound off' && !A.Snd.muted && els.sound.textContent === 'Sound on',
+    [stopped, quiet, els.sound.textContent].join(' '),
+  );
+}
+// The clock. frame() asks to be called again, the way a browser does it.
+{
+  const tick = t => frames.splice(0).forEach(fn => fn(t));
+  A.newGame(false);
+  A.go('play');
+  A.G.ready = 0;
+  A.f.full = null;
+  tick(1000);
+  const from = A.G.t,
+    empty = els.lickword.textContent;
+  for (let t = 1050; t <= 2000; t += 50) tick(t);
+  const ran = A.G.t - from;
+  A.f.full = { c: '#fff' };
+  tick(2010);
+  say(
+    'a second on the clock is sixty steps, and the button says what it will do',
+    Math.abs(ran - 60) <= 1 && empty === 'Lick' && els.lickword.textContent === 'Throw',
+    [ran, empty, els.lickword.textContent].join(' '),
+  );
+}
 {
   const at = {},
     twice = [];

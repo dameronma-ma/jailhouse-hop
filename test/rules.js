@@ -1698,8 +1698,8 @@ for (const naughty of [false, true])
           stuck = !f.ground && !f.lad && !f.zip ? stuck + 1 : 0;
           if (stuck > 200) note('Croak never lands', tag);
           for (const d of g.ducks) {
-            // When Croak is big, the small ones panic and dart about, so only a calm duck counts as
-            // flickering.
+            // When Croak is big, the small ones panic and dart
+            // about, so only a calm duck counts as flickering.
             if (f.pow === 'hgh') d.flips = [];
             if (d.dir !== d.was) {
               d.was = d.dir;

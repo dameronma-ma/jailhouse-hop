@@ -236,8 +236,8 @@ function snow() {
   cx.fillStyle = '#fff';
   for (const s of flakes) cx.fillRect(Math.round(s.x), Math.round(s.y), s.s > 0.5 ? 2 : 1, s.s > 0.5 ? 2 : 1);
 }
-// The bottom line: what is happening to you and how long it lasts. When nothing is, it reads out the last
-// duck's crime.
+// The bottom line: what is happening to you and how long it
+// lasts. When nothing is, it reads out the last duck's crime.
 function ticker() {
   cx.fillStyle = '#07060f';
   cx.fillRect(0, 279, W, 9);
@@ -1667,8 +1667,8 @@ function fit() {
   const snap = Math.floor(s * dpr) / dpr;
   if (snap / s > (phone || land ? 0.96 : 0.86)) s = snap;
   s = Math.max(0.9, s);
-  // The marquee grows with the screen, so at one window size only ever shrink, or the two can chase each
-  // other forever.
+  // The marquee grows with the screen, so at one window size
+  // only ever shrink, or the two can chase each other forever.
   const now = wide + 'x' + tall;
   if (now === fitFor) s = Math.min(s, fitAt);
   fitFor = now;

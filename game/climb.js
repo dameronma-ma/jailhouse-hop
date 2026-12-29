@@ -304,8 +304,8 @@ function stepClimb() {
       }
   if (f.y - 4 > G.nog || f.y + G.cam > 302) ouch('THE EGGNOG');
 }
-// A new life goes on the floor he was on, or the lowest one still on the screen, with the eggnog pushed well
-// below it.
+// A new life goes on the floor he was on, or the lowest one
+// still on the screen, with the eggnog pushed well below it.
 function climbSpot() {
   spawnFrog(
     clamp(

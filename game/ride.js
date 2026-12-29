@@ -3,8 +3,8 @@
 // high roads and low roads.
 // "sleigh": the coal run. The arrows fly it, it stays where you leave it, and one button drops the coal (see
 // naughty.js).
-// Bits, pops and flung ducks are kept in screen positions here, so they get nudged along whenever the view
-// moves.
+// Bits, pops and flung ducks are kept in screen positions
+// here, so they get nudged along whenever the view moves.
 let ride = null;
 const BALL = 12,
   SNOW = 40,
@@ -13,11 +13,16 @@ const BALL = 12,
   FAST = 2.6;
 
 // ---------- the hill ----------
-// Left to right: [shape, width, how far it drops (minus is up), things...]. A thing is [what, how far along,
-// how high above the ground, more].
-// d duck, g guard, m mints (count), p present, b gumdrop, top a ledge (width), i crumbling ice (pieces), w
-// ice wall, c cannon (where it points until you aim it),
-// h hook, l letter, snow starts the snowball, stop ends it, f checkpoint, end the way out.
+// Left to right: [shape, width, how far it drops (minus is up), things...].
+// A thing is [what, how far along, how high above the ground, more].
+//   d    duck                         h     hook
+//   g    guard                        l     letter (which one)
+//   m    mints (how many)             w     ice wall
+//   p    present                      f     flag, where he starts again after a crash
+//   b    gumdrop                      snow  the snowball starts here
+//   top  a ledge (width)              stop  and ends here
+//   i    crumbling ice (pieces)       end   the way out
+//   c    cannon (where it points until you aim it)
 // The shape "thin" is solid ground until the third flag, and after that it is ice that breaks behind him.
 // What the other landscapes add is in course.js.
 // Every flag he passes makes the whole ride faster, so the end is always harder than the start.
@@ -443,8 +448,8 @@ function stepRide() {
 }
 
 // ---------- the ornament ----------
-// How hard he can push the ball. Easy slows down everything around him, not him, or the long jumps would come
-// up short.
+// How hard he can push the ball. Easy slows down everything
+// around him, not him, or the long jumps would come up short.
 const swift = () =>
   Math.min(st.course ? 1.18 : 1.3, Math.max(1, 0.5 + 0.5 * pushy()) * (1 + G.heat * 0.05 + extra() * 0.15));
 const hookNear = () => {
@@ -550,8 +555,8 @@ function stepRoll() {
         main !== null && Math.abs(main - b.y) < 6 && segAt(b.x),
       nx = b.x + b.vx + (under1 ? under1.belt : 0),
       g = footing(nx, b.y);
-    // a wall stops him, and past an edge he falls. Over the top of a hill he stays on the snow, so he can
-    // always jump.
+    // a wall stops him, and past an edge he falls. Over the top
+    // of a hill he stays on the snow, so he can always jump.
     if (g !== null && g < b.y - 7) {
       b.vx = Math.min(0, b.vx);
       b.vy = 0;
@@ -749,8 +754,8 @@ function stepRoll() {
   }
   chase();
 }
-// The snowball has one stretch of hill to itself. It never gives up, but it never starts from too far back
-// either.
+// The snowball has one stretch of hill to itself. It never
+// gives up, but it never starts from too far back either.
 function chase() {
   const r = ride,
     b = r.b;

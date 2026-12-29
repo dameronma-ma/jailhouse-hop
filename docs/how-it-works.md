@@ -11,7 +11,22 @@ The screen is 224 by 288 dots, tall like the old arcade cabinets, and the game m
 
 That split is why the checks can play for hours in a few seconds: they load the same files, call `step()` as fast as the computer can, and skip the drawing.
 
-There is one object, `G`, that knows how the game is going (`G.state`, `G.score`, `G.lives`), one frog, `f`, and a list of everybody else, `ducks`. `G.state` says which page is on: the title, the map, a card, playing, and so on.
+## Names you will meet
+
+The names that turn up on every page of the code are short. These are the ones to know.
+
+| Name            | What it is                                                                                      |
+| --------------- | ----------------------------------------------------------------------------------------------- |
+| `G`             | How the game is going: `G.state` (which page is on), `G.score`, `G.lives`, `G.stage`, `G.round` |
+| `f`             | The frog                                                                                        |
+| `ducks`         | Everybody he can meet, guards included                                                          |
+| `st`            | The level being played, from the list in `stages.js` or made up by `arcade.js`                  |
+| `FY`            | How high each floor is                                                                          |
+| `ride`          | The Big Hill, the ball games and the coal run, while one is on                                  |
+| `bw`            | The pillow fights, the road or the sleigh flight, while one is on                               |
+| `key` and `hit` | The buttons held down now, and the ones pressed since the last step                             |
+| `T8()`          | Writes words on the screen                                                                      |
+| `Snd`           | Plays a sound (`Snd.sfx('pop')`) or a carol (`Snd.play('deck')`)                                |
 
 ## The files
 
@@ -25,15 +40,43 @@ They are loaded in this order by [`game/index.html`](../game/index.html), and sh
 | `stages.js`  | The six levels, the ducks and what they are wanted for, the bottles, the hints |
 | `game.js`    | The rules: walking, climbing, the tongue, guards, keys, lives                  |
 | `climb.js`   | The Endless Climb, which makes up its floors as you go                         |
-| `ride.js`    | The Big Hill and every other rolling game                                      |
-| `naughty.js` | The levels with the jobs swapped, used by the Rec Room                         |
+| `ride.js`    | The Big Hill and every other ball game, and the coal run                       |
+| `naughty.js` | The levels with the jobs swapped, for the Rec Room and the second night        |
 | `brawl.js`   | The Pillow Riot street and the boss fights                                     |
 | `cross.js`   | Hop the Road                                                                   |
-| `sky.js`     | The sleigh flight, seen from behind                                            |
+| `sky.js`     | Silent Flight, the sleigh seen from behind                                     |
 | `lands.js`   | What the five ball landscapes look like                                        |
 | `course.js`  | What the five ball landscapes do                                               |
 | `arcade.js`  | The Rec Room: rounds, stars, bests and saved runs                              |
 | `draw.js`    | Drawing, buttons, touch, and the clock that runs it all                        |
+
+## Changing things
+
+**A drawing** is text in `sprites.js`. Each letter is a color from the list at the top of the file, and a dot is see-through. Everyone is drawn facing right, and the game flips them.
+
+**A carol** is text in `audio.js`: the note, then how long it lasts, so `G4:3` is a G for three eighth notes and `-:2` is a rest.
+
+**A level** is an entry in `STAGES` in `stages.js`. The jail is six floors, numbered from 0 at the bottom, and across goes from 8 to 216.
+
+| Part                      | What it says                                                         |
+| ------------------------- | -------------------------------------------------------------------- |
+| `segs`                    | The floors: `[floor, from, to]`. Leave a space between two for a gap |
+| `lad`                     | The ladders: `[floor it stands on, across]`                          |
+| `movers`                  | Moving platforms: `[floor, from, to, width, speed]`                  |
+| `conv`                    | Floors that are conveyor belts, and how hard they pull               |
+| `bells`, `gifts`, `plugs` | Where those are: `[floor, across]`                                   |
+| `exit`                    | Where the door is                                                    |
+| `need`                    | How many keys open it, normally and with the jobs swapped            |
+| `nice`                    | Who is there besides the guards                                      |
+| `geese`                   | How many guards, normally and with the jobs swapped                  |
+| `sec`, `tip`, `grow`      | The words on the card before it. A line of `tip` fits 25 letters     |
+| `bad`                     | What changes when the jobs are swapped. `flip` names the swap        |
+
+**The hill** is a list of pieces of ground from left to right, in `ride.js`. The letters are explained above it. The other landscapes are made of the pieces in `course.js`.
+
+**A game in the Rec Room** needs three things in `arcade.js`: an entry in `GAMES`, its name in `REC`, and a picture in `castOf()`. In `GAMES`, `cast` is the two characters on its shelf, and `make` returns a level for each round. A game that works in its own way has a `scene` instead of `make`, with its own `step` and `draw`. `cross.js` is the shortest example. The shelf holds ten, so a new game takes the place of an old one. Put its name in the lists in `test/run.js` too, so the robots play it.
+
+After any of these, `npm run test:all` has robots play it.
 
 ## Saves
 
@@ -50,7 +93,8 @@ Everything in [`test/`](../test) runs the real game files in Node with a pretend
 | Check        | What it is for                                                                                         |
 | ------------ | ------------------------------------------------------------------------------------------------------ |
 | `rules.js`   | About a hundred rules a player relies on, then a long stretch of random button mashing                 |
-| `screens.js` | Draws every screen, looks for words that run off the edge, and taps the real buttons                   |
+| `screens.js` | Draws every screen, looks for words that run off the edge, and presses the real buttons                |
+| `sounds.js`  | Plays every sound and every carol on a pretend synthesizer                                             |
 | `arcade.js`  | The Rec Room: rounds, saves and menus, and more mashing                                                |
 | `rounds.js`  | A robot has to win each floor game and ride, round after round                                         |
 | `runs.js`    | Robots play whole runs of the Pillow Riot and the Ball Run                                             |

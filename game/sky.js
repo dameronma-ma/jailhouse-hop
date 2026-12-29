@@ -58,8 +58,8 @@ const FORM = {
     return [u - 38, 108 + (i % 2) * 28 + Math.sin(t * 0.03 + i) * 5];
   },
 };
-// The Nice list flight: three places, three flocks in each, and a boss. Every place has a snow globe with a
-// light gun inside.
+// The Nice list flight: three places, three flocks in each, and
+// a boss. Every place has a snow globe with a light gun inside.
 const FLIGHT = [
   { zone: 0 },
   { form: 'row', who: 'orn orn orn orn' },
@@ -353,8 +353,8 @@ function stepFlyer(b, d, V) {
   if (b.ft > 620 + d.i * 12) d.does = 'away';
 }
 // ---------- what they do back ----------
-// Only so many things are ever on their way to him: one at first, two later. He always sees where, and always
-// has time.
+// Only so many things are ever on their way to him: one at
+// first, two later. He always sees where, and always has time.
 function throwAt(b, k, x0, y0, x, y, more = {}) {
   const I = INBOUND[k];
   const o = { k, x0, y0, x, y, t: 0, time: I.time, r: I.r, why: I.why, ...more };

@@ -81,8 +81,8 @@ function climb(A, kind, hand, s, [fl, lx], from, down) {
     seen.push([A.f.x, A.f.y, !!A.f.lad]);
     const [x, y, lad] = seen[Math.max(0, seen.length - 1 - H.lag)],
       there = Math.abs(y - goal) < 1;
-    // Like a person, it judges how long to hold for the distance, lets go, looks, then tries the ladder or
-    // taps again.
+    // Like a person, it judges how long to hold for the distance,
+    // lets go, looks, then tries the ladder or taps again.
     const v = down ? 'down' : 'up';
     let next = null;
     if (there) next = null;

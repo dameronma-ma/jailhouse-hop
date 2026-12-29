@@ -86,8 +86,8 @@ const POWT = 600,
   DARKT = 480,
   HURT = 110,
   BAUBLE = ['#e8283c', '#44c23c', '#fcd840', '#3c6cf0'];
-// From the second night on, and in most of the Rec Room, the jobs are swapped. The swaps themselves are in
-// naughty.js.
+// From the second night on, and in most of the Rec Room, the
+// jobs are swapped. The swaps themselves are in naughty.js.
 const hard = () => !!(G.naughty || G.loop > 0) && !G.climb,
   swap = k => st.flip === k;
 // The first time each thing happens, the game stops and says what it was and why.
@@ -113,8 +113,8 @@ function teach(k) {
   G.banner = null;
   return true;
 }
-// How long a lesson, and a level's opening card, stay up before a button can put them away. Neither ever leaves
-// by itself.
+// How long a lesson, and a level's opening card, stay up before
+// a button can put them away. Neither ever leaves by itself.
 const READ = 80,
   CARD = 40;
 let board = [
@@ -513,8 +513,8 @@ function stuff(c) {
   add(50);
   if (!c.c) teach('cake');
 }
-// Whatever he throws always flies dead straight the way he faces. On a ladder it can also go straight up or
-// down it.
+// Whatever he throws always flies dead straight the way he
+// faces. On a ladder it can also go straight up or down it.
 function hurl(way) {
   const c = f.full.c;
   f.full = false;
@@ -697,8 +697,8 @@ function stepFrog() {
         }
       }
     }
-  // A wall only stops him walking into it. Zeroing his speed both ways let a conveyor belt pin him there for
-  // good.
+  // A wall only stops him walking into it. Zeroing his speed
+  // both ways let a conveyor belt pin him there for good.
   if (f.x < 8 + half()) {
     f.x = 8 + half();
     f.vx = Math.max(0, f.vx);
@@ -969,8 +969,8 @@ function gone(d, far) {
   if (G.climb) G.sink = Math.min(70, G.sink + 14 + 4 * Math.min(4, G.combo));
   if (d.key || swap('hunt')) progress(d.x, d.y - (far ? 56 : 34));
 }
-// Another key. It flies from whoever had it to its slot at the top of the screen, and the last one opens the
-// exit.
+// Another key. It flies from whoever had it to its slot at
+// the top of the screen, and the last one opens the exit.
 function progress(x, y) {
   if (G.hasKey) return;
   const n = G.need - ++G.keys;
@@ -1218,8 +1218,8 @@ function shy(d, dx, v) {
   d.dir = dx > 0 ? 1 : -1;
   return false;
 }
-// Nobody turns around twice in a third of a second. Two rules pulling opposite ways used to make a duck shake
-// on the spot.
+// Nobody turns around twice in a third of a second. Two rules
+// pulling opposite ways used to make a duck shake on the spot.
 function stepDuck(d) {
   const { dir, x } = d;
   moveDuck(d);
@@ -1674,8 +1674,8 @@ function stepWorld() {
   vials = vials.filter(v => !v.dead);
   for (const g of gifts) if (!g.dead && touching(g, 4, 10)) takeGift(g);
   gifts = gifts.filter(g => !g.dead);
-  // Every locked cupboard has a fruitcake on its floor to open it with. If that one gets used up, another
-  // turns up.
+  // Every locked cupboard has a fruitcake on its floor to
+  // open it with. If that one gets used up, another turns up.
   for (const g of gates)
     if (!g.broke && !f.full && !cakes.some(c => c.y === g.y) && (g.wait = (g.wait ?? 0) - 1) < 0) {
       g.wait = 240;

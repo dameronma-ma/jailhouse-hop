@@ -106,8 +106,8 @@ box.inside(() => {
             }
       return [tries, bad];
     },
-    // Whole robot games. How often does a new life end because someone was standing on him when the blinking
-    // stopped?
+    // Whole robot games. How often does a new life end because
+    // someone was standing on him when the blinking stopped?
     respawn() {
       let lives = 0,
         quick = 0,

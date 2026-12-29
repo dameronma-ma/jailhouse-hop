@@ -5,8 +5,8 @@
 // A scene is a whole different way to play. Each one has start, spot (a new life), step, draw, status and
 // verb (the word on the Lick button).
 const SCENES = {};
-// The scene being played. bw.me is Croak: x along the street, z how far forward on the floor, h how high off
-// it.
+// The scene being played. bw.me is Croak: x along the
+// street, z how far forward on the floor, h how high off it.
 let bw = null;
 const quick = () => Math.min(1.9, pushy() * (0.9 + G.round * 0.07)); // how fast everybody is this round
 const HEARTS = 5,
@@ -749,8 +749,8 @@ SCENES.street = {
 };
 
 // ---------- the duel ----------
-// One boss, one trick each. His card says how to beat the trick, and from the second time around he also
-// knows somebody else's.
+// One boss, one trick each. His card says how to beat the trick,
+// and from the second time around he also knows somebody else's.
 const BOSSES = [
   {
     k: 'nog1',
@@ -1234,8 +1234,8 @@ function lay(c, x, y, a, s) {
   cx.drawImage(c, Math.round((-c.width * s) / 2), Math.round((-c.height * s) / 2), c.width * s, c.height * s);
   cx.restore();
 }
-// Somebody with a pillow. pose: a number from 0 to 1 is how far through a swing he is, or 'up', 'block' or
-// nothing.
+// Somebody with a pillow. pose: a number from 0 to 1 is how
+// far through a swing he is, or 'up', 'block' or nothing.
 function fighter(k, x, y, dir, s, pose, mine) {
   const c = PILLOWS[mine ? 'me' : 'foe'],
     h = SPR[k].height,

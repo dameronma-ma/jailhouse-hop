@@ -10,6 +10,7 @@ const QUICK = [
   ['rules.js', 'nice'],
   ['rules.js', 'naughty'],
   ['screens.js'],
+  ['sounds.js'],
   ['bumps.js'],
   ['ledges.js'],
   ['thumbs.js', 'adult'],
