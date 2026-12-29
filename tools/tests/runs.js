@@ -1,8 +1,8 @@
-// node test/runs.js [sky|nicesky|riot|ball] [games] [lags] [rounds]   Robots play whole runs, many times, and
+// node tools/tests/runs.js [sky|nicesky|riot|ball] [games] [lags] [rounds]   Robots play whole runs, many times, and
 //   say how it went.
-const { load } = require('./_game');
+const { load } = require('./helpers/game');
 const [what = 'riot', games = 4, lags = '14', upto = 4] = process.argv.slice(2);
-const box = load({ helpers: ['_bot.js', '_riders.js'] });
+const box = load({ helpers: ['bot.js', 'riders.js'] });
 const report = box.inside(
   J => {
     for (const k in LESSONS) learned[k] = 1;

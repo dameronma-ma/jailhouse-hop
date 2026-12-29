@@ -1,5 +1,5 @@
-// node test/thumbs.js [adult|child]   Climbs every ladder with unsteady thumbs.
-const { load } = require('./_game');
+// node tools/tests/thumbs.js [adult|child]   Climbs every ladder with unsteady thumbs.
+const { load } = require('./helpers/game');
 const box = load();
 box.inside(() => {
   for (const k in LESSONS) learned[k] = 1;

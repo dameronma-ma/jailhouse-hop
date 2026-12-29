@@ -1,6 +1,6 @@
-// node test/rules.js [rules|nice|naughty]   Plays the real game code without a screen and checks the rules a
+// node tools/tests/rules.js [rules|nice|naughty]   Plays the real game code without a screen and checks the rules a
 //   player relies on.
-const { load, random, saved } = require('./_game');
+const { load, random, saved } = require('./helpers/game');
 const part = process.argv[2] || 'all',
   wants = p => part === 'all' || part === p;
 const sandbox = load({ saved: saved() });

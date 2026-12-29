@@ -2,7 +2,7 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 
-const folder = path.resolve(__dirname, '..', process.argv[2] || 'game');
+const folder = path.resolve(__dirname, '..', process.argv[2] || 'src');
 const port = Number(process.env.PORT || 8080);
 const TYPES = {
   '.css': 'text/css; charset=utf-8',

@@ -1,4 +1,4 @@
-const { FILES, load, random, read } = require('./_game');
+const { FILES, load, random, read } = require('./helpers/game');
 let drawn = null,
   words = null,
   n = 0;
@@ -91,7 +91,7 @@ window.hook = (s, x, y, al = 0, sc = 1) =>
   words && words.push([String(s), x - String(s).length * 8 * sc * al, y, String(s).length * 8 * sc]);
 window.Path2D = class {};
 const patch = (name, code) => {
-  if (name !== 'draw.js') return code;
+  if (name !== 'engine/draw.js') return code;
   const was = 'const T8 = (...a) => text(cx, ...a);';
   if (!code.includes(was)) throw Error('draw.js no longer has the line this check listens in on');
   return code.replace(was, 'const T8 = (...a) => { hook(a[0], a[1], a[2], a[4], a[5]); text(cx, ...a); };');

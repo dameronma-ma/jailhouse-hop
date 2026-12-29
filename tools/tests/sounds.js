@@ -1,4 +1,4 @@
-const { load, read, FILES } = require('./_game');
+const { load, read, FILES } = require('./helpers/game');
 
 const notes = [];
 let ac = null;

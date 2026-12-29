@@ -1,4 +1,4 @@
-const { load } = require('./_game');
+const { load } = require('./helpers/game');
 const box = load();
 box.inside(() => {
   for (const k in LESSONS) learned[k] = 1;

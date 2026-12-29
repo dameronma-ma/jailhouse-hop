@@ -2,10 +2,10 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const GAME = path.join(__dirname, '../game');
+const GAME = path.join(__dirname, '../../../src');
 const read = name => fs.readFileSync(path.join(GAME, name), 'utf8');
 
-const FILES = [...read('index.html').matchAll(/<script src="([\w.]+)"><\/script>/g)].map(m => m[1]);
+const FILES = [...read('index.html').matchAll(/<script src="([\w./]+)"><\/script>/g)].map(m => m[1]);
 
 const SEEN = Object.fromEntries(
   'gift door bars combo cake pots orn lights rope gum wall aim hook hgh tinsel mistle reta'
@@ -57,7 +57,7 @@ function load({ helpers = [], saved = {}, window = {}, screen = false, patch = (
   };
   box.window = box;
   vm.createContext(box);
-  for (const name of FILES.filter(n => screen || n !== 'draw.js'))
+  for (const name of FILES.filter(n => screen || n !== 'engine/draw.js'))
     vm.runInContext(patch(name, read(name)), box, { filename: path.join(GAME, name) });
   for (const name of helpers)
     vm.runInContext(fs.readFileSync(path.join(__dirname, name), 'utf8'), box, { filename: name });

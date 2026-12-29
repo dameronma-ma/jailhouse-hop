@@ -52,7 +52,7 @@ First open [the game](https://dameronma-ma.github.io/jailhouse-hop/). Then:
 I am made of typed letters. The carols are played live, note by note. Before every update, robots break out of this jail to make sure it can still be done.
 
 - [How it works](docs/how-it-works.md), if you like to look under things.
-- [How to help](CONTRIBUTING.md), if you would like to change something.
+- [How to help](docs/CONTRIBUTING.md), if you would like to change something.
 - [Report a bug](https://github.com/dameronma-ma/jailhouse-hop/issues), or a duck behaving suspiciously.
 
 ## The small print

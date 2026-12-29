@@ -1,10 +1,10 @@
-// node test/climb.js [games] [part]   Checks the endless climb: no dead ends, nothing breaks under mashing,
+// node tools/tests/climb.js [games] [part]   Checks the endless climb: no dead ends, nothing breaks under mashing,
 //   and how high a robot gets.
-const { load, saved } = require('./_game');
+const { load, saved } = require('./helpers/game');
 const games = +(process.argv[2] || 40),
   part = process.argv[3] || 'all',
   want = p => part === 'all' || part === p;
-const box = load({ saved: saved(), helpers: ['_bot.js'] });
+const box = load({ saved: saved(), helpers: ['bot.js'] });
 box.inside(() => {
   const begin = (from = 0) => {
     G.height = from;

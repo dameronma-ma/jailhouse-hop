@@ -24,11 +24,11 @@
     "node": ">=20"
   },
   "scripts": {
-    "start": "node scripts/serve.js",
-    "build": "node scripts/build.js",
-    "preview": "node scripts/build.js && node scripts/serve.js dist",
-    "test": "node test/run.js",
-    "test:all": "node test/run.js --all",
+    "start": "node tools/serve.js",
+    "build": "node tools/build.js",
+    "preview": "node tools/build.js && node tools/serve.js dist",
+    "test": "node tools/tests/run.js",
+    "test:all": "node tools/tests/run.js --all",
     "format": "npx --yes prettier@3.10.3 --write .",
     "format:check": "npx --yes prettier@3.10.3 --check ."
   }

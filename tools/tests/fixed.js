@@ -1,6 +1,6 @@
-// node test/fixed.js [frozen|respawn|rest]   One check for each bug found by playing, so it stays fixed.
-const { load, saved } = require('./_game');
-const box = load({ saved: saved(), helpers: ['_bot.js'] });
+// node tools/tests/fixed.js [frozen|respawn|rest]   One check for each bug found by playing, so it stays fixed.
+const { load, saved } = require('./helpers/game');
+const box = load({ saved: saved(), helpers: ['bot.js'] });
 box.inside(() => {
   const steps = n => {
       for (let i = 0; i < n; i++) step();
