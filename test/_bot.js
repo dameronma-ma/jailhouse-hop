@@ -273,9 +273,7 @@ window.Bot = (() => {
     G.state = 'play';
     G.lives = 99;
     let deaths = [],
-      n = 0,
-      z = 0,
-      was = G.state;
+      n = 0;
     while (G.state !== 'clear' && n < max) {
       if (G.state === 'play') {
         if (god) {

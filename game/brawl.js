@@ -210,8 +210,7 @@ function streetHurt(why, dir) {
 }
 // n: how much it takes off him. big: it sends him flying. Somebody with one hit left is dizzy, and so is anybody hit from above. Dizzy ones can be licked up and thrown.
 function whack(d, n, dir, big, air) {
-  const b = bw,
-    [x, y] = spotOn(d),
+  const [x, y] = spotOn(d),
     top = y - bigness(d.k);
   if (
     d.k === 'goose' &&
@@ -506,7 +505,6 @@ function take(o) {
   add(50);
   teach('cake');
 }
-const inTurn = d => d.wind > 0 || d.strike > 0 || d.charge > 0;
 function stepFoe(d, i) {
   const b = bw,
     m = b.me,

@@ -442,7 +442,7 @@ say(
     A.G.land = 0;
     A.openSpots('setup');
     for (let i = 0; i < 20; i++) A.step();
-    const [x, y, w, h] = A.spotBoxes()[k];
+    const [x, y, , h] = A.spotBoxes()[k];
     touch(x + 8, y + h - 6);
     got.push(A.G.state + A.G.land);
   }

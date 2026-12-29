@@ -1168,6 +1168,7 @@ check('the map starts you where you point', () => {
   g.release('jump');
   return same([a, g.G.state, g.st.name], ['map', 'card', g.STAGES[3].name]);
 });
+// roll is the hill, sleigh is the coal run. The sky shooter has its own checks in arcade.js.
 const ride = kind => {
   if (kind === 'sleigh') {
     g.newGame(true);
@@ -1181,7 +1182,7 @@ const ride = kind => {
     );
   g.go('play');
   return g.ride;
-}; // the sleigh is the coal run now. The flight has its own checks in arcade.js
+};
 check('a crash puts you back at the last flag, with the cannon ready again', () => {
   const r = ride('roll'),
     q = r.flags[1];
@@ -1200,7 +1201,6 @@ check('let go of everything and the sleigh stays where it is', () => {
   r.chims = [];
   r.clouds = [];
   r.ducks = [];
-  r.orns = [];
   const y = r.s.y,
     x = r.s.x;
   steps(400);
@@ -1210,7 +1210,6 @@ check('the sleigh can drop coal and steer at the same time', () => {
   const r = ride('sleigh');
   r.chims = [];
   r.clouds = [];
-  r.orns = [];
   r.ducks = [];
   const y = r.s.y;
   g.press('up');
@@ -1232,8 +1231,7 @@ check('a cannon goes where its dots say, and up and down change that', () => {
     g.press(turn);
     steps(30);
     g.release(turn);
-    const p = g.flight(c),
-      end = p[p.length - 1];
+    const p = g.flight(c);
     g.press('jump');
     g.step();
     g.release('jump');
@@ -1284,8 +1282,7 @@ check('ornaments can be caught and thrown on every level, and in the climb', () 
   return same(out, []);
 });
 check('ornaments do not all take the same way down', () => {
-  const ends = {},
-    down = [0, 0];
+  const ends = {};
   for (let i = 0; i < 200; i++) {
     quiet(ROOF);
     g.warden.t = -1e9;
@@ -1388,7 +1385,6 @@ check('Naughty is a different job on every level, and never puts more on the scr
   const out = [],
     flips = new Set();
   const most = (s, naughty) => {
-    const S = g.STAGES[s];
     quietly(s, naughty);
     let m = 0;
     for (let i = 0; i < 2400 && g.G.stage === s; i++) {
@@ -1402,7 +1398,7 @@ check('Naughty is a different job on every level, and never puts more on the scr
         else
           m = Math.max(
             m,
-            [...r.ducks, ...r.chims, ...r.clouds, ...r.orns].filter(o => o.x > r.x && o.x < r.x + 224).length,
+            [...r.ducks, ...r.chims, ...r.clouds].filter(o => o.x > r.x && o.x < r.x + 224).length,
           );
       } else {
         at(14, 0);
@@ -1598,8 +1594,7 @@ check('Naughty, Silent Flight: the dots tell the truth, and the last chimney end
   g.go('play');
   const r = g.ride;
   let n = 0,
-    shots = 0,
-    was = 0;
+    shots = 0;
   while (g.G.state === 'play' && n++ < 12000) {
     r.safe = 9;
     g.release('tongue');

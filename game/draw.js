@@ -1097,14 +1097,7 @@ function drawCast() {
     put('pip' + run, 164, y, true);
     cx.drawImage(keyRim, 178, y - 18 + bob);
   } else if (st.scene === 'sky') castOf('sky', y, bob);
-  else if (st.ride === 'sleigh') {
-    put('sleigh', 62, y - 6);
-    put('frog', 61, y - 10);
-    bauble(100, y - 16, '#e8283c', 6, G.t * 0.1);
-    balloon(178, y - 48, '#58a8ff');
-    balloon(190, y - 52, '#fcd840');
-    put('warden', 184, y, true);
-  } else if (st.ride === 'roll') return castOf('ball', y);
+  else if (st.ride === 'roll') return castOf('ball', y);
   else {
     const x = Math.min(112, G.t * 2);
     put(G.t % 16 < 8 && x < 112 ? 'frogRun1' : 'frog', x, y);
@@ -1576,7 +1569,7 @@ screen.addEventListener('pointerdown', e => {
     return;
   }
   if (G.state === 'card') {
-    const i = cardRows().findIndex((r, k) => y > 222 + k * 20 - 3 && y < 222 + k * 20 + 19);
+    const i = cardRows().findIndex((_, k) => y > 222 + k * 20 - 3 && y < 222 + k * 20 + 19);
     if (i >= 0) {
       G.crow = i;
       cardChange(cardRows()[i], x < 150 ? -1 : 1);
@@ -1695,7 +1688,7 @@ function posters() {
 }
 const cap = s => {
   s = s.toLowerCase();
-  return s.replace(/(^|[.!?] +)([a-z])/g, (m, a, b) => a + b.toUpperCase());
+  return s.replace(/(^|[.!?] +)([a-z])/g, (_, a, b) => a + b.toUpperCase());
 };
 marquee();
 posters();

@@ -25,7 +25,6 @@ const report = box.inside(
           let t0 = 0,
             n = 0,
             d = 0,
-            was = G.lives,
             end = '';
           for (; n < 60 * 60 * 14; n++) {
             if (G.state === 'play') Riders[J.what === 'nicesky' ? 'sky' : J.what](lag);

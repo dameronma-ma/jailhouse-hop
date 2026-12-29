@@ -1,6 +1,6 @@
-// The two side-scrolling stages.
+// The two games that scroll sideways.
 // "roll": Croak inside a giant glass ornament. Gumdrops, ice walls, cannons you aim, hooks for his tongue, high roads and low roads.
-// "sleigh": the flight home. The stick flies it, it stays where you leave it, and one button does the licking and the throwing.
+// "sleigh": the coal run. The arrows fly it, it stays where you leave it, and one button drops the coal (see naughty.js).
 // Bits, pops and flung ducks are kept in screen positions here, so they get nudged along whenever the view moves.
 let ride = null;
 const BALL = 12,
@@ -298,11 +298,8 @@ function rideSpot() {
     Object.assign(r, {
       x,
       s: { x: 52, y: 130, vx: 0, vy: 0 },
-      thrown: [],
-      orns: r.plan.filter(o => o.x > x + W).map(o => ({ ...o })),
     });
     r.v = speed();
-    if (r.boss) Object.assign(r.boss, { wind: 0, t: 0 });
     r.lumps = [];
   }
   view(true);
@@ -313,12 +310,7 @@ function stand() {
   const r = ride;
   [f.x, f.y] = r.kind === 'roll' ? onScreen(r.b.x, r.b.y) : [r.s.x, r.s.y];
 }
-const rideDone = () =>
-  ride.kind === 'roll'
-    ? clamp((ride.b.x - ride.start) / (ride.len - ride.start), 0, 1)
-    : ride.boss
-      ? 0.94 + (0.06 * ride.boss.hits) / st.hits[hard() ? 1 : 0]
-      : clamp(ride.x / ride.len, 0, 1) * 0.94;
+const rideDone = () => clamp((ride.b.x - ride.start) / (ride.len - ride.start), 0, 1);
 const near = () => (ride.ball === null ? 999 : ride.b.x - ride.ball - SNOW - BALL);
 function rideTense() {
   return ride.kind === 'roll' && (near() < 60 || (swap('snow') && ride.big < 0.25));
@@ -335,28 +327,11 @@ function rideStatus() {
           : swap('snow')
             ? { s: 'ROLL OVER DUCKS TO GROW', c: '#24508c', left: Math.max(0.02, r.big) }
             : null;
-  if (swap('coal'))
-    return {
-      s: target() ? (keysUsed ? 'NOW! PRESS X TO DROP' : 'NOW! TAP TO DROP') : 'LINE UP WITH A CHIMNEY',
-      c: target() ? '#1b7a34' : '#44447a',
-      left: 1,
-    };
-  const o = coming(120),
-    w = r.boss;
-  if (w && !w.dead)
-    return f.full
-      ? lined()
-        ? { s: keysUsed ? 'NOW! PRESS X TO THROW' : 'NOW! TAP THROW', c: '#1b7a34', left: 1 }
-        : { s: 'LINE UP WITH THE WARDEN', c: '#8c5028', left: 1 }
-      : {
-          s: r.orns.some(q => !q.dead && q.x - r.x > r.s.x)
-            ? 'LINE UP AND LICK THAT'
-            : 'WAIT FOR HIM TO THROW',
-          c: '#8c5028',
-          left: 1,
-        };
-  if (f.full) return { s: keysUsed ? 'PRESS X TO THROW IT' : 'TAP THROW', c: '#8c5028', left: 1 };
-  return o ? { s: 'ORNAMENT! LICK TO CATCH IT', c: '#8c5028', left: 1 } : null;
+  return {
+    s: target() ? (keysUsed ? 'NOW! PRESS X TO DROP' : 'NOW! TAP TO DROP') : 'LINE UP WITH A CHIMNEY',
+    c: target() ? '#1b7a34' : '#44447a',
+    left: 1,
+  };
 }
 // Everything already on screen slides along with the view.
 function view(jump) {
@@ -802,31 +777,27 @@ function chase() {
 }
 
 // ---------- the sleigh ----------
-// The same night every time, so it can be learned. One letter is one stretch of sky:
-// m mints, d ducks on balloons, o an ornament with a duck behind it to throw it at, c a chimney, C a chimney and a cloud, k a cloud, g a guard on balloons, p a present, F a checkpoint. After the last one the warden comes back.
-// Each stretch is faster than the last, with tighter gaps and guards that swing wider.
+// The same night every time, so it can be learned: an opening stretch, then ROUND (naughty.js) again and again until every order is filled.
+// One letter is one piece of sky:
+// m mints, d ducks on balloons, c a chimney, C a chimney and a cloud, g a guard on balloons, p a present, F a checkpoint.
+// Each checkpoint lowers the clouds and makes the guards swing wider.
 const ROOF = 262,
-  CELL = 150,
-  NIGHTS = 'mdmocdogFcpdoCgkFdCogcpCgkFCmogCdkCpgmoCF';
+  CELL = 150;
 function layNight() {
-  const coal = swap('coal'),
-    r = {
-      q: rnd(coal ? 771 : 1225),
-      n: 0,
-      fed: 0,
-      chims: [],
-      clouds: [],
-      ducks: [],
-      mints: [],
-      gifts: [],
-      flags: [],
-      plan: [],
-      lumps: [],
-      thrown: [],
-      boss: null,
-      len: 250,
-    };
-  stretch(r, coal ? 'mccdcFcgcCcpcFccCdcgcF' + ROUND : NIGHTS);
+  const r = {
+    q: rnd(771),
+    n: 0,
+    fed: 0,
+    chims: [],
+    clouds: [],
+    ducks: [],
+    mints: [],
+    gifts: [],
+    flags: [],
+    lumps: [],
+    len: 250,
+  };
+  stretch(r, 'mccdcFcgcCcpcFccCdcgcF' + ROUND);
   return r;
 }
 function stretch(r, letters) {
@@ -846,19 +817,12 @@ function stretch(r, letters) {
       duck(small[n % 3], 40, y);
       duck(small[(n + 1) % 3], 100, clamp(y + 34, 80, 210));
     }
-    if (c === 'o') {
-      r.plan.push({ x: x + 60, y0: y, y, v: -0.7, wave: 12 + part * 4, c: BAUBLE[n % 4], t: 0 });
-      duck(small[n % 3], 120, y + 6);
-    }
     if (c === 'c' || c === 'C') {
       r.chims.push({ x: x + 70, h: Math.round(h), t: 0 });
       for (let k = 0; k < 4; k++) r.mints.push({ x: x + 44 + k * 17, y: ROOF - h - 44 });
     }
-    if (c === 'C' || c === 'k')
-      r.clouds.push({
-        x: x + 70,
-        y: Math.round(c === 'C' ? Math.min(ROOF - h - 126 + part * 13, 84 + part * 11) : 88 + part * 12),
-      });
+    if (c === 'C')
+      r.clouds.push({ x: x + 70, y: Math.round(Math.min(ROOF - h - 126 + part * 13, 84 + part * 11)) });
     if (c === 'g') {
       duck('goose', 90, y + 10);
       r.ducks[r.ducks.length - 1].sway = 14 + part * 9;
@@ -870,104 +834,29 @@ function stretch(r, letters) {
   r.len = x;
   r.n = n;
 }
-const speed = () => Math.min(3, (1.35 + G.heat * 0.38 + ride.fed * 0.08) * (1 + extra()) * pushy()),
-  SCROLL = () => ride.v,
-  coming = far =>
-    ride.orns.find(
-      o =>
-        !o.dead &&
-        o.x - ride.x > ride.s.x &&
-        o.x - ride.x - ride.s.x < far &&
-        Math.abs(o.y - ride.s.y + 6) < 44,
-    );
+const speed = () => Math.min(3, (1.35 + G.heat * 0.38 + ride.fed * 0.08) * (1 + extra()) * pushy());
 function stepSleigh() {
   const r = ride,
     s = r.s;
   r.v += (speed() - r.v) * 0.02;
-  const go1 = SCROLL(),
-    lx = (key.right ? 1 : 0) - (key.left ? 1 : 0),
+  const lx = (key.right ? 1 : 0) - (key.left ? 1 : 0),
     ly = (key.down ? 1 : 0) - (key.up ? 1 : 0),
     slow = lx && ly ? 0.76 : 1;
-  r.x += go1;
-  // It goes where the stick points and stops when he lets go. Nothing ever pulls it down.
+  r.x += r.v;
+  // It goes where the arrows point and stops when he lets go. Nothing ever pulls it down.
   s.vx += (lx * 1.9 * slow - s.vx) * 0.22;
   s.vy += (ly * 2 * slow - s.vy) * 0.22;
-  s.x = clamp(s.x + s.vx, 20, r.boss ? 112 : 140);
+  s.x = clamp(s.x + s.vx, 20, 140);
   s.y = clamp(s.y + s.vy, 62, ROOF - 4);
   if (hit.jump) hit.tongue = 1;
   const x = r.x + s.x,
     y = s.y - 9;
   for (const d of r.ducks) {
     d.t++;
-    d.y = d.y0 + Math.sin(d.t * 0.05) * (d.sway || (d.k === 'goose' ? 14 : 5));
+    d.y = d.y0 + Math.sin(d.t * 0.05) * (d.sway || 5);
   }
-  // one button: lick, or throw what he is holding
-  if (swap('coal')) deliver();
-  else if (hit.tongue && !r.tongue) {
-    if (f.full) {
-      r.thrown.push({ x: x + 12, y: y, c: f.full.c, t: 0 });
-      f.full = false;
-      Snd.sfx('throw');
-    } else {
-      r.tongue = { len: 4, out: true };
-      Snd.sfx('lick');
-    }
-  }
-  if (r.tongue) {
-    const T = r.tongue;
-    T.len += T.out ? 9 : -10;
-    if (T.len >= 82) T.out = false;
-    const on = (o, hh, oy = 0) =>
-      !o.dead && T.out && o.x > x && o.x < x + T.len + 10 && Math.abs(o.y - oy - y) < hh;
-    for (const o of r.orns)
-      if (on(o, 18)) {
-        T.out = false;
-        o.dead = 1;
-        f.full = { c: o.c };
-        add(50);
-        Snd.sfx('gulp');
-      }
-    for (const d of r.ducks)
-      if (on(d, 18, 8)) {
-        T.out = false;
-        if (d.k === 'goose') pop(...onScreen(d.x, d.y - 30), 'HONK!', '#8cb4ff');
-        flatten(d, 1);
-      }
-    for (const p of r.gifts)
-      if (on(p, 18, 4)) {
-        p.dead = 1;
-        ridePresent(p);
-      }
-    if (T.len <= 0) r.tongue = null;
-  }
-  for (const o of r.thrown) {
-    o.t++;
-    o.x += go1 + 4.4;
-    if (o.x > r.x + W + 10) o.dead = 1;
-    for (const d of r.ducks)
-      if (!d.dead && Math.abs(d.x - o.x) < 13 && Math.abs(d.y - 9 - o.y) < 18) flatten(d, 1);
-    for (const q of r.orns)
-      if (!q.dead && Math.abs(q.x - o.x) < 13 && Math.abs(q.y - o.y) < 14) {
-        q.dead = 1;
-        const [px, py] = onScreen(q.x, q.y);
-        crush(Object.assign({}, q, { x: px, y: py }));
-      }
-    for (const c of r.clouds)
-      if (!c.dead && Math.abs(c.x - o.x) < 24 && o.y < c.y + 10) {
-        c.dead = o.dead = 1;
-        add(200);
-        const [px] = onScreen(c.x, 0);
-        pop(px, c.y + 14, 'POOF! 200', '#5cf0d0');
-        burst(px, c.y - 6, ['#6a72a4', '#fcfcfc', '#fcd840'], 18, 2.2);
-        Snd.sfx('pop');
-      }
-    const w = r.boss;
-    if (w && !w.dead && !w.hurt && Math.abs(r.x + w.x - o.x) < 15 && o.y > w.y - 36 && o.y < w.y + 4) {
-      o.dead = 1;
-      popBalloon(w);
-    }
-  }
-  // guards and small ducks: the small ones just bounce off, a guard does not
+  deliver();
+  // small ducks just bounce off, a guard does not
   for (const d of r.ducks)
     if (!d.dead && d.x - x < 24 && d.x - x > -16 && Math.abs(d.y - 9 - y) < (d.k === 'goose' ? 17 : 15)) {
       if (d.k !== 'goose') flatten(d, 1);
@@ -975,19 +864,6 @@ function stepSleigh() {
     }
   grab(r.mints, x + 6, y, 18, mint);
   grab(r.gifts, x + 6, y + 4, 20, ridePresent);
-  for (const o of r.orns)
-    if (o.x < r.x + W + 20) {
-      o.t++;
-      o.x += o.v;
-      o.y = o.y0 + Math.sin(o.t * 0.05) * (o.wave || 0);
-      if (hits(o, x, y)) {
-        if (crash('A RUNAWAY ORNAMENT', 'CRASHED INTO')) return;
-      }
-    }
-  {
-    const o = coming(110);
-    if (o && !f.full && !(r.safe > 0)) teach('orn');
-  }
   for (const q of r.flags)
     if (!q.up && x > q.x) {
       q.up = 1;
@@ -999,78 +875,10 @@ function stepSleigh() {
   if (r.chims.some(c => c.x - x < 34 && c.x - x > -20 && s.y > ROOF - c.h + 4)) {
     if (crash('A CHIMNEY', 'CRASHED INTO')) return;
   }
-  if (r.clouds.some(c => !c.dead && c.x - x < 40 && c.x - x > -28 && y - 7 < c.y + 4)) {
+  if (r.clouds.some(c => c.x - x < 40 && c.x - x > -28 && y - 7 < c.y + 4)) {
     if (crash('A STORM CLOUD', 'CRASHED INTO')) return;
   }
-  for (const k of ['orns', 'thrown', 'clouds']) r[k] = r[k].filter(o => !o.dead && o.x > r.x - 60);
-  if (!swap('coal') && r.x > r.len - 120) stepBoss();
-}
-const hits = (o, x, y) => !o.dead && o.x - x < 18 && o.x - x > -14 && Math.abs(o.y - y) < 14;
-// Warden Honk again, hanging from balloons. Every ornament thrown back pops one. When the last one goes, so does he.
-function stepBoss() {
-  const r = ride;
-  if (!r.boss) {
-    r.boss = { x: 252, y: 140, t: 0, wind: 0, hits: 0, hurt: 0, n: 0 };
-    r.back = r.x - 40;
-    G.banner = null;
-    if (!teach('boss')) say('WARDEN HONK IS BACK', 'THROW HIS ORNAMENTS BACK', '#ff4458');
-    Snd.sfx('honk');
-  }
-  const w = r.boss,
-    all = st.hits[hard() ? 1 : 0];
-  w.x += (188 - w.x) * 0.04;
-  if (w.dead) {
-    w.vy += 0.1;
-    w.y += w.vy;
-    if (++w.gone > 100) finishRide();
-    return;
-  }
-  if (w.hurt > 0) w.hurt--;
-  if (w.wind > 0) {
-    if (--w.wind === 0) {
-      r.orns.push({
-        x: r.x + w.x - 14,
-        y0: w.y - 14,
-        y: w.y - 14,
-        v: SCROLL() - 1.75 - w.hits * 0.3,
-        wave: 0,
-        c: BAUBLE[w.n++ % 4],
-        t: 0,
-      });
-      Snd.sfx('throw');
-      w.t = 0;
-    }
-    return;
-  } // he holds still to throw, so there is time to line up
-  w.t++;
-  w.a = (w.a || 0) + 0.018 + w.hits * 0.005;
-  w.y = 150 + Math.sin(w.a) * 66;
-  if (w.t > 92 - w.hits * 14 && w.x < 200) w.wind = 34;
-}
-// Would a throw from here hit him?
-const lined = () => {
-  const w = ride.boss;
-  return !!w && !w.dead && !w.hurt && Math.abs(w.y - 16 - ride.s.y + 9) < 18;
-};
-function popBalloon(w) {
-  const all = st.hits[hard() ? 1 : 0],
-    n = all - ++w.hits;
-  w.hurt = 60;
-  w.wind = 0;
-  w.t = 0;
-  add(w.hits * 1000);
-  G.shake = 12;
-  Snd.sfx('smash');
-  Snd.sfx('honk');
-  burst(w.x, w.y - 52, ['#ff4458', '#fcd840', '#fcfcfc'], 16, 2.2);
-  if (n > 0) pop(w.x, w.y - 40, n + (n > 1 ? ' MORE BALLOONS' : ' MORE BALLOON'), '#fcd840');
-  else {
-    w.dead = 1;
-    w.vy = -2.4;
-    w.gone = 0;
-    ride.orns = [];
-    say('WARDEN DOWN', 'NEXT STOP, HOME', '#54e868');
-  }
+  r.clouds = r.clouds.filter(c => c.x > r.x - 60);
 }
 
 // ---------- drawing ----------
@@ -1536,26 +1344,8 @@ function drawNight(cam) {
       put(d.k + '1', x, y, true);
     }
   for (const q of r.flags) if (seen(q)) drawFlag(Math.round(q.x - cam), ROOF, q.up);
-  const w = r.boss,
-    all = st.hits[hard() ? 1 : 0];
-  if (w) {
-    const x = Math.round(w.x + (w.wind ? (G.t >> 1) % 2 : 0)),
-      y = Math.round(w.y);
-    for (let i = 0; i < all - w.hits; i++)
-      balloon(x - (all - 1) * 6 + i * 12, y - 52 - (i % 2) * 5, BULB[i % 5]);
-    if (!(w.hurt && !calm && (G.t >> 2) % 2)) {
-      if (w.dead) {
-        cx.save();
-        cx.translate(x, y - 16);
-        cx.rotate(w.gone * 0.06);
-        cx.drawImage(SPR.warden, -10, -16);
-        cx.restore();
-      } else put('warden', x, y, true);
-    }
-    if (w.wind) T8('!', x - 16, y - 26, '#e8283c', 0.5);
-  }
   for (const o of r.lumps) drawLump(o.x - cam, o.y, o.t / 6);
-  if (swap('coal') && G.state === 'play' && !r.won) {
+  if (G.state === 'play' && !r.won) {
     const c = target(),
       top = c ? ROOF - c.h : ROOF;
     cx.fillStyle = c ? '#54e868' : '#fcfcfc';
@@ -1566,24 +1356,8 @@ function drawNight(cam) {
       for (const k of [-16, 13]) cx.fillRect(x + k, top - 10, 3, 14);
     }
   }
-  for (const o of r.orns) if (seen(o)) bauble(o.x - cam, o.y, o.c, 6, o.t * 0.1);
-  for (const o of r.thrown) bauble(o.x - cam, o.y, o.c, 5, o.t * 0.4);
-  // The warden's ornaments say what to do with them, and a line of dots shows where a throw will go. It turns green when it will hit him.
-  if (w && !w.dead && G.state === 'play') {
-    if (f.full) {
-      const on = lined();
-      cx.fillStyle = on ? '#54e868' : '#fcfcfc';
-      for (let q = s.x + 20 + (calm ? 0 : G.t % 8); q < w.x - 12; q += 8)
-        cx.fillRect(Math.round(q), Math.round(s.y) - 10, 3, 2);
-      if (on && ((G.t >> 2) % 2 || calm)) T8('THROW!', 112, Math.round(s.y) - 26, '#54e868', 0.5);
-    } else {
-      const o = r.orns.find(q => !q.dead && q.x - r.x > s.x + 6);
-      if (o && ((G.t >> 3) % 2 || calm)) T8('LICK!', clamp(o.x - cam, 24, 200), o.y + 11, '#fcd840', 0.5);
-    }
-  }
   const x = Math.round(s.x),
-    y = Math.round(s.y),
-    T = r.tongue;
+    y = Math.round(s.y);
   if (G.state === 'dying' && G.t >= 20) {
     const t = G.t - 20;
     cx.save();
@@ -1613,16 +1387,7 @@ function drawNight(cam) {
     cx.fillStyle = '#fcd840';
     cx.fillRect(x + dx - 1 - spin, by - 16, spin * 2 + 1, 1);
   });
-  if (T) {
-    const n = Math.max(0, T.len);
-    cx.fillStyle = '#c02850';
-    cx.fillRect(x + 5, y - 11, n, 3);
-    cx.fillStyle = '#fc7c9c';
-    cx.fillRect(x + 5, y - 11, n, 2);
-    cx.fillRect(x + 2 + n, y - 13, 6, 6);
-  }
   put('frog', x - 1, y - 4);
-  if (f.full) bauble(x + 7, y - 10, f.full.c, 5);
   put('sleigh', x, y);
   for (let i = 0; i < 5; i++) {
     cx.fillStyle = BULB[i];

@@ -65,7 +65,6 @@ const Snd = (() => {
     held = false,
     late = null,
     song = null,
-    timer = 0,
     rate = 1;
   try {
     muted = localStorage.getItem('croak-muted') === '1';
@@ -146,7 +145,7 @@ const Snd = (() => {
       im = new Float32Array(24);
     for (let n = 1; n < 24; n++) im[n] = (2 * Math.sin(n * Math.PI * 0.25)) / (n * Math.PI);
     pulse = ac.createPeriodicWave(im, re);
-    timer = setInterval(tick, 40);
+    setInterval(tick, 40);
   }
   function tone(f0, f1, t, len, type = 'square', vol = 0.2, bus = master) {
     if (!ac) return;
@@ -261,7 +260,6 @@ const Snd = (() => {
     bonk: () => {
       tone(300, 90, T(), 0.16, 'square', 0.2);
     },
-    yuck: () => run([220, 185, 165, 130], 0.09, 'sawtooth', 0.16),
     steal: () => run([880, 740, 620, 520, 440], 0.05, 'square', 0.13),
     gift: () => run([988, 1319], 0.07, 'square', 0.14),
     key: () => run([784, 988, 1175, 1568], 0.08, 'square', 0.16),

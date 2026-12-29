@@ -115,7 +115,7 @@ box.inside(() => {
         off();
         newGame(!climb && n % 4 === 0, !!climb);
         if (!climb) {
-          G.stage = STAGES.map((q, i) => i).filter(i => i && !STAGES[i].ride)[
+          G.stage = STAGES.map((_, i) => i).filter(i => i && !STAGES[i].ride)[
             n % (STAGES.filter(q => !q.ride).length - 1)
           ];
           startStage();

@@ -381,7 +381,6 @@ const STRETCH = (() => {
   }
   return out;
 })();
-const letterless = p => p.map(q => (q[0] === 'l' && Array.isArray(q) ? null : q)).filter(Boolean);
 // round 0 is the one on the Nice list: the same every time, so it can be learned.
 function course(land, round) {
   const q = rnd(land * 97 + round * 31 + 5),
@@ -423,7 +422,7 @@ function course(land, round) {
   put1(P.in);
   for (let s = 0; s < n; s++) {
     const cap = Math.min(3, Math.max(1, s === 0 ? most - 1 : most)),
-      bag = P.main.map((p, i) => i).filter(i => P.main[i][0] <= cap),
+      bag = P.main.map((_, i) => i).filter(i => P.main[i][0] <= cap),
       list = [];
     for (let k = 0; k < 3; k++) {
       let c = bag.filter(i => !used.includes(i));
@@ -573,8 +572,7 @@ function underfoot(r, b) {
 // ---------- drawing ----------
 function drawFeel(cam, cy) {
   const r = ride,
-    seen = (x, w = 40) => x > cam - w && x < cam + W + w,
-    L = st.land || 0;
+    seen = (x, w = 40) => x > cam - w && x < cam + W + w;
   for (const g of r.goos)
     if (seen(g.a, 80)) {
       const x = Math.round(g.a - cam),

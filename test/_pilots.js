@@ -1,12 +1,11 @@
-// Plays the two rides with the buttons a person has, with some slop in the timing. high: go for the letters.
+// Plays the hill and the coal run with the buttons a person has, with some slop in the timing. high: go for the letters.
 window.Pilot = (() => {
   let hold = 0,
     wait = 0,
-    lickT = 0,
-    think = 0;
+    lickT = 0;
   const off = () => ['left', 'right', 'up', 'down', 'jump', 'tongue'].forEach(release);
   const want = (k, on) => (on ? press(k) : release(k));
-  function roll(slop, n, high) {
+  function roll(slop, _, high) {
     const r = ride,
       b = r.b;
     release('left');
@@ -99,33 +98,12 @@ window.Pilot = (() => {
     if (n % 5) return;
     const X = r.x + s.x;
     let lo = ROOF - 10,
-      hi = 66,
-      y = s.y;
+      hi = 66;
     for (const c of r.chims) if (c.x > X - 24 && c.x - X < 150) lo = Math.min(lo, ROOF - c.h - 12);
     for (const c of r.clouds) if (c.x > X - 30 && c.x - X < 150) hi = Math.max(hi, c.y + 32);
-    const orn = r.orns.find(o => o.x > X && o.x - X < 200),
-      bad = r.orns.filter(() => f.full).filter(o => o.x > X - 16 && o.x - X < 110),
-      g = r.ducks.find(d => d.k === 'goose' && d.x > X && d.x - X < 170),
-      boss = r.boss && !r.boss.dead ? r.boss : null;
-    if (st.flip === 'coal') {
-      y = (lo + hi) / 2;
-      if (g && Math.abs(g.y - y) < 44) y = g.y > (lo + hi) / 2 ? g.y - 44 : g.y + 44;
-      y = clamp(y, hi, Math.max(hi, lo));
-      if (n % 30 === 0) aimY = R(-slop, slop) * 0.3;
-      y += aimY;
-      want('up', y < s.y - 4);
-      want('down', y > s.y + 4);
-      want('left', s.x > 56);
-      want('right', s.x < 40);
-      if (target() && !lickT) {
-        press('tongue');
-        lickT = 4;
-      }
-      return;
-    }
-    y = f.full ? (boss ? boss.y - 8 : g ? g.y : y) : orn ? orn.y + 9 : g ? g.y : (lo + hi) / 2;
-    for (const o of bad) if (Math.abs(o.y - s.y + 9) < 32) y = o.y > (lo + hi) / 2 ? o.y - 40 : o.y + 48;
-    if (!orn && !boss && !f.full && !bad.length && !g) y = clamp(y, hi, lo);
+    const g = r.ducks.find(d => d.k === 'goose' && d.x > X && d.x - X < 170);
+    let y = (lo + hi) / 2;
+    if (g && Math.abs(g.y - y) < 44) y = g.y > (lo + hi) / 2 ? g.y - 44 : g.y + 44;
     y = clamp(y, hi, Math.max(hi, lo));
     if (n % 30 === 0) aimY = R(-slop, slop) * 0.3;
     y += aimY;
@@ -133,16 +111,7 @@ window.Pilot = (() => {
     want('down', y > s.y + 4);
     want('left', s.x > 56);
     want('right', s.x < 40);
-    if (lickT) return;
-    const m = s.y - 9;
-    const near = o => o && o.x > X && o.x - X < 84 && Math.abs(o.y - m) < 16;
-    if (
-      f.full
-        ? (boss && !boss.hurt && Math.abs(boss.y - 16 - m) < 16) ||
-          (g && Math.abs(g.y - 9 - m) < 14) ||
-          (!boss && !g && Math.random() < 0.02)
-        : near(orn) || (g && near({ x: g.x, y: g.y - 8 })) || r.ducks.some(d => near({ x: d.x, y: d.y - 8 }))
-    ) {
+    if (target() && !lickT) {
       press('tongue');
       lickT = 4;
     }
@@ -158,8 +127,7 @@ window.Pilot = (() => {
       where = [],
       seen = new Set();
     let n = 0,
-      was = 'play',
-      flips = 0;
+      was = 'play';
     while (G.state !== 'clear' && G.state !== 'over' && where.length < 25 && n++ < 60 * 200) {
       if (G.state === 'play' && how !== 'idle')
         kind === 'roll' ? roll(slop, n, how === 'high') : fly(slop, n);

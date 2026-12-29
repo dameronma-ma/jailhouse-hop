@@ -220,7 +220,7 @@ const GAMES = {
     bad: 1,
     tip: ['ROLL OVER DUCKS TO GROW.', 'YOU MELT ALL THE TIME.', 'DO NOT MELT AWAY.'],
     cast: ['snowy', 'pip1'],
-    make: r => rideRound(2, { grow: 'YOU MELT FASTER EACH ROUND' }),
+    make: () => rideRound(2, { grow: 'YOU MELT FASTER EACH ROUND' }),
   },
   coal: {
     name: 'COAL DROP',
@@ -262,7 +262,7 @@ const SCENEST = {
       win: 'SOUND ASLEEP!',
     };
   },
-  cross: r => ({
+  cross: () => ({
     name: 'HOP THE ROAD',
     sec: G.game === 'cross' ? 'BRING THE PRESENTS HOME' : 'THE GETAWAY',
     tip: ['ONE PRESS IS ONE HOP.', 'JUMP HOPS TWO. RIDE THE', 'ICE OVER THE RIVER.'],
@@ -520,7 +520,7 @@ function closeSpots(l) {
 const spotBoxes = () => {
   const n = spotList().length;
   return [
-    ...spotList().map((l, i) => [10 + (i % 2) * 104, 49 + (i >> 1) * 55, 100, 53]),
+    ...spotList().map((_, i) => [10 + (i % 2) * 104, 49 + (i >> 1) * 55, 100, 53]),
     n % 2 ? [114, 232, 100, 18] : [62, 224, 100, 18],
   ];
 };
@@ -701,8 +701,7 @@ function drawRec() {
     const x = 10 + (i % 2) * 104,
       y = 60 + (i >> 1) * 38,
       on = G.shelf === i,
-      g = GAMES[id],
-      n = farthest(id);
+      g = GAMES[id];
     cx.fillStyle = on ? '#5cf0d0' : '#34376e';
     cx.fillRect(x, y, 100, 35);
     cx.fillStyle = on ? '#181438' : '#0e0c20';

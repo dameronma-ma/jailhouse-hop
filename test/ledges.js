@@ -12,8 +12,7 @@ box.inside(() => {
         for (const b of S.segs) {
           if (a[0] !== b[0] || a === b) continue;
           const right = b[1] > a[2],
-            gap = right ? b[1] - a[2] : a[1] - b[2],
-            mover = (S.movers || []).some(m => m[0] === a[0]);
+            gap = right ? b[1] - a[2] : a[1] - b[2];
           if (
             gap <= 0 ||
             gap > 70 ||

@@ -231,13 +231,12 @@ var Riders = (() => {
 // The riot and the road. They look at what is on the screen, late, and press what a person would.
 {
   let late = [],
-    tapped = 0,
-    stay = 0;
+    tapped = 0;
   const again = Riders.reset;
   Riders.reset = () => {
     again();
     late = [];
-    tapped = stay = 0;
+    tapped = 0;
   };
   let of = null;
   const seeLate = (lag, now) => {

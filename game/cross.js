@@ -488,9 +488,8 @@ function drawRoad() {
   }
   const riding = rowKind(m.row) === 'river' || rowKind(m.from) === 'river';
   for (const L of b.lanes.slice().reverse())
-    for (const t of L.things)
-      for (const at of [0])
-        if (t.x < W + 60 && t.x + t.w > -60) rowKind(L.row) === 'road' ? 0 : drawFloe(t, rowY(L.row));
+    if (rowKind(L.row) !== 'road')
+      for (const t of L.things) if (t.x < W + 60 && t.x + t.w > -60) drawFloe(t, rowY(L.row));
   for (const o of b.sweets) drawMint(o.x, rowY(o.row) - 5);
   for (const w of b.walkers) put(w.k + (1 + ((w.t >> 3) % 2)), w.x, rowY(w.row), w.dir < 0);
   if (riding || m.row >= ISLE) drawHopper();

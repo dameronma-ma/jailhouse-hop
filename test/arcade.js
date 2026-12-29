@@ -654,7 +654,6 @@ function mash() {
               : release(k);
         if (G.state === 'over') break;
         if (i % 1400 === 700 && s === 'street') power(['hgh', 'mistle', 'tinsel'][((i / 700) % 3) | 0]);
-        const was = G.state;
         try {
           step();
         } catch (e) {
