@@ -1,6 +1,6 @@
 // node test/screens.js   Draws every screen of the game with the real drawing code and a strict pretend canvas, then plays with real taps, keys and the Exit button.
 // The other checks never run draw.js, so a level drawn with no floors would get past all of them.
-const { FILES, load, read } = require('./_game');
+const { FILES, load, random, read } = require('./_game');
 let drawn = null,
   words = null,
   n = 0;
@@ -300,7 +300,7 @@ for (const id of process.env.ONLY ? process.env.ONLY.split(',') : ['riot', ...A.
       A.G.ready = 0;
       for (let i = 0; i < 700 && A.G.state === 'play'; i++) {
         if (i % 11 === 0)
-          for (const k of ['right', 'jump', 'tongue', 'up']) Math.random() < 0.5 ? A.press(k) : A.release(k);
+          for (const k of ['right', 'jump', 'tongue', 'up']) random() < 0.5 ? A.press(k) : A.release(k);
         A.f.inv = 9;
         A.step();
         if (i % 9 === 0) look(tag);

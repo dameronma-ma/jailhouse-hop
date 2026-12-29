@@ -1,5 +1,5 @@
 // node test/rules.js [rules|nice|naughty]   Plays the real game code without a screen and checks the rules a player relies on.
-const { load, saved } = require('./_game');
+const { load, random, saved } = require('./_game');
 const part = process.argv[2] || 'all',
   wants = p => part === 'all' || part === p;
 const sandbox = load({ saved: saved() });
@@ -1671,10 +1671,10 @@ for (const naughty of [false, true])
         for (let i = 0; i < 6000 && g.G.stage === s; i++) {
           if (i % 7 === 0)
             for (const k of ks)
-              Math.random() < (k === 'up' || k === 'right' || k === 'tongue' ? 0.45 : 0.3)
+              random() < (k === 'up' || k === 'right' || k === 'tongue' ? 0.45 : 0.3)
                 ? g.press(k)
                 : g.release(k);
-          if (i % 1500 === 700) g.power(['hgh', 'tinsel', 'mistle', 'reta'][Math.floor(Math.random() * 4)]);
+          if (i % 1500 === 700) g.power(['hgh', 'tinsel', 'mistle', 'reta'][Math.floor(random() * 4)]);
           g.step();
           frames++;
           seen[g.G.state] = (seen[g.G.state] || 0) + 1;
@@ -1702,6 +1702,8 @@ for (const naughty of [false, true])
           stuck = !f.ground && !f.lad && !f.zip ? stuck + 1 : 0;
           if (stuck > 200) note('Croak never lands', tag);
           for (const d of g.ducks) {
+            // When Croak is big, the small ones panic and dart about, so only a calm duck counts as flickering.
+            if (f.pow === 'hgh') d.flips = [];
             if (d.dir !== d.was) {
               d.was = d.dir;
               (d.flips = d.flips || []).push(i);

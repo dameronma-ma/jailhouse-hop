@@ -27,6 +27,8 @@ function dice(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+// The same kind of dice for a check that presses the buttons itself.
+const random = dice(SEED + 1000);
 const seededMath = () => Object.assign(Object.create(Math), { random: dice(SEED) });
 
 // A drawing surface that accepts everything and draws nothing.
@@ -76,4 +78,12 @@ function load({ helpers = [], saved = {}, window = {}, screen = false, patch = (
   return box;
 }
 
-module.exports = { FILES, GAME, SEEN, load, read, saved: () => ({ 'croak-learned': JSON.stringify(SEEN) }) };
+module.exports = {
+  FILES,
+  GAME,
+  SEEN,
+  load,
+  random,
+  read,
+  saved: () => ({ 'croak-learned': JSON.stringify(SEEN) }),
+};
