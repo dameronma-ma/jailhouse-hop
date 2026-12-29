@@ -12,19 +12,17 @@ Free. No account, no ads, no bail.
 
 </div>
 
-## A statement from the frog
+## A statement from a frog
 
 <img src="docs/images/title.png" width="160" align="right" hspace="12" alt="The title screen, with Croak asleep in his cell" />
 
-My name is Croak. I am a frog in a striped jumpsuit and a Santa hat. Only the hat was my idea.
+My name is Croak. I am an imprisoned frog disguised as Santa.
 
-They say I eat ducks. Yes. The ducks have the keys, so I eat the ducks. It is a good plan. It is also dinner.
+I am temporarily abstaining from an insectivore diet — I eat ducks because they run this joint, and it's part of my greater escape plan.
 
-I do not eat the fruitcake. Nobody eats the fruitcake. I throw it.
+The warden is a goose. His name is Honk. His sleigh is on the roof, and I have until midnight to seize it.
 
-The warden is a goose. His name is Honk. His sleigh is on the roof, and I have until midnight to borrow it.
-
-You will be helping me.
+You are my accomplice. Because I'm just a frog after all...
 
 ## Ways out
 
@@ -37,7 +35,7 @@ Everything else you need to know is on the screen when you play. I am a frog, no
 
 ## Smuggle it out
 
-Put the game on your phone, tablet or computer. It gets its own icon, fills the screen, and plays with no internet. Ideal for planes, long car rides and jail.
+Put the game on your phone, tablet or computer. It gets its own icon, fills the screen, and plays with no internet. Ideal for planes, long car rides, and jail.
 
 First open [the game](https://dameronma-ma.github.io/jailhouse-hop/). Then:
 
@@ -55,7 +53,6 @@ I am made of typed letters. The carols are played live, note by note. Before eve
 
 - [How it works](docs/how-it-works.md), if you like to look under things.
 - [How to help](CONTRIBUTING.md), if you would like to change something.
-- [What changed](CHANGELOG.md), if you have been away.
 - [Report a bug](https://github.com/dameronma-ma/jailhouse-hop/issues), or a duck behaving suspiciously.
 
 ## The small print
